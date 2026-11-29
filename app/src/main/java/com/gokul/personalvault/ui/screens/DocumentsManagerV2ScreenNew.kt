@@ -310,6 +310,8 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     var previewTitle by remember { mutableStateOf("") }
     var previewPageIndex by remember { mutableIntStateOf(0) }
     var previewPageCount by remember { mutableIntStateOf(1) }
+    var previewRotation by remember { mutableFloatStateOf(0f) }
+    var previewExpanded by remember { mutableStateOf(true) }
     val pendingUploads = remember { mutableStateListOf<PendingDocumentUploadV2New>() }
     val uploadFormScrollState = rememberScrollState()
     var showAddDocuments by remember { mutableStateOf(false) }
@@ -5264,41 +5266,216 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     }
 
     if (showDocumentPreview && previewBitmap != null) {
-        AlertDialog(
-            modifier = Modifier.fillMaxSize(),
-            properties = DialogProperties(usePlatformDefaultWidth = false),
+        val previewDoc = selectedDocument
+        val previewDark = isDarkUi
+        val previewSurface = if (previewDark) Color(0xFF1B1024) else Color(0xFFFBF7FF)
+        val previewCard = if (previewDark) Color(0xFF291A35) else Color(0xFFF2EAF9)
+        val previewAccent = if (previewDark) Color(0xFFDDA7FF) else Color(0xFF7435B5)
+        val previewMuted = if (previewDark) Color(0xFFBDB0C9) else Color(0xFF756780)
+        val previewBackWave = if (previewDark) Color(0xFF713B96) else Color(0xFFD7B8EF)
+        val previewFrontWave = if (previewDark) Color(0xFF9A49C5) else Color(0xFFE8D1F8)
+
+        Dialog(
             onDismissRequest = { showDocumentPreview = false },
-            title = {
-                Text(previewTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            },
-            text = {
-                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Image(
-                        bitmap = previewBitmap!!,
-                        contentDescription = "Document preview",
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                        contentScale = ContentScale.Fit
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            Column(
+                Modifier
+                    .then(
+                        if (previewExpanded) Modifier.fillMaxSize()
+                        else Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.90f)
                     )
-                    if (previewPageCount > 1) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(
-                                enabled = previewPageIndex > 0,
-                                onClick = { selectedDocument?.let { previewDocument(it, previewPageIndex - 1) } }
-                            ) { Text("Previous") }
-                            Text("Page ${previewPageIndex + 1} of $previewPageCount")
-                            TextButton(
-                                enabled = previewPageIndex < previewPageCount - 1,
-                                onClick = { selectedDocument?.let { previewDocument(it, previewPageIndex + 1) } }
-                            ) { Text("Next") }
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(previewSurface)
+                    .border(1.dp, previewAccent.copy(alpha = 0.48f), RoundedCornerShape(30.dp))
+                    .drawBehind {
+                        val width = size.width
+                        val height = size.height
+                        val backWave = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(0f, height - 34.dp.toPx())
+                            cubicTo(width * 0.18f, height - 68.dp.toPx(), width * 0.36f, height - 8.dp.toPx(),
+                                width * 0.56f, height - 28.dp.toPx())
+                            cubicTo(width * 0.76f, height - 48.dp.toPx(), width * 0.90f, height - 62.dp.toPx(),
+                                width, height - 34.dp.toPx())
+                            lineTo(width, height)
+                            lineTo(0f, height)
+                            close()
+                        }
+                        drawPath(backWave, previewBackWave)
+                        val frontWave = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(0f, height - 18.dp.toPx())
+                            cubicTo(width * 0.20f, height - 44.dp.toPx(), width * 0.38f, height - 6.dp.toPx(),
+                                width * 0.58f, height - 15.dp.toPx())
+                            cubicTo(width * 0.78f, height - 28.dp.toPx(), width * 0.90f, height - 38.dp.toPx(),
+                                width, height - 18.dp.toPx())
+                            lineTo(width, height)
+                            lineTo(0f, height)
+                            close()
+                        }
+                        drawPath(frontWave, previewFrontWave)
+                    }
+                    .padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 42.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        Modifier.size(54.dp).clip(RoundedCornerShape(16.dp))
+                            .background(previewAccent.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Outlined.InsertDriveFile, null, tint = previewAccent, modifier = Modifier.size(30.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            previewTitle.ifBlank { "Document preview" },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            buildString {
+                                append(if (previewPageCount > 1) "PDF" else "Image")
+                                if (previewPageCount > 1) append("  •  $previewPageCount pages")
+                                previewDoc?.let { append("  •  ${formatDocumentBytesNew(it.sizeBytes)}") }
+                            },
+                            color = previewMuted,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Surface(
+                        modifier = Modifier.size(46.dp).clip(CircleShape).clickable {
+                            previewExpanded = !previewExpanded
+                        },
+                        shape = CircleShape,
+                        color = previewAccent.copy(alpha = 0.18f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, previewAccent.copy(alpha = 0.55f))
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(if (previewExpanded) "↙" else "↗", color = previewAccent, style = MaterialTheme.typography.titleLarge)
                         }
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(modifier = Modifier.padding(top = 12.dp), onClick = { showDocumentPreview = false }) { Text("Close") }
+
+                Box(
+                    Modifier.weight(1f).fillMaxWidth()
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(previewCard)
+                        .border(1.dp, previewAccent.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        bitmap = previewBitmap!!,
+                        contentDescription = "Document preview",
+                        modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = previewRotation },
+                        contentScale = ContentScale.Fit
+                    )
+                }
+
+                if (previewPageCount > 1) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            modifier = Modifier.weight(1f).height(54.dp),
+                            enabled = previewPageIndex > 0,
+                            onClick = { selectedDocument?.let { previewDocument(it, previewPageIndex - 1) } },
+                            shape = RoundedCornerShape(28.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = previewAccent),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, previewAccent.copy(alpha = 0.35f))
+                        ) {
+                            Icon(Icons.Outlined.ChevronRight, null, modifier = Modifier.rotate(180f))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Previous")
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(28.dp),
+                            color = previewAccent.copy(alpha = 0.18f)
+                        ) {
+                            Text(
+                                "Page ${previewPageIndex + 1} of $previewPageCount",
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1
+                            )
+                        }
+                        Button(
+                            modifier = Modifier.weight(1f).height(54.dp),
+                            enabled = previewPageIndex < previewPageCount - 1,
+                            onClick = { selectedDocument?.let { previewDocument(it, previewPageIndex + 1) } },
+                            shape = RoundedCornerShape(28.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = previewAccent.copy(alpha = 0.24f),
+                                contentColor = previewAccent,
+                                disabledContainerColor = previewCard,
+                                disabledContentColor = previewMuted
+                            )
+                        ) {
+                            Text("Next")
+                            Spacer(Modifier.width(6.dp))
+                            Icon(Icons.Outlined.ChevronRight, null)
+                        }
+                    }
+                }
+
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    @Composable
+                    fun PreviewAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)
+                                .padding(vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(icon, contentDescription = label, tint = previewAccent, modifier = Modifier.size(26.dp))
+                            Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    PreviewAction(Icons.Outlined.History, "Rotate") {
+                        previewRotation = (previewRotation + 90f) % 360f
+                    }
+                    PreviewAction(Icons.Outlined.Share, "Share") {
+                        previewDoc?.let {
+                            showDocumentPreview = false
+                            shareDocument(it)
+                        }
+                    }
+                    PreviewAction(Icons.Outlined.Download, "Download") {
+                        previewDoc?.let {
+                            showDocumentPreview = false
+                            downloadDocument(it)
+                        }
+                    }
+                    Button(
+                        modifier = Modifier.weight(1.35f).height(54.dp),
+                        onClick = { showDocumentPreview = false },
+                        shape = RoundedCornerShape(28.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (previewDark) Color(0xFFDDB7F5) else Color(0xFF873BC1),
+                            contentColor = if (previewDark) Color(0xFF24152E) else Color.White
+                        )
+                    ) {
+                        Text("Close", fontWeight = FontWeight.SemiBold)
+                    }
+                }
             }
-        )
+        }
     }
 
     if (isMovingToRecycleBin || isRestoringFromRecycleBin || isEmptyingRecycleBin || isMovingFolder || isRenamingFolder) {
