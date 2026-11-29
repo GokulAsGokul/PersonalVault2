@@ -34,6 +34,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ripple
 import androidx.compose.foundation.border
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
@@ -5293,30 +5294,43 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     .drawBehind {
                         val width = size.width
                         val height = size.height
+                        // Option G – Mini Wave: compact, smooth, overlapping layers.
                         val backWave = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(0f, height - 34.dp.toPx())
-                            cubicTo(width * 0.18f, height - 68.dp.toPx(), width * 0.36f, height - 8.dp.toPx(),
-                                width * 0.56f, height - 28.dp.toPx())
-                            cubicTo(width * 0.76f, height - 48.dp.toPx(), width * 0.90f, height - 62.dp.toPx(),
-                                width, height - 34.dp.toPx())
+                            moveTo(0f, height - 14.dp.toPx())
+                            cubicTo(
+                                width * 0.18f, height - 22.dp.toPx(),
+                                width * 0.34f, height - 7.dp.toPx(),
+                                width * 0.54f, height - 13.dp.toPx()
+                            )
+                            cubicTo(
+                                width * 0.74f, height - 19.dp.toPx(),
+                                width * 0.88f, height - 23.dp.toPx(),
+                                width, height - 14.dp.toPx()
+                            )
                             lineTo(width, height)
                             lineTo(0f, height)
                             close()
                         }
                         drawPath(backWave, previewBackWave)
                         val frontWave = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(0f, height - 18.dp.toPx())
-                            cubicTo(width * 0.20f, height - 44.dp.toPx(), width * 0.38f, height - 6.dp.toPx(),
-                                width * 0.58f, height - 15.dp.toPx())
-                            cubicTo(width * 0.78f, height - 28.dp.toPx(), width * 0.90f, height - 38.dp.toPx(),
-                                width, height - 18.dp.toPx())
+                            moveTo(0f, height - 8.dp.toPx())
+                            cubicTo(
+                                width * 0.20f, height - 14.dp.toPx(),
+                                width * 0.38f, height - 5.dp.toPx(),
+                                width * 0.56f, height - 8.dp.toPx()
+                            )
+                            cubicTo(
+                                width * 0.76f, height - 12.dp.toPx(),
+                                width * 0.90f, height - 15.dp.toPx(),
+                                width, height - 8.dp.toPx()
+                            )
                             lineTo(width, height)
                             lineTo(0f, height)
                             close()
                         }
                         drawPath(frontWave, previewFrontWave)
                     }
-                    .padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 42.dp),
+                    .padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 34.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
@@ -5334,8 +5348,9 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
                             previewTitle.ifBlank { "Document preview" },
+                            modifier = Modifier.fillMaxWidth().basicMarquee(iterations = Int.MAX_VALUE),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            overflow = TextOverflow.Clip,
                             fontWeight = FontWeight.SemiBold,
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
