@@ -2995,7 +2995,23 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         singleLine = true,
                         isError = categoryCreateError != null,
                         enabled = !categoryCreateSaving,
-                        trailingIcon = null,
+                        trailingIcon = {
+                            if (newCategory.isNotEmpty()) {
+                                IconButton(
+                                    onClick = {
+                                        newCategory = ""
+                                        categoryCreateError = null
+                                    },
+                                    enabled = !categoryCreateSaving
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Close,
+                                        contentDescription = "Clear category name",
+                                        tint = if (isDarkUi) Color(0xFFE2B7FA) else Color(0xFF8846AC)
+                                    )
+                                }
+                            }
+                        },
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = if (isDarkUi) Color(0xFFD99BFA) else Color(0xFF9A49C5),
@@ -3043,17 +3059,21 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(
+                        Button(
                             enabled = !categoryCreateSaving,
                             onClick = { categoryDialog = false },
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFDCC0F5),
+                                contentColor = Color(0xFF30203F),
+                                disabledContainerColor = Color(0xFF4B3A53),
+                                disabledContentColor = Color(0xFFBDAFC4)
+                            ),
+                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
                         ) {
-                            Text(
-                                "Cancel",
-                                color = if (isDarkUi) Color(0xFFE2B7FA) else Color(0xFF8846AC)
-                            )
+                            Text("Cancel", fontWeight = FontWeight.SemiBold)
                         }
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(12.dp))
                         Button(
                             enabled = !categoryCreateSaving,
                             onClick = {
@@ -3094,8 +3114,10 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             },
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDarkUi) Color(0xFFD79AF5) else Color(0xFF8846AC),
-                                contentColor = if (isDarkUi) Color(0xFF281638) else Color.White
+                                containerColor = Color(0xFF9137D7),
+                                contentColor = Color.White,
+                                disabledContainerColor = Color(0xFF4C285D),
+                                disabledContentColor = Color(0xFFC7B3D1)
                             ),
                             contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
                         ) {
