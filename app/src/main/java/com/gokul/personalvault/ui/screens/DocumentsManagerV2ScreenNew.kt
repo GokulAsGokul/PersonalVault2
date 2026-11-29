@@ -5855,7 +5855,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
 
                     Spacer(Modifier.height(28.dp))
                     Text(
-                        "Deleted documents and their stored files will be\npermanently removed. This cannot be undone.",
+                        "All deleted documents and files will be\npermanently removed. This cannot be undone.",
                         modifier = Modifier.fillMaxWidth(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = emptyBinBodyColor,
