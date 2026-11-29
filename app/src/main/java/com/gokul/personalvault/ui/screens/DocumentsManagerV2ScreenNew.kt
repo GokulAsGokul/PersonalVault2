@@ -2507,7 +2507,6 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 )
             },
             contentFillsSpace = pendingUploads.isNotEmpty() || uploading,
-            doubleWaveFooter = true,
             content = {
                 if (pendingUploads.isEmpty() && !uploading) {
                     val addPalette = documentPaletteV2New(isDarkUi)
@@ -2569,67 +2568,21 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     val addPalette = documentPaletteV2New(isDarkUi)
-                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = addPalette.container)) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (uploading) 16.dp else 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            if (uploading) {
-                                Icon(
-                                    Icons.Outlined.CloudUpload,
-                                    contentDescription = null,
-                                    tint = addPalette.accent,
-                                    modifier = Modifier.size(42.dp)
-                                )
-                                Box(Modifier.width(1.dp).height(76.dp).background(addPalette.accent.copy(alpha = 0.35f)))
-                            } else {
-                                Icon(Icons.Outlined.Info, null, tint = addPalette.accent, modifier = Modifier.size(26.dp))
-                            }
+                        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Icon(Icons.Outlined.Info, null, tint = addPalette.accent, modifier = Modifier.size(26.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text("${pendingUploads.size} of $MAX_DOCUMENT_BATCH_COUNT_NEW files selected", fontWeight = FontWeight.SemiBold,
                                     color = if (isDarkUi) Color(0xFFF7F1FF) else Color(0xFF281638))
-                                if (uploading) {
-                                    Text(
-                                        if (currentUploadIndex >= 0) "Uploading ${(currentUploadIndex + 1).coerceAtMost(pendingUploads.size)} of ${pendingUploads.size} files"
-                                        else "Preparing upload…",
-                                        color = addPalette.accent,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
                                 Text("Limits: 50 MB per file · 200 MB per batch", style = MaterialTheme.typography.labelSmall,
                                     color = addPalette.muted)
                             }
-                            if (uploading) Box(Modifier.width(1.dp).height(76.dp).background(addPalette.accent.copy(alpha = 0.35f)))
                             Column(horizontalAlignment = Alignment.End) {
                                 Text("Total", style = MaterialTheme.typography.labelSmall, color = addPalette.muted)
                                 Text(formatDocumentBytesNew(pendingUploads.sumOf { it.sizeBytes }),
                                     color = addPalette.accent, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                    if (uploading) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = addPalette.container)
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Icon(Icons.Outlined.Info, contentDescription = null,
-                                    tint = if (isDarkUi) Color(0xFFF7F1FF) else Color(0xFF281638),
-                                    modifier = Modifier.size(30.dp))
-                                Box(Modifier.width(1.dp).height(54.dp).background(addPalette.accent.copy(alpha = 0.35f)))
-                                Text(
-                                    "Uploads continue while you use other apps or lock your screen. Closing the app cancels the upload.",
-                                    modifier = Modifier.weight(1f),
-                                    color = if (isDarkUi) Color(0xFFF7F1FF) else Color(0xFF281638),
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
                             }
                         }
                     }
@@ -2822,8 +2775,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         Text(
                             "Uploading files",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isDarkUi) Color(0xFFF7F1FF) else Color(0xFF281638)
+                            fontWeight = FontWeight.Bold
                         )
                         pendingUploads.forEachIndexed { index, pending ->
                             val itemProgress = when {
@@ -2831,16 +2783,15 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 index == currentUploadIndex -> currentFileProgress.coerceIn(0f, 1f)
                                 else -> 0f
                             }
-                            val isCurrentFile = index == currentUploadIndex
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(22.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 border = androidx.compose.foundation.BorderStroke(1.dp, addPalette.line),
                                 colors = CardDefaults.cardColors(containerColor = addPalette.surface)
                             ) {
                                 Column(
-                                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    Modifier.fillMaxWidth().padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -2848,12 +2799,12 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     ) {
                                         DocumentTypeIconNew(
                                             if (pending.fileName.endsWith(".pdf", true)) "application/pdf" else "application/octet-stream",
-                                            Modifier.size(52.dp)
+                                            Modifier.size(42.dp)
                                         )
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                             Text(
                                                 pending.fileName,
-                                                style = MaterialTheme.typography.bodyLarge,
+                                                style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
@@ -2862,19 +2813,11 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             Text(
                                                 when {
                                                     index < currentUploadIndex -> "${formatDocumentBytesNew(pending.sizeBytes)} · Completed"
-                                                    isCurrentFile -> "${formatDocumentBytesNew(pending.sizeBytes)} · Uploading…"
+                                                    index == currentUploadIndex -> "${formatDocumentBytesNew((pending.sizeBytes * itemProgress).toLong())} · ${(itemProgress * 100).toInt()}%"
                                                     else -> "${formatDocumentBytesNew(pending.sizeBytes)} · Pending…"
                                                 },
-                                                style = MaterialTheme.typography.bodySmall,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 color = addPalette.muted
-                                            )
-                                        }
-                                        if (isCurrentFile) {
-                                            Text(
-                                                "${(itemProgress * 100).toInt()}%",
-                                                color = addPalette.accent,
-                                                fontWeight = FontWeight.Bold,
-                                                style = MaterialTheme.typography.titleMedium
                                             )
                                         }
                                     }
@@ -2887,20 +2830,34 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 }
                             }
                         }
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = documentCardSurface),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Uploading…", fontWeight = FontWeight.Bold)
+                                Text(
+                                    if (currentUploadIndex >= 0) "Uploading file ${currentUploadIndex + 1} of ${pendingUploads.size}"
+                                    else "Preparing upload…",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(),
+                                    color = documentAccent)
+                                Text("Uploads continue while you use other apps or lock your screen. Closing the app cancels the upload.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                     }
                 }
                 }
             },
             primaryAction = {
                 if (pendingUploads.isNotEmpty() || uploading) Button(
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF9137D7),
-                        contentColor = Color.White,
-                        disabledContainerColor = if (isDarkUi) Color(0xFF3A3542) else Color(0xFFE4E0E8),
-                        disabledContentColor = if (isDarkUi) Color(0xFF827B8C) else Color(0xFFAAA3B2)
-                    ),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9137D7), contentColor = Color.White),
                     enabled = !uploading && pendingUploads.any { !it.retryBlocked } &&
                         pendingUploads.filter { !it.retryBlocked }.all { it.title.isNotBlank() },
                     onClick = {
@@ -2935,8 +2892,8 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             },
             secondaryAction = {
                 if (pendingUploads.isNotEmpty() || uploading) Button(
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDCC0F5), contentColor = Color(0xFF30203F)),
                     enabled = true,
                     onClick = {
@@ -6831,23 +6788,17 @@ private fun FullScreenDocumentForm(
     if (fullScreenPage) {
         androidx.activity.compose.BackHandler(onBack = onDismissRequest)
         Surface(Modifier.fillMaxSize().imePadding(), color = MaterialTheme.colorScheme.background) {
-            Surface(
-                Modifier.fillMaxSize().imePadding()
-                    .then(if (doubleWaveFooter) Modifier.documentDialogWaveBackground(dark, true) else Modifier),
-                color = if (doubleWaveFooter) Color.Transparent else MaterialTheme.colorScheme.background
-            ) {
-                Column(Modifier.fillMaxSize().padding(bottom = 12.dp)) {
-                    header()
-                    Spacer(Modifier.height(4.dp))
-                    Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) { content() }
-                    if (contentFillsSpace) {
-                        Spacer(Modifier.height(16.dp))
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f)) { secondaryAction() }
-                            Box(Modifier.weight(1f)) { primaryAction() }
-                        }
+            Column(Modifier.fillMaxSize().padding(bottom = 12.dp)) {
+                header()
+                Spacer(Modifier.height(4.dp))
+                Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) { content() }
+                if (contentFillsSpace) {
+                    Spacer(Modifier.height(16.dp))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { secondaryAction() }
+                        Box(Modifier.weight(1f)) { primaryAction() }
                     }
                 }
             }
