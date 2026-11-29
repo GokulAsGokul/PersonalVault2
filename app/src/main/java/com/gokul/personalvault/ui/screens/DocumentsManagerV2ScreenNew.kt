@@ -6538,6 +6538,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 }
             },
             contentFillsSpace = false,
+            doubleWaveFooter = true,
             content = {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -6772,6 +6773,7 @@ private fun FullScreenDocumentForm(
     contentFillsSpace: Boolean = true,
     compactDialog: Boolean = false,
     fullScreenPage: Boolean = false,
+    doubleWaveFooter: Boolean = false,
     primaryAction: @Composable () -> Unit,
     secondaryAction: @Composable () -> Unit
 ) {
@@ -6798,7 +6800,7 @@ private fun FullScreenDocumentForm(
         properties = DialogProperties(usePlatformDefaultWidth = compactDialog, decorFitsSystemWindows = false)) {
         Surface(
             modifier = (if (compactDialog) Modifier.fillMaxWidth().heightIn(max = 760.dp) else Modifier.fillMaxSize())
-                .documentDialogWaveBackground(dark),
+                .documentDialogWaveBackground(dark, doubleWaveFooter),
             color = Color.Transparent,
             shape = if (compactDialog) RoundedCornerShape(28.dp) else androidx.compose.ui.graphics.RectangleShape
         ) {
@@ -6830,10 +6832,55 @@ private fun FullScreenDocumentForm(
     }
 }
 
-private fun Modifier.documentDialogWaveBackground(dark: Boolean): Modifier = this
+private fun Modifier.documentDialogWaveBackground(
+    dark: Boolean,
+    doubleWaveFooter: Boolean = false
+): Modifier = this
     .clip(RoundedCornerShape(28.dp))
     .drawBehind {
         drawRect(if (dark) Color(0xFF241B30) else Color(0xFFF8F3FF))
+        if (doubleWaveFooter) {
+            val backWave = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, size.height - 56.dp.toPx())
+                cubicTo(
+                    size.width * 0.20f, size.height - 76.dp.toPx(),
+                    size.width * 0.39f, size.height - 42.dp.toPx(),
+                    size.width * 0.57f, size.height - 50.dp.toPx()
+                )
+                cubicTo(
+                    size.width * 0.76f, size.height - 66.dp.toPx(),
+                    size.width * 0.90f, size.height - 68.dp.toPx(),
+                    size.width, size.height - 54.dp.toPx()
+                )
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                close()
+            }
+            val frontWave = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, size.height - 30.dp.toPx())
+                cubicTo(
+                    size.width * 0.20f, size.height - 46.dp.toPx(),
+                    size.width * 0.39f, size.height - 18.dp.toPx(),
+                    size.width * 0.57f, size.height - 25.dp.toPx()
+                )
+                cubicTo(
+                    size.width * 0.76f, size.height - 40.dp.toPx(),
+                    size.width * 0.90f, size.height - 42.dp.toPx(),
+                    size.width, size.height - 28.dp.toPx()
+                )
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                close()
+            }
+            drawPath(
+                backWave,
+                if (dark) Color(0xFF633184) else Color(0xFFD9B9F0)
+            )
+            drawPath(
+                frontWave,
+                if (dark) Color(0xFF9A49C5) else Color(0xFFE9D2FA)
+            )
+        }
     }
 
 private fun categoryStyleV2New(id: String, dark: Boolean): Pair<Color, Color> = if (dark) when (id) {
