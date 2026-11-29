@@ -6830,22 +6830,24 @@ private fun FullScreenDocumentForm(
 ) {
     if (fullScreenPage) {
         androidx.activity.compose.BackHandler(onBack = onDismissRequest)
-        Surface(
-            Modifier.fillMaxSize().imePadding()
-                .then(if (doubleWaveFooter) Modifier.documentDialogWaveBackground(dark, true) else Modifier),
-            color = if (doubleWaveFooter) Color.Transparent else MaterialTheme.colorScheme.background
-        ) {
-            Column(Modifier.fillMaxSize().padding(bottom = 12.dp)) {
-                header()
-                Spacer(Modifier.height(4.dp))
-                Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) { content() }
-                if (contentFillsSpace) {
-                    Spacer(Modifier.height(16.dp))
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { secondaryAction() }
-                        Box(Modifier.weight(1f)) { primaryAction() }
+        Surface(Modifier.fillMaxSize().imePadding(), color = MaterialTheme.colorScheme.background) {
+            Surface(
+                Modifier.fillMaxSize().imePadding()
+                    .then(if (doubleWaveFooter) Modifier.documentDialogWaveBackground(dark, true) else Modifier),
+                color = if (doubleWaveFooter) Color.Transparent else MaterialTheme.colorScheme.background
+            ) {
+                Column(Modifier.fillMaxSize().padding(bottom = 12.dp)) {
+                    header()
+                    Spacer(Modifier.height(4.dp))
+                    Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) { content() }
+                    if (contentFillsSpace) {
+                        Spacer(Modifier.height(16.dp))
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) { secondaryAction() }
+                            Box(Modifier.weight(1f)) { primaryAction() }
+                        }
                     }
                 }
             }
