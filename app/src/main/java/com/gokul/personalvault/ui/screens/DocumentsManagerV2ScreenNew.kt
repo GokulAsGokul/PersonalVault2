@@ -5791,80 +5791,164 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     }
 
     if (showEmptyRecycleBinConfirm) {
-        val emptyBinDialogSurface = if (isDarkUi) Color(0xFF32283F) else Color(0xFFF4EEF9)
-        val emptyBinTitleColor = if (isDarkUi) Color(0xFFF4EDF9) else Color(0xFF24172F)
-        val emptyBinBodyColor = if (isDarkUi) Color(0xFFD1C6DA) else Color(0xFF62566D)
-        val emptyBinActionColor = if (isDarkUi) Color(0xFFD9A8FF) else Color(0xFF7436B5)
-        val emptyBinDestructiveColor = if (isDarkUi) Color(0xFFFFA9B5) else Color(0xFFB3263B)
-        AlertDialog(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            containerColor = emptyBinDialogSurface,
-            titleContentColor = emptyBinTitleColor,
-            textContentColor = emptyBinBodyColor,
-            tonalElevation = 0.dp,
+        val emptyBinDialogSurface = if (isDarkUi) Color(0xFF21132D) else Color(0xFFFBF7FF)
+        val emptyBinTitleColor = if (isDarkUi) Color(0xFFFFF8FF) else Color(0xFF24152F)
+        val emptyBinBodyColor = if (isDarkUi) Color(0xFFD5C6E0) else Color(0xFF665A70)
+        val emptyBinAccent = if (isDarkUi) Color(0xFFD18AFF) else Color(0xFF873AC2)
+        val emptyBinWaveBack = if (isDarkUi) Color(0xFF70249C) else Color(0xFFD7B8EF)
+        val emptyBinWaveFront = if (isDarkUi) Color(0xFF9B31CF) else Color(0xFFE8D1F8)
+        val emptyBinIconSurface = if (isDarkUi) Color(0xFF3A244A) else Color(0xFFF0E3FA)
+        val emptyBinConfirmSurface = if (isDarkUi) Color(0xFFE7B8FF) else Color(0xFF873AC2)
+        val emptyBinConfirmText = if (isDarkUi) Color(0xFF261431) else Color.White
+        Dialog(
             onDismissRequest = { if (!busyDocument) showEmptyRecycleBinConfirm = false },
-            title = {
-                Text(
-                    "Empty Recycle Bin?",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Normal,
-                    color = emptyBinTitleColor
-                )
-            },
-            text = {
-                Text(
-                    "All deleted documents owned by you will be permanently removed, including their stored files. This cannot be undone.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = emptyBinBodyColor
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    modifier = Modifier.padding(top = 12.dp),
-                    enabled = !busyDocument,
-                    onClick = {
-                        scope.launch {
-                            busyDocument = true
-                            isEmptyingRecycleBin = true
-                            recycleBinProgressTitle = "Emptying Recycle Bin"
-                            recycleBinMoveFileName = "Deleting all recycled documents"
-                            try {
-                                val count = repository.emptyRecycleBin(vaultId)
-                                showEmptyRecycleBinConfirm = false
-                                selectedDocument = null
-                                selectedDocumentIds.clear()
-                                selectionMode = false
-                                message = if (count == 0) "Recycle Bin is already empty." else "$count document(s) permanently deleted."
-                            } catch (error: FirebaseFunctionsException) {
-                                message = if (error.code == FirebaseFunctionsException.Code.NOT_FOUND) {
-                                    "The Empty Recycle Bin Firebase function is not deployed to the active project. Run: firebase deploy --only functions --project personalvault2-development"
-                                } else {
-                                    error.localizedMessage ?: "Unable to empty Recycle Bin."
-                                }
-                            } catch (error: Exception) {
-                                message = error.localizedMessage ?: error.message ?: "Unable to empty Recycle Bin."
-                            } finally {
-                                isEmptyingRecycleBin = false
-                                recycleBinMoveFileName = ""
-                                busyDocument = false
-                            }
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(
+                Modifier.fillMaxWidth(0.92f)
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(emptyBinDialogSurface)
+                    .drawBehind {
+                        // Option G – Mini Wave: compact, smooth, overlapping footer layers.
+                        val waveHeight = 22.dp.toPx()
+                        val backWave = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(0f, size.height - waveHeight * 0.78f)
+                            cubicTo(size.width * 0.24f, size.height - waveHeight * 1.35f,
+                                size.width * 0.36f, size.height - waveHeight * 0.05f,
+                                size.width * 0.58f, size.height - waveHeight * 0.45f)
+                            cubicTo(size.width * 0.78f, size.height - waveHeight * 0.85f,
+                                size.width * 0.86f, size.height - waveHeight * 1.18f,
+                                size.width, size.height - waveHeight * 0.62f)
+                            lineTo(size.width, size.height)
+                            lineTo(0f, size.height)
+                            close()
+                        }
+                        drawPath(backWave, emptyBinWaveBack)
+                        val frontWave = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(0f, size.height - waveHeight * 0.38f)
+                            cubicTo(size.width * 0.22f, size.height - waveHeight * 0.85f,
+                                size.width * 0.42f, size.height - waveHeight * 0.02f,
+                                size.width * 0.62f, size.height - waveHeight * 0.28f)
+                            cubicTo(size.width * 0.80f, size.height - waveHeight * 0.50f,
+                                size.width * 0.88f, size.height - waveHeight * 0.68f,
+                                size.width, size.height - waveHeight * 0.32f)
+                            lineTo(size.width, size.height)
+                            lineTo(0f, size.height)
+                            close()
+                        }
+                        drawPath(frontWave, emptyBinWaveFront)
+                    }
+                    .border(1.5.dp, emptyBinAccent.copy(alpha = 0.9f), RoundedCornerShape(30.dp))
+            ) {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .padding(top = 28.dp, bottom = 42.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    Box(
+                        Modifier.size(104.dp)
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(emptyBinIconSurface)
+                            .border(1.5.dp, emptyBinAccent.copy(alpha = 0.5f), RoundedCornerShape(28.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Outlined.DeleteForever,
+                            contentDescription = null,
+                            tint = emptyBinAccent,
+                            modifier = Modifier.size(58.dp)
+                        )
+                        Box(
+                            Modifier.align(Alignment.BottomEnd).padding(8.dp)
+                                .size(30.dp).clip(CircleShape)
+                                .background(if (isDarkUi) Color(0xFFFF5268) else Color(0xFFE53950)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("!", color = Color.White, fontWeight = FontWeight.Black,
+                                style = MaterialTheme.typography.titleMedium)
                         }
                     }
-                ) {
-                    Text("Empty Bin", color = emptyBinDestructiveColor, style = MaterialTheme.typography.labelLarge)
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    modifier = Modifier.padding(top = 12.dp),
-                    enabled = !busyDocument,
-                    onClick = { showEmptyRecycleBinConfirm = false }
-                ) {
-                    Text("Cancel", color = emptyBinActionColor, style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "Empty Recycle Bin?",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = emptyBinTitleColor,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        "All deleted documents owned by you will be permanently removed, including their stored files. This cannot be undone.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = emptyBinBodyColor,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 28.sp
+                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedButton(
+                            onClick = { showEmptyRecycleBinConfirm = false },
+                            enabled = !busyDocument,
+                            modifier = Modifier.weight(1f).height(62.dp),
+                            shape = RoundedCornerShape(50),
+                            border = androidx.compose.foundation.BorderStroke(1.5.dp, emptyBinAccent),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = emptyBinAccent,
+                                disabledContentColor = emptyBinAccent.copy(alpha = 0.5f)
+                            )
+                        ) {
+                            Text("Cancel", fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.titleMedium)
+                        }
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    busyDocument = true
+                                    isEmptyingRecycleBin = true
+                                    recycleBinProgressTitle = "Emptying Recycle Bin"
+                                    recycleBinMoveFileName = "Deleting all recycled documents"
+                                    try {
+                                        val count = repository.emptyRecycleBin(vaultId)
+                                        showEmptyRecycleBinConfirm = false
+                                        selectedDocument = null
+                                        selectedDocumentIds.clear()
+                                        selectionMode = false
+                                        message = if (count == 0) "Recycle Bin is already empty." else "$count document(s) permanently deleted."
+                                    } catch (error: FirebaseFunctionsException) {
+                                        message = if (error.code == FirebaseFunctionsException.Code.NOT_FOUND) {
+                                            "The Empty Recycle Bin Firebase function is not deployed to the active project. Run: firebase deploy --only functions --project personalvault2-development"
+                                        } else {
+                                            error.localizedMessage ?: "Unable to empty Recycle Bin."
+                                        }
+                                    } catch (error: Exception) {
+                                        message = error.localizedMessage ?: error.message ?: "Unable to empty Recycle Bin."
+                                    } finally {
+                                        isEmptyingRecycleBin = false
+                                        recycleBinMoveFileName = ""
+                                        busyDocument = false
+                                    }
+                                }
+                            },
+                            enabled = !busyDocument,
+                            modifier = Modifier.weight(1f).height(62.dp),
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = emptyBinConfirmSurface,
+                                contentColor = emptyBinConfirmText,
+                                disabledContainerColor = emptyBinConfirmSurface.copy(alpha = 0.55f),
+                                disabledContentColor = emptyBinConfirmText.copy(alpha = 0.65f)
+                            )
+                        ) {
+                            Text("Empty Bin", fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
                 }
             }
-        )
+        }
     }
 
     if (showBulkPermanentDeleteConfirm) {
