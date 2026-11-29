@@ -6830,12 +6830,11 @@ private fun FullScreenDocumentForm(
 ) {
     if (fullScreenPage) {
         androidx.activity.compose.BackHandler(onBack = onDismissRequest)
-        Surface(Modifier.fillMaxSize().imePadding(), color = MaterialTheme.colorScheme.background) {
-            Surface(
-                Modifier.fillMaxSize().imePadding()
-                    .then(if (doubleWaveFooter) Modifier.documentDialogWaveBackground(dark, true) else Modifier),
-                color = if (doubleWaveFooter) Color.Transparent else MaterialTheme.colorScheme.background
-            ) {
+        Surface(
+            Modifier.fillMaxSize().imePadding()
+                .then(if (doubleWaveFooter) Modifier.documentDialogWaveBackground(dark, true) else Modifier),
+            color = if (doubleWaveFooter) Color.Transparent else MaterialTheme.colorScheme.background
+        ) {
             Column(Modifier.fillMaxSize().padding(bottom = 12.dp)) {
                 header()
                 Spacer(Modifier.height(4.dp))
@@ -6849,7 +6848,6 @@ private fun FullScreenDocumentForm(
                         Box(Modifier.weight(1f)) { primaryAction() }
                     }
                 }
-            }
             }
         }
     } else {
