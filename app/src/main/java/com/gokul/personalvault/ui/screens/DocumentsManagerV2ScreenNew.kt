@@ -7555,7 +7555,6 @@ private fun ScopePillV2New(document: DocumentRecordV2, mine: Boolean, palette: D
 }
 
 @Composable
-@Composable
 private fun DocumentSlideFadeIn(
     itemKey: String,
     modifier: Modifier = Modifier,
@@ -7589,6 +7588,7 @@ private fun DocumentSlideFadeIn(
     }
 }
 
+@Composable
 private fun DocumentRowV2New(
     document: DocumentRecordV2,
     isRecycleBin: Boolean,
