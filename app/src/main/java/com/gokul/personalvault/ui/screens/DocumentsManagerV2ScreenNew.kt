@@ -299,6 +299,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     var recycleBinMoveFileName by remember { mutableStateOf("") }
     var recycleBinProgressTitle by remember { mutableStateOf("Moving to Recycle Bin") }
     var downloadingFileName by remember { mutableStateOf("") }
+    var downloadingOperation by remember { mutableStateOf("DOWNLOAD") }
     var downloadingFileType by remember { mutableStateOf("DOCUMENT") }
     var downloadTransferredBytes by remember { mutableLongStateOf(0L) }
     var downloadTotalBytes by remember { mutableLongStateOf(0L) }
@@ -885,6 +886,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
         activeDocumentTransferJob = scope.launch {
             busyDocument = true
             isDownloadingFile = true
+            downloadingOperation = "DOWNLOAD"
             downloadingFileName = doc.originalFileName.ifBlank { doc.title }
             downloadingFileType = doc.originalFileName.substringAfterLast('.', "").takeIf { it.isNotBlank() }?.uppercase(Locale.ROOT)
                 ?: when {
@@ -978,6 +980,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
         activeDocumentTransferJob = scope.launch {
             busyDocument = true
             isDownloadingFile = true
+            downloadingOperation = "OPEN"
             downloadingFileName = doc.originalFileName.ifBlank { doc.title }
             downloadingFileType = doc.originalFileName.substringAfterLast('.', "").takeIf { it.isNotBlank() }?.uppercase(Locale.ROOT)
                 ?: when {
@@ -1064,6 +1067,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             busyDocument = true
             val cachedPreview = previewFile?.takeIf { previewFileDocumentId == doc.id }
             isDownloadingFile = cachedPreview == null
+            downloadingOperation = "PREVIEW"
             downloadingFileName = doc.originalFileName.ifBlank { doc.title }
             downloadTransferredBytes = 0L
             downloadTotalBytes = doc.sizeBytes.coerceAtLeast(0L)
@@ -1099,6 +1103,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             busyDocument = true
             isPreparingShare = true
             isDownloadingFile = true
+            downloadingOperation = "SHARE"
             downloadingFileName = doc.title.ifBlank { doc.originalFileName }
             downloadingFileType = doc.contentType.substringAfterLast('/').uppercase(Locale.ROOT)
                 .takeIf { it.isNotBlank() } ?: "DOCUMENT"
@@ -5680,7 +5685,12 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Text(
-                                if (isPreparingShare) "Preparing Document to Share" else "Downloading Document",
+                                when (downloadingOperation) {
+                                    "PREVIEW" -> "Preparing Document Preview"
+                                    "OPEN" -> "Preparing to Open Document"
+                                    "SHARE" -> "Preparing Document to Share"
+                                    else -> "Downloading Document"
+                                },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -5723,7 +5733,18 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                if (total > 0L) "${(progressValue * 100).toInt()}% ${if (isPreparingShare) "Ready to share soon" else "Downloaded"}" else if (isPreparingShare) "Preparing to share…" else "Downloading…",
+                                when {
+                                    total <= 0L -> when (downloadingOperation) {
+                                        "PREVIEW" -> "Preparing preview…"
+                                        "OPEN" -> "Downloading to open…"
+                                        "SHARE" -> "Preparing to share…"
+                                        else -> "Downloading…"
+                                    }
+                                    downloadingOperation == "PREVIEW" -> "${(progressValue * 100).toInt()}% Downloading for preview"
+                                    downloadingOperation == "OPEN" -> "${(progressValue * 100).toInt()}% Downloading to open"
+                                    downloadingOperation == "SHARE" -> "${(progressValue * 100).toInt()}% Ready to share soon"
+                                    else -> "${(progressValue * 100).toInt()}% Downloaded"
+                                },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = downloadAccent
