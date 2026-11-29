@@ -5268,7 +5268,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDocumentPreview = false }) { Text("Close") }
+                TextButton(modifier = Modifier.padding(top = 12.dp), onClick = { showDocumentPreview = false }) { Text("Close") }
             }
         )
     }
@@ -5311,7 +5311,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         drawPath(frontWave, progressWaveFront)
                     }
                     .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 54.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
                     when {
@@ -5426,7 +5426,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 20.dp, top = 24.dp, end = 20.dp, bottom = 90.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
