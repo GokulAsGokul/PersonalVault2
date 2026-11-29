@@ -5791,16 +5791,33 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     }
 
     if (showEmptyRecycleBinConfirm) {
+        val emptyBinDialogSurface = if (isDarkUi) Color(0xFF32283F) else Color(0xFFF4EEF9)
+        val emptyBinTitleColor = if (isDarkUi) Color(0xFFF4EDF9) else Color(0xFF24172F)
+        val emptyBinBodyColor = if (isDarkUi) Color(0xFFD1C6DA) else Color(0xFF62566D)
+        val emptyBinActionColor = if (isDarkUi) Color(0xFFD9A8FF) else Color(0xFF7436B5)
+        val emptyBinDestructiveColor = if (isDarkUi) Color(0xFFFFA9B5) else Color(0xFFB3263B)
         AlertDialog(
-            shape = RoundedCornerShape(24.dp),
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 8.dp,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            containerColor = emptyBinDialogSurface,
+            titleContentColor = emptyBinTitleColor,
+            textContentColor = emptyBinBodyColor,
+            tonalElevation = 0.dp,
             onDismissRequest = { if (!busyDocument) showEmptyRecycleBinConfirm = false },
-            title = { Text("Empty Recycle Bin?") },
+            title = {
+                Text(
+                    "Empty Recycle Bin?",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Normal,
+                    color = emptyBinTitleColor
+                )
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("All deleted documents owned by you will be permanently removed, including their stored files. This cannot be undone.")
-                }
+                Text(
+                    "All deleted documents owned by you will be permanently removed, including their stored files. This cannot be undone.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = emptyBinBodyColor
+                )
             },
             confirmButton = {
                 TextButton(
@@ -5834,11 +5851,17 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             }
                         }
                     }
-                ) { Text("Empty Bin", color = MaterialTheme.colorScheme.error) }
+                ) {
+                    Text("Empty Bin", color = emptyBinDestructiveColor, style = MaterialTheme.typography.labelLarge)
+                }
             },
             dismissButton = {
-                TextButton(modifier = Modifier.padding(top = 12.dp), enabled = !busyDocument, onClick = { showEmptyRecycleBinConfirm = false }) {
-                    Text("Cancel")
+                TextButton(
+                    modifier = Modifier.padding(top = 12.dp),
+                    enabled = !busyDocument,
+                    onClick = { showEmptyRecycleBinConfirm = false }
+                ) {
+                    Text("Cancel", color = emptyBinActionColor, style = MaterialTheme.typography.labelLarge)
                 }
             }
         )
