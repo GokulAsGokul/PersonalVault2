@@ -5804,7 +5804,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
             Box(
-                Modifier.fillMaxWidth(0.88f)
+                Modifier.fillMaxWidth(0.94f)
                     .clip(RoundedCornerShape(30.dp))
                     .background(emptyBinDialogSurface)
                     .drawBehind {
@@ -5841,8 +5841,8 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             ) {
                 Column(
                     Modifier.fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .padding(top = 32.dp, bottom = 38.dp),
+                        .padding(horizontal = 18.dp)
+                        .padding(top = 30.dp, bottom = 38.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
@@ -5853,20 +5853,20 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(24.dp))
                     Text(
                         "All deleted documents and files will be\npermanently removed. This cannot be undone.",
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = emptyBinBodyColor,
                         textAlign = TextAlign.Center,
-                        lineHeight = 22.sp,
-                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        fontSize = 13.sp,
                         softWrap = true,
                         maxLines = 2
                     )
 
-                    Spacer(Modifier.height(42.dp))
+                    Spacer(Modifier.height(36.dp))
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
