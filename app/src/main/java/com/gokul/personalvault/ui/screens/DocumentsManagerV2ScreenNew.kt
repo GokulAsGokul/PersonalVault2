@@ -5855,7 +5855,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Outlined.DeleteForever,
+                            Icons.Outlined.Delete,
                             contentDescription = null,
                             tint = emptyBinAccent,
                             modifier = Modifier.size(58.dp)
@@ -5878,11 +5878,12 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        "All deleted documents owned by you will be permanently removed, including their stored files. This cannot be undone.",
-                        style = MaterialTheme.typography.bodyLarge,
+                        "Deleted documents and files will be permanently\nremoved. This action cannot be undone.",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = emptyBinBodyColor,
                         textAlign = TextAlign.Center,
-                        lineHeight = 28.sp
+                        lineHeight = 22.sp,
+                        fontSize = 14.sp
                     )
                     Row(
                         Modifier.fillMaxWidth().padding(top = 8.dp),
