@@ -5915,12 +5915,14 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
 
                     Spacer(Modifier.height(30.dp))
                     Text(
-                        "All deleted documents owned by you will be\npermanently removed, including their stored files.",
-                        style = MaterialTheme.typography.bodyLarge,
+                        "All deleted documents owned by you will be permanently removed, including their stored files.",
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = emptyBinBodyColor,
                         textAlign = TextAlign.Center,
-                        lineHeight = 26.sp,
-                        fontSize = 17.sp
+                        lineHeight = 22.sp,
+                        fontSize = 15.sp,
+                        softWrap = true
                     )
 
                     Spacer(Modifier.height(48.dp))
