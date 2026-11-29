@@ -6102,7 +6102,8 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
         ) {
             Column(
                 Modifier.fillMaxWidth(0.94f)
-                    .wrapContentHeight()
+                    .heightIn(max = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.86f)
+                    .verticalScroll(rememberScrollState())
                     .clip(RoundedCornerShape(30.dp))
                     .background(uploadDialogSurface)
                     .border(1.dp, uploadDialogAccent.copy(alpha = 0.55f), RoundedCornerShape(30.dp))
@@ -6232,13 +6233,38 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     UploadDetailRow("Completed", "$completedFiles files", Icons.Filled.CheckCircle, Color(0xFF4DD782))
                     UploadDetailRow("Remaining", "$remainingFiles files", Icons.Outlined.Schedule, Color(0xFF55B9F2))
                     UploadDetailRow("Failed", "$failedFiles files", Icons.Outlined.ErrorOutline, Color(0xFFFF625F))
-                    UploadDetailRow(
-                        "Current file",
-                        uploadCurrentFileName.ifBlank { if (uploading) "Preparing upload…" else "—" },
-                        Icons.Outlined.Description,
-                        uploadDialogAccent,
-                        divider = false
-                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            Icons.Outlined.Description,
+                            contentDescription = null,
+                            tint = uploadDialogAccent,
+                            modifier = Modifier.size(27.dp)
+                        )
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                "Current file",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                uploadCurrentFileName.ifBlank { if (uploading) "Preparing upload…" else "—" },
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                softWrap = true,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
 
                 Button(
