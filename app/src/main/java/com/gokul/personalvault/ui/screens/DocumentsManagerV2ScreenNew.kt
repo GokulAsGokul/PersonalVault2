@@ -5797,10 +5797,8 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
         val emptyBinAccent = if (isDarkUi) Color(0xFFD18AFF) else Color(0xFF873AC2)
         val emptyBinWaveBack = if (isDarkUi) Color(0xFF70249C) else Color(0xFFD7B8EF)
         val emptyBinWaveFront = if (isDarkUi) Color(0xFF9B31CF) else Color(0xFFE8D1F8)
-        val emptyBinIconSurface = if (isDarkUi) Color(0xFF3A244A) else Color(0xFFF0E3FA)
         val emptyBinConfirmSurface = if (isDarkUi) Color(0xFFE7B8FF) else Color(0xFF873AC2)
         val emptyBinConfirmText = if (isDarkUi) Color(0xFF261431) else Color.White
-        val emptyBinWarning = Color(0xFFFF3D63)
         Dialog(
             onDismissRequest = { if (!busyDocument) showEmptyRecycleBinConfirm = false },
             properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -5847,64 +5845,6 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         .padding(top = 32.dp, bottom = 38.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(
-                        Modifier.size(94.dp)
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(emptyBinIconSurface)
-                            .border(1.5.dp, emptyBinAccent.copy(alpha = 0.65f), RoundedCornerShape(24.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        androidx.compose.foundation.Canvas(Modifier.size(58.dp)) {
-                            val unit = size.width / 64f
-                            val iconColor = emptyBinAccent
-                            val cutoutColor = emptyBinIconSurface
-                            drawRoundRect(
-                                color = iconColor,
-                                topLeft = androidx.compose.ui.geometry.Offset(13f * unit, 20f * unit),
-                                size = androidx.compose.ui.geometry.Size(38f * unit, 38f * unit),
-                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f * unit)
-                            )
-                            // Three vertical cut-outs in the bin body.
-                            listOf(24f, 32f, 40f).forEach { x ->
-                                drawLine(
-                                    color = cutoutColor,
-                                    start = androidx.compose.ui.geometry.Offset(x * unit, 27f * unit),
-                                    end = androidx.compose.ui.geometry.Offset(x * unit, 50f * unit),
-                                    strokeWidth = 3.5f * unit,
-                                    cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                )
-                            }
-                            drawRoundRect(
-                                color = iconColor,
-                                topLeft = androidx.compose.ui.geometry.Offset(8f * unit, 14f * unit),
-                                size = androidx.compose.ui.geometry.Size(48f * unit, 7f * unit),
-                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f * unit)
-                            )
-                            drawRoundRect(
-                                color = iconColor,
-                                topLeft = androidx.compose.ui.geometry.Offset(25f * unit, 6f * unit),
-                                size = androidx.compose.ui.geometry.Size(14f * unit, 8f * unit),
-                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f * unit)
-                            )
-                            drawRoundRect(
-                                color = cutoutColor,
-                                topLeft = androidx.compose.ui.geometry.Offset(29f * unit, 8f * unit),
-                                size = androidx.compose.ui.geometry.Size(6f * unit, 5f * unit),
-                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5f * unit)
-                            )
-                        }
-                        Box(
-                            Modifier.align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp)
-                                .size(30.dp).clip(CircleShape)
-                                .background(emptyBinWarning),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("!", color = Color.White, fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-
-                    Spacer(Modifier.height(22.dp))
                     Text(
                         "Empty Recycle Bin?",
                         style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp),
@@ -5913,19 +5853,20 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(Modifier.height(30.dp))
+                    Spacer(Modifier.height(28.dp))
                     Text(
-                        "All deleted documents owned by you will be permanently removed, including their stored files.",
+                        "Deleted documents and their stored files will be\npermanently removed. This cannot be undone.",
                         modifier = Modifier.fillMaxWidth(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = emptyBinBodyColor,
                         textAlign = TextAlign.Center,
                         lineHeight = 22.sp,
-                        fontSize = 15.sp,
-                        softWrap = true
+                        fontSize = 14.sp,
+                        softWrap = true,
+                        maxLines = 2
                     )
 
-                    Spacer(Modifier.height(48.dp))
+                    Spacer(Modifier.height(42.dp))
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
