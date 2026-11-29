@@ -5915,7 +5915,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
 
                     Spacer(Modifier.height(30.dp))
                     Text(
-                        "All deleted documents owned by you will be\\npermanently removed, including their stored files.",
+                        "All deleted documents owned by you will be\npermanently removed, including their stored files.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = emptyBinBodyColor,
                         textAlign = TextAlign.Center,
