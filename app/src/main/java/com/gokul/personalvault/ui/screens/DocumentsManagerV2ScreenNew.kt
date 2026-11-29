@@ -2445,12 +2445,16 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             },
             confirmButton = {
                 TextButton(
+                    modifier = Modifier.padding(top = 12.dp),
                     enabled = previewBitmap != null,
                     onClick = { acceptCapturedPhoto() }
                 ) { Text("Use Photo") }
             },
             dismissButton = {
-                Row {
+                Row(
+                    modifier = Modifier.padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     TextButton(onClick = { launchPhotoCapture() }) { Text("Retake") }
                     TextButton(onClick = {
                         showPhotoPreview = false
@@ -2957,6 +2961,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             },
             confirmButton = {
                 TextButton(
+                    modifier = Modifier.padding(top = 12.dp),
                     enabled = !categoryCreateSaving,
                     onClick = {
                         val clean = newCategory.trim()
@@ -3000,7 +3005,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 }
             },
             dismissButton = {
-                TextButton(enabled = !categoryCreateSaving, onClick = { categoryDialog = false }) { Text("Cancel") }
+                TextButton(modifier = Modifier.padding(top = 12.dp), enabled = !categoryCreateSaving, onClick = { categoryDialog = false }) { Text("Cancel") }
             }
         )
     }
@@ -3302,7 +3307,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             },
             confirmButton = {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(
@@ -3362,6 +3367,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             },
             confirmButton = {
                 TextButton(
+                    modifier = Modifier.padding(top = 12.dp),
                     enabled = !categoryRenameSaving,
                     onClick = {
                         val clean = categoryEditName.trim()
@@ -3405,7 +3411,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 }
             },
             dismissButton = {
-                TextButton(enabled = !categoryRenameSaving, onClick = { categoryToEdit = null }) { Text("Cancel") }
+                TextButton(modifier = Modifier.padding(top = 12.dp), enabled = !categoryRenameSaving, onClick = { categoryToEdit = null }) { Text("Cancel") }
             }
         )
     }
@@ -5549,6 +5555,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             },
             confirmButton = {
                 TextButton(
+                    modifier = Modifier.padding(top = 12.dp),
                     enabled = !busyDocument,
                     onClick = {
                         scope.launch {
@@ -5581,7 +5588,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 ) { Text("Empty Bin", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(enabled = !busyDocument, onClick = { showEmptyRecycleBinConfirm = false }) {
+                TextButton(modifier = Modifier.padding(top = 12.dp), enabled = !busyDocument, onClick = { showEmptyRecycleBinConfirm = false }) {
                     Text("Cancel")
                 }
             }
