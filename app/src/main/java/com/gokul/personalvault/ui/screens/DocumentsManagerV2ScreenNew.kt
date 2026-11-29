@@ -1929,26 +1929,26 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     val width = size.width
                                     val height = size.height
                                     val backWave = androidx.compose.ui.graphics.Path().apply {
-                                        moveTo(0f, height - 22.dp.toPx())
-                                        cubicTo(width * 0.18f, height - 32.dp.toPx(),
-                                            width * 0.34f, height - 2.dp.toPx(),
-                                            width * 0.56f, height - 15.dp.toPx())
-                                        cubicTo(width * 0.76f, height - 26.dp.toPx(),
-                                            width * 0.88f, height - 32.dp.toPx(),
-                                            width, height - 21.dp.toPx())
+                                        moveTo(0f, height - 10.dp.toPx())
+                                        cubicTo(width * 0.18f, height - 14.dp.toPx(),
+                                            width * 0.34f, height - 1.dp.toPx(),
+                                            width * 0.56f, height - 7.dp.toPx())
+                                        cubicTo(width * 0.76f, height - 12.dp.toPx(),
+                                            width * 0.88f, height - 14.dp.toPx(),
+                                            width, height - 9.dp.toPx())
                                         lineTo(width, height)
                                         lineTo(0f, height)
                                         close()
                                     }
                                     drawPath(backWave, backWaveColor)
                                     val frontWave = androidx.compose.ui.graphics.Path().apply {
-                                        moveTo(0f, height - 11.dp.toPx())
-                                        cubicTo(width * 0.20f, height - 20.dp.toPx(),
-                                            width * 0.38f, height - 2.dp.toPx(),
-                                            width * 0.57f, height - 10.dp.toPx())
-                                        cubicTo(width * 0.78f, height - 17.dp.toPx(),
-                                            width * 0.90f, height - 22.dp.toPx(),
-                                            width, height - 11.dp.toPx())
+                                        moveTo(0f, height - 5.dp.toPx())
+                                        cubicTo(width * 0.20f, height - 9.dp.toPx(),
+                                            width * 0.38f, height - 1.dp.toPx(),
+                                            width * 0.57f, height - 5.dp.toPx())
+                                        cubicTo(width * 0.78f, height - 8.dp.toPx(),
+                                            width * 0.90f, height - 10.dp.toPx(),
+                                            width, height - 5.dp.toPx())
                                         lineTo(width, height)
                                         lineTo(0f, height)
                                         close()
@@ -5397,17 +5397,17 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     .background(dialogBackground)
                     .drawBehind {
                         val backWave = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(0f, size.height - 26.dp.toPx())
-                            cubicTo(size.width * 0.20f, size.height - 34.dp.toPx(), size.width * 0.38f, size.height - 19.dp.toPx(), size.width * 0.56f, size.height - 23.dp.toPx())
-                            cubicTo(size.width * 0.75f, size.height - 29.dp.toPx(), size.width * 0.88f, size.height - 31.dp.toPx(), size.width, size.height - 24.dp.toPx())
+                            moveTo(0f, size.height - 12.dp.toPx())
+                            cubicTo(size.width * 0.20f, size.height - 15.dp.toPx(), size.width * 0.38f, size.height - 9.dp.toPx(), size.width * 0.56f, size.height - 10.dp.toPx())
+                            cubicTo(size.width * 0.75f, size.height - 13.dp.toPx(), size.width * 0.88f, size.height - 14.dp.toPx(), size.width, size.height - 11.dp.toPx())
                             lineTo(size.width, size.height)
                             lineTo(0f, size.height)
                             close()
                         }
                         val frontWave = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(0f, size.height - 14.dp.toPx())
-                            cubicTo(size.width * 0.20f, size.height - 20.dp.toPx(), size.width * 0.39f, size.height - 8.dp.toPx(), size.width * 0.57f, size.height - 12.dp.toPx())
-                            cubicTo(size.width * 0.76f, size.height - 17.dp.toPx(), size.width * 0.89f, size.height - 19.dp.toPx(), size.width, size.height - 13.dp.toPx())
+                            moveTo(0f, size.height - 6.dp.toPx())
+                            cubicTo(size.width * 0.20f, size.height - 9.dp.toPx(), size.width * 0.39f, size.height - 4.dp.toPx(), size.width * 0.57f, size.height - 5.dp.toPx())
+                            cubicTo(size.width * 0.76f, size.height - 8.dp.toPx(), size.width * 0.89f, size.height - 9.dp.toPx(), size.width, size.height - 6.dp.toPx())
                             lineTo(size.width, size.height)
                             lineTo(0f, size.height)
                             close()
@@ -6082,22 +6082,22 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         val width = size.width
                         val height = size.height
                         val backWave = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(0f, height - 24.dp.toPx())
-                            cubicTo(width * 0.18f, height - 35.dp.toPx(), width * 0.36f, height - 4.dp.toPx(),
-                                width * 0.56f, height - 15.dp.toPx())
-                            cubicTo(width * 0.76f, height - 27.dp.toPx(), width * 0.9f, height - 34.dp.toPx(),
-                                width, height - 22.dp.toPx())
+                            moveTo(0f, height - 11.dp.toPx())
+                            cubicTo(width * 0.18f, height - 16.dp.toPx(), width * 0.36f, height - 2.dp.toPx(),
+                                width * 0.56f, height - 7.dp.toPx())
+                            cubicTo(width * 0.76f, height - 12.dp.toPx(), width * 0.9f, height - 15.dp.toPx(),
+                                width, height - 10.dp.toPx())
                             lineTo(width, height)
                             lineTo(0f, height)
                             close()
                         }
                         drawPath(backWave, if (isDarkUi) Color(0xFF633184) else Color(0xFFD9B9F0))
                         val frontWave = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(0f, height - 13.dp.toPx())
-                            cubicTo(width * 0.2f, height - 22.dp.toPx(), width * 0.38f, height - 4.dp.toPx(),
-                                width * 0.58f, height - 11.dp.toPx())
-                            cubicTo(width * 0.78f, height - 19.dp.toPx(), width * 0.9f, height - 23.dp.toPx(),
-                                width, height - 12.dp.toPx())
+                            moveTo(0f, height - 6.dp.toPx())
+                            cubicTo(width * 0.2f, height - 10.dp.toPx(), width * 0.38f, height - 2.dp.toPx(),
+                                width * 0.58f, height - 5.dp.toPx())
+                            cubicTo(width * 0.78f, height - 9.dp.toPx(), width * 0.9f, height - 10.dp.toPx(),
+                                width, height - 5.dp.toPx())
                             lineTo(width, height)
                             lineTo(0f, height)
                             close()
@@ -6268,16 +6268,16 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     val height = size.height
     
                                     val backWave = androidx.compose.ui.graphics.Path().apply {
-                                        moveTo(0f, height - 34.dp.toPx())
+                                        moveTo(0f, height - 15.dp.toPx())
                                         cubicTo(
-                                            width * 0.18f, height - 48.dp.toPx(),
-                                            width * 0.34f, height - 2.dp.toPx(),
-                                            width * 0.55f, height - 20.dp.toPx()
+                                            width * 0.18f, height - 22.dp.toPx(),
+                                            width * 0.34f, height - 1.dp.toPx(),
+                                            width * 0.55f, height - 9.dp.toPx()
                                         )
                                         cubicTo(
-                                            width * 0.76f, height - 34.dp.toPx(),
-                                            width * 0.88f, height - 50.dp.toPx(),
-                                            width, height - 34.dp.toPx()
+                                            width * 0.76f, height - 15.dp.toPx(),
+                                            width * 0.88f, height - 23.dp.toPx(),
+                                            width, height - 15.dp.toPx()
                                         )
                                         lineTo(width, height)
                                         lineTo(0f, height)
@@ -6289,16 +6289,16 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     )
     
                                     val frontWave = androidx.compose.ui.graphics.Path().apply {
-                                        moveTo(0f, height - 16.dp.toPx())
+                                        moveTo(0f, height - 7.dp.toPx())
                                         cubicTo(
-                                            width * 0.2f, height - 30.dp.toPx(),
-                                            width * 0.38f, height - 2.dp.toPx(),
-                                            width * 0.56f, height - 12.dp.toPx()
+                                            width * 0.2f, height - 14.dp.toPx(),
+                                            width * 0.38f, height - 1.dp.toPx(),
+                                            width * 0.56f, height - 5.dp.toPx()
                                         )
                                         cubicTo(
-                                            width * 0.78f, height - 22.dp.toPx(),
-                                            width * 0.9f, height - 28.dp.toPx(),
-                                            width, height - 16.dp.toPx()
+                                            width * 0.78f, height - 10.dp.toPx(),
+                                            width * 0.9f, height - 13.dp.toPx(),
+                                            width, height - 7.dp.toPx()
                                         )
                                         lineTo(width, height)
                                         lineTo(0f, height)
@@ -6849,32 +6849,32 @@ private fun Modifier.documentDialogWaveBackground(
         drawRect(if (dark) Color(0xFF241B30) else Color(0xFFF8F3FF))
         if (doubleWaveFooter) {
             val backWave = androidx.compose.ui.graphics.Path().apply {
-                moveTo(0f, size.height - 56.dp.toPx())
+                moveTo(0f, size.height - 25.dp.toPx())
                 cubicTo(
-                    size.width * 0.20f, size.height - 76.dp.toPx(),
-                    size.width * 0.39f, size.height - 42.dp.toPx(),
-                    size.width * 0.57f, size.height - 50.dp.toPx()
+                    size.width * 0.20f, size.height - 34.dp.toPx(),
+                    size.width * 0.39f, size.height - 19.dp.toPx(),
+                    size.width * 0.57f, size.height - 23.dp.toPx()
                 )
                 cubicTo(
-                    size.width * 0.76f, size.height - 66.dp.toPx(),
-                    size.width * 0.90f, size.height - 68.dp.toPx(),
-                    size.width, size.height - 54.dp.toPx()
+                    size.width * 0.76f, size.height - 30.dp.toPx(),
+                    size.width * 0.90f, size.height - 31.dp.toPx(),
+                    size.width, size.height - 24.dp.toPx()
                 )
                 lineTo(size.width, size.height)
                 lineTo(0f, size.height)
                 close()
             }
             val frontWave = androidx.compose.ui.graphics.Path().apply {
-                moveTo(0f, size.height - 30.dp.toPx())
+                moveTo(0f, size.height - 14.dp.toPx())
                 cubicTo(
-                    size.width * 0.20f, size.height - 46.dp.toPx(),
-                    size.width * 0.39f, size.height - 18.dp.toPx(),
-                    size.width * 0.57f, size.height - 25.dp.toPx()
+                    size.width * 0.20f, size.height - 21.dp.toPx(),
+                    size.width * 0.39f, size.height - 8.dp.toPx(),
+                    size.width * 0.57f, size.height - 11.dp.toPx()
                 )
                 cubicTo(
-                    size.width * 0.76f, size.height - 40.dp.toPx(),
-                    size.width * 0.90f, size.height - 42.dp.toPx(),
-                    size.width, size.height - 28.dp.toPx()
+                    size.width * 0.76f, size.height - 18.dp.toPx(),
+                    size.width * 0.90f, size.height - 19.dp.toPx(),
+                    size.width, size.height - 13.dp.toPx()
                 )
                 lineTo(size.width, size.height)
                 lineTo(0f, size.height)
