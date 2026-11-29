@@ -26,6 +26,7 @@ import android.provider.MediaStore
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.IntentSenderRequest
@@ -2303,41 +2304,47 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     items(visible.chunked(2)) { pair ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { doc ->
-                                DocumentGridCardV2New(
-                                    doc, recycleBin, memberUid, Modifier.weight(1f),
-                                    onClick = {
-                                        if (selectionMode) toggleSelection(doc)
-                                        else if (recycleBin) selectedDocument = doc else openDocument(doc)
-                                    },
-                                    onLongClick = {
-                                        if (!selectionMode) selectionMode = true
-                                        toggleSelection(doc)
-                                    },
-                                    onMore = { selectedDocument = doc },
-                                    selectionMode = selectionMode,
-                                    selected = doc.id in selectedDocumentIds
-                                )
+                                Box(Modifier.weight(1f)) {
+                                    DocumentSlideFadeIn(itemKey = doc.id) {
+                                        DocumentGridCardV2New(
+                                            doc, recycleBin, memberUid, Modifier.fillMaxWidth(),
+                                            onClick = {
+                                                if (selectionMode) toggleSelection(doc)
+                                                else if (recycleBin) selectedDocument = doc else openDocument(doc)
+                                            },
+                                            onLongClick = {
+                                                if (!selectionMode) selectionMode = true
+                                                toggleSelection(doc)
+                                            },
+                                            onMore = { selectedDocument = doc },
+                                            selectionMode = selectionMode,
+                                            selected = doc.id in selectedDocumentIds
+                                        )
+                                    }
+                                }
                             }
                             repeat(2 - pair.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 } else {
                     items(visible, key = { it.id }) { doc ->
-                        DocumentRowV2New(
-                            doc, recycleBin, memberUid,
-                            onClick = {
-                                if (selectionMode) toggleSelection(doc)
-                                else if (recycleBin) selectedDocument = doc else openDocument(doc)
-                            },
-                            onLongClick = {
-                                if (!selectionMode) selectionMode = true
-                                toggleSelection(doc)
-                            },
-                            onMore = { selectedDocument = doc },
-                            selectionMode = selectionMode,
-                            selected = doc.id in selectedDocumentIds,
-                            categoryLabel = allCategories.firstOrNull { it.first == doc.categoryId }?.second ?: "Other"
-                        )
+                        DocumentSlideFadeIn(itemKey = doc.id) {
+                            DocumentRowV2New(
+                                doc, recycleBin, memberUid,
+                                onClick = {
+                                    if (selectionMode) toggleSelection(doc)
+                                    else if (recycleBin) selectedDocument = doc else openDocument(doc)
+                                },
+                                onLongClick = {
+                                    if (!selectionMode) selectionMode = true
+                                    toggleSelection(doc)
+                                },
+                                onMore = { selectedDocument = doc },
+                                selectionMode = selectionMode,
+                                selected = doc.id in selectedDocumentIds,
+                                categoryLabel = allCategories.firstOrNull { it.first == doc.categoryId }?.second ?: "Other"
+                            )
+                        }
                     }
                 }
                 if (sharedHasMore || personalHasMore) {
@@ -7548,6 +7555,40 @@ private fun ScopePillV2New(document: DocumentRecordV2, mine: Boolean, palette: D
 }
 
 @Composable
+@Composable
+private fun DocumentSlideFadeIn(
+    itemKey: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val alpha = remember(itemKey) { Animatable(0f) }
+    val offsetY = remember(itemKey) { Animatable(16f) }
+
+    LaunchedEffect(itemKey) {
+        launch {
+            alpha.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
+            )
+        }
+        launch {
+            offsetY.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
+            )
+        }
+    }
+
+    Box(
+        modifier = modifier.fillMaxWidth().graphicsLayer {
+            this.alpha = alpha.value
+            translationY = offsetY.value.dp.toPx()
+        }
+    ) {
+        content()
+    }
+}
+
 private fun DocumentRowV2New(
     document: DocumentRecordV2,
     isRecycleBin: Boolean,
