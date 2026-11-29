@@ -2958,99 +2958,157 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     }
 
     if (categoryDialog) {
-        AlertDialog(
-
-            shape = RoundedCornerShape(24.dp),
-
-            containerColor = MaterialTheme.colorScheme.surface,
-
-            tonalElevation = 8.dp,
+        Dialog(
             onDismissRequest = { if (!categoryCreateSaving) categoryDialog = false },
-            title = { Text("Add New Category", fontWeight = FontWeight.SemiBold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            properties = DialogProperties(usePlatformDefaultWidth = true, decorFitsSystemWindows = false)
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 420.dp)
+                    .documentDialogWaveBackground(isDarkUi, doubleWaveFooter = true),
+                color = Color.Transparent,
+                shape = RoundedCornerShape(28.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .imePadding()
+                        .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 42.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    Text(
+                        "Add New Category",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638)
+                    )
+                    Spacer(Modifier.height(28.dp))
                     OutlinedTextField(
                         value = newCategory,
                         onValueChange = { newCategory = it.take(30); categoryCreateError = null },
-                        modifier = Modifier.fillMaxWidth().offset(x = categoryCreateShake.value.dp),
-                        label = { Text("New Category Name") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset(x = categoryCreateShake.value.dp),
+                        label = { Text("Category Name") },
+                        placeholder = { Text("Enter category name") },
                         singleLine = true,
                         isError = categoryCreateError != null,
                         enabled = !categoryCreateSaving,
-                        trailingIcon = {
-                            if (newCategory.isNotEmpty()) {
-                                IconButton(onClick = { newCategory = ""; categoryCreateError = null }) {
-                                    Icon(Icons.Outlined.Close, contentDescription = "Clear category name")
-                                }
-                            }
-                        },
+                        trailingIcon = null,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = if (isDarkUi) Color(0xFFD99BFA) else Color(0xFF9A49C5),
+                            unfocusedBorderColor = if (isDarkUi) Color(0xFF9D7EAF) else Color(0xFFBFA4D0),
+                            focusedLabelColor = if (isDarkUi) Color(0xFFE5B8FF) else Color(0xFF8846AC),
+                            unfocusedLabelColor = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C),
+                            focusedTextColor = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638),
+                            unfocusedTextColor = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638),
+                            focusedPlaceholderColor = if (isDarkUi) Color(0xFFBFA0D2) else Color(0xFF9B83AA),
+                            unfocusedPlaceholderColor = if (isDarkUi) Color(0xFFBFA0D2) else Color(0xFF9B83AA),
+                            cursorColor = if (isDarkUi) Color(0xFFE5B8FF) else Color(0xFF8846AC)
+                        ),
                         supportingText = {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
                                 Text(
                                     categoryCreateError.orEmpty(),
                                     color = if (categoryCreateError != null) MaterialTheme.colorScheme.error
-                                    else MaterialTheme.colorScheme.onSurfaceVariant
+                                    else Color.Transparent
                                 )
-                                Text("${newCategory.length}/30", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    "${newCategory.length}/30",
+                                    color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
+                                )
                             }
                         }
                     )
                     if (categoryCreateSaving) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = documentAccent)
-                        Text("Saving category…", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(8.dp))
+                        LinearProgressIndicator(
+                            Modifier.fillMaxWidth(),
+                            color = if (isDarkUi) Color(0xFFB65CE0) else Color(0xFF8846AC)
+                        )
+                        Text(
+                            "Saving category…",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
+                        )
                     }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    modifier = Modifier.padding(top = 12.dp),
-                    enabled = !categoryCreateSaving,
-                    onClick = {
-                        val clean = newCategory.trim()
-                        val duplicate = customCategories.any { it.second.equals(clean, true) } ||
-                            BuiltInDocumentCategoriesV2.all.any { it.name.equals(clean, true) }
-                        val validation = when {
-                            clean.isEmpty() -> "Category Name is mandatory"
-                            duplicate -> "Category Name is already available"
-                            else -> null
+                    Spacer(Modifier.height(42.dp))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(
+                            enabled = !categoryCreateSaving,
+                            onClick = { categoryDialog = false },
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+                        ) {
+                            Text(
+                                "Cancel",
+                                color = if (isDarkUi) Color(0xFFE2B7FA) else Color(0xFF8846AC)
+                            )
                         }
-                        if (validation != null) {
-                            categoryCreateError = validation
-                            categoryCreateValidationAttempt++
-                        } else {
-                            scope.launch {
-                                categoryCreateSaving = true
-                                try {
-                                    repository.createCategory(vaultId, clean)
-                                    newCategory = ""
-                                    categoryCreateError = null
-                                    categoryDialog = false
-                                    message = "Category created successfully."
-                                } catch (error: Exception) {
-                                    if (error is FirebaseFunctionsException &&
-                                        error.code == FirebaseFunctionsException.Code.ALREADY_EXISTS
-                                    ) {
-                                        categoryCreateError = "Category Name is already available"
-                                        categoryCreateValidationAttempt++
-                                    } else {
-                                        message = error.localizedMessage ?: error.message ?: "Unable to create category."
-                                    }
-                                } finally {
-                                    categoryCreateSaving = false
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            enabled = !categoryCreateSaving,
+                            onClick = {
+                                val clean = newCategory.trim()
+                                val duplicate = customCategories.any { it.second.equals(clean, true) } ||
+                                    BuiltInDocumentCategoriesV2.all.any { it.name.equals(clean, true) }
+                                val validation = when {
+                                    clean.isEmpty() -> "Category Name is mandatory"
+                                    duplicate -> "Category Name is already available"
+                                    else -> null
                                 }
+                                if (validation != null) {
+                                    categoryCreateError = validation
+                                    categoryCreateValidationAttempt++
+                                } else {
+                                    scope.launch {
+                                        categoryCreateSaving = true
+                                        try {
+                                            repository.createCategory(vaultId, clean)
+                                            newCategory = ""
+                                            categoryCreateError = null
+                                            categoryDialog = false
+                                            message = "Category created successfully."
+                                        } catch (error: Exception) {
+                                            if (error is FirebaseFunctionsException &&
+                                                error.code == FirebaseFunctionsException.Code.ALREADY_EXISTS
+                                            ) {
+                                                categoryCreateError = "Category Name is already available"
+                                                categoryCreateValidationAttempt++
+                                            } else {
+                                                message = error.localizedMessage ?: error.message ?: "Unable to create category."
+                                            }
+                                        } finally {
+                                            categoryCreateSaving = false
+                                        }
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isDarkUi) Color(0xFFD79AF5) else Color(0xFF8846AC),
+                                contentColor = if (isDarkUi) Color(0xFF281638) else Color.White
+                            ),
+                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+                        ) {
+                            if (categoryCreateSaving) {
+                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            } else {
+                                Text("Create", fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
-                ) {
-                    if (categoryCreateSaving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text("Create")
                 }
-            },
-            dismissButton = {
-                TextButton(modifier = Modifier.padding(top = 12.dp), enabled = !categoryCreateSaving, onClick = { categoryDialog = false }) { Text("Cancel") }
             }
-        )
+        }
     }
 
     if (manageCategories) {
