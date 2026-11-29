@@ -5279,7 +5279,6 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             onDismissRequest = { showDocumentPreview = false },
             properties = DialogProperties(
                 usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false
             )
         ) {
             Column(
@@ -5435,32 +5434,41 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    @Composable
-                    fun PreviewAction(icon: ImageVector, label: String, onClick: () -> Unit) {
-                        Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)
-                                .padding(vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Icon(icon, contentDescription = label, tint = previewAccent, modifier = Modifier.size(26.dp))
-                            Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
-                        }
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable {
+                            previewRotation = (previewRotation + 90f) % 360f
+                        }.padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(Icons.Outlined.History, contentDescription = "Rotate", tint = previewAccent, modifier = Modifier.size(26.dp))
+                        Text("Rotate", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
                     }
-                    PreviewAction(Icons.Outlined.History, "Rotate") {
-                        previewRotation = (previewRotation + 90f) % 360f
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable {
+                            previewDoc?.let {
+                                showDocumentPreview = false
+                                shareDocument(it)
+                            }
+                        }.padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(Icons.Outlined.Share, contentDescription = "Share", tint = previewAccent, modifier = Modifier.size(26.dp))
+                        Text("Share", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
                     }
-                    PreviewAction(Icons.Outlined.Share, "Share") {
-                        previewDoc?.let {
-                            showDocumentPreview = false
-                            shareDocument(it)
-                        }
-                    }
-                    PreviewAction(Icons.Outlined.Download, "Download") {
-                        previewDoc?.let {
-                            showDocumentPreview = false
-                            downloadDocument(it)
-                        }
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable {
+                            previewDoc?.let {
+                                showDocumentPreview = false
+                                downloadDocument(it)
+                            }
+                        }.padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(Icons.Outlined.Download, contentDescription = "Download", tint = previewAccent, modifier = Modifier.size(26.dp))
+                        Text("Download", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
                     }
                     Button(
                         modifier = Modifier.weight(1.35f).height(54.dp),
