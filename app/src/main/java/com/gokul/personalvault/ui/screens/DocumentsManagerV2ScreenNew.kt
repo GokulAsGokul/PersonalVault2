@@ -3628,7 +3628,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         drawPath(frontWave, if (dialogDark) Color(0xFF8846AC) else Color(0xFFE8D1F8))
                     }
                     .padding(start = 22.dp, top = 22.dp, end = 22.dp, bottom = 54.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -3793,10 +3793,10 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             drawPath(frontWave, moveDialogFrontWave)
                         }
                         .padding(start = 22.dp, top = 22.dp, end = 22.dp, bottom = 54.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.size(58.dp).clip(RoundedCornerShape(18.dp))
                             .background(if (moveDialogDark) Color(0xFF583174) else Color(0xFFEAD8FA)),
                             contentAlignment = Alignment.Center) {
@@ -3926,7 +3926,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         drawPath(frontWave, deleteDialogFrontWave)
                     }
                     .padding(start = 22.dp, top = 22.dp, end = 22.dp, bottom = 54.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -4061,7 +4061,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 24.dp)
                         .padding(top = 26.dp, bottom = 56.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -4186,7 +4186,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             contentColor = Color.White) { Text(errorText) }
                     }
 
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Button(
                             onClick = { showCreateFolder = false },
@@ -4301,7 +4301,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         Modifier.fillMaxWidth()
                             .padding(horizontal = 24.dp)
                             .padding(top = 26.dp, bottom = 58.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -4418,7 +4418,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
 
                         Row(
                             Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Button(
@@ -5631,7 +5631,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     Modifier.fillMaxWidth()
                         .padding(horizontal = 24.dp)
                         .padding(top = 26.dp, bottom = 58.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -5659,7 +5659,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     )
                     Row(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Button(
@@ -5739,7 +5739,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 24.dp)
                         .padding(top = 26.dp, bottom = 58.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -5753,7 +5753,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     }
                     Text("Selected documents will be permanently deleted.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Button(
                             onClick = { permanentDeleteTarget = null },
@@ -5925,9 +5925,10 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     }
                 }
 
+                Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Button(
@@ -6097,7 +6098,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         drawPath(frontWave, if (isDarkUi) Color(0xFF9A49C5) else Color(0xFFE9D2FA))
                     }
                     .padding(start = 20.dp, top = 22.dp, end = 20.dp, bottom = 66.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
                     "Uploading Documents",
@@ -6819,7 +6820,7 @@ private fun FullScreenDocumentForm(
                 } else {
                     Box(Modifier.fillMaxWidth().wrapContentHeight()) { content() }
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically) {
                     secondaryAction()
