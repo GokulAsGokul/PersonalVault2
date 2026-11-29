@@ -7561,7 +7561,8 @@ private fun DocumentSlideFadeIn(
     content: @Composable () -> Unit
 ) {
     val alpha = remember(itemKey) { Animatable(0f) }
-    val offsetY = remember(itemKey) { Animatable(16f) }
+    // Enter from the right and settle into place moving left.
+    val offsetX = remember(itemKey) { Animatable(16f) }
 
     LaunchedEffect(itemKey) {
         launch {
@@ -7571,7 +7572,7 @@ private fun DocumentSlideFadeIn(
             )
         }
         launch {
-            offsetY.animateTo(
+            offsetX.animateTo(
                 targetValue = 0f,
                 animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
             )
@@ -7581,7 +7582,7 @@ private fun DocumentSlideFadeIn(
     Box(
         modifier = modifier.fillMaxWidth().graphicsLayer {
             this.alpha = alpha.value
-            translationY = offsetY.value.dp.toPx()
+            translationX = offsetX.value.dp.toPx()
         }
     ) {
         content()
