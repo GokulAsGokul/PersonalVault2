@@ -33,10 +33,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.security.SecureRandom
 import com.gokul.personalvault.data.local.PasswordExpiryReminderScheduler
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -752,6 +754,24 @@ private fun PasswordAddDialog(
                 )
 
                 if (password.isNotBlank()) PasswordStrengthIndicator(password)
+                OutlinedButton(
+                    onClick = {
+                        val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?"
+                        val secureRandom = SecureRandom()
+                        password = buildString {
+                            repeat(20) { append(alphabet[secureRandom.nextInt(alphabet.length)]) }
+                        }
+                        passwordError = ""
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, PvOutline),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = PvWaveBright)
+                ) {
+                    Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(7.dp))
+                    Text("Generate Password")
+                }
 
                 ExposedDropdownMenuBox(
                     expanded = categoryExpanded,
