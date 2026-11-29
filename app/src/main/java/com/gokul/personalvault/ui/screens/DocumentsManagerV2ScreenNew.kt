@@ -5791,25 +5791,26 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     }
 
     if (showEmptyRecycleBinConfirm) {
-        val emptyBinDialogSurface = if (isDarkUi) Color(0xFF21132D) else Color(0xFFFBF7FF)
+        val emptyBinDialogSurface = if (isDarkUi) Color(0xFF160B20) else Color(0xFFFBF7FF)
         val emptyBinTitleColor = if (isDarkUi) Color(0xFFFFF8FF) else Color(0xFF24152F)
-        val emptyBinBodyColor = if (isDarkUi) Color(0xFFD5C6E0) else Color(0xFF665A70)
+        val emptyBinBodyColor = if (isDarkUi) Color(0xFFD8CBE4) else Color(0xFF665A70)
         val emptyBinAccent = if (isDarkUi) Color(0xFFD18AFF) else Color(0xFF873AC2)
         val emptyBinWaveBack = if (isDarkUi) Color(0xFF70249C) else Color(0xFFD7B8EF)
         val emptyBinWaveFront = if (isDarkUi) Color(0xFF9B31CF) else Color(0xFFE8D1F8)
         val emptyBinIconSurface = if (isDarkUi) Color(0xFF3A244A) else Color(0xFFF0E3FA)
         val emptyBinConfirmSurface = if (isDarkUi) Color(0xFFE7B8FF) else Color(0xFF873AC2)
         val emptyBinConfirmText = if (isDarkUi) Color(0xFF261431) else Color.White
+        val emptyBinWarning = Color(0xFFFF3D63)
         Dialog(
             onDismissRequest = { if (!busyDocument) showEmptyRecycleBinConfirm = false },
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
             Box(
-                Modifier.fillMaxWidth(0.92f)
+                Modifier.fillMaxWidth(0.88f)
                     .clip(RoundedCornerShape(30.dp))
                     .background(emptyBinDialogSurface)
                     .drawBehind {
-                        // Option G – Mini Wave: compact, smooth, overlapping footer layers.
+                        // Option G – Mini Wave footer, matching the approved preview/dialog baseline.
                         val waveHeight = 22.dp.toPx()
                         val backWave = androidx.compose.ui.graphics.Path().apply {
                             moveTo(0f, size.height - waveHeight * 0.78f)
@@ -5838,71 +5839,109 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         }
                         drawPath(frontWave, emptyBinWaveFront)
                     }
-                    .border(1.5.dp, emptyBinAccent.copy(alpha = 0.9f), RoundedCornerShape(30.dp))
+                    .border(1.5.dp, emptyBinAccent, RoundedCornerShape(30.dp))
             ) {
                 Column(
                     Modifier.fillMaxWidth()
                         .padding(horizontal = 24.dp)
-                        .padding(top = 28.dp, bottom = 42.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                        .padding(top = 32.dp, bottom = 38.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
-                        Modifier.size(104.dp)
-                            .clip(RoundedCornerShape(28.dp))
+                        Modifier.size(94.dp)
+                            .clip(RoundedCornerShape(24.dp))
                             .background(emptyBinIconSurface)
-                            .border(1.5.dp, emptyBinAccent.copy(alpha = 0.5f), RoundedCornerShape(28.dp)),
+                            .border(1.5.dp, emptyBinAccent.copy(alpha = 0.65f), RoundedCornerShape(24.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            Icons.Outlined.Delete,
-                            contentDescription = null,
-                            tint = emptyBinAccent,
-                            modifier = Modifier.size(58.dp)
-                        )
+                        androidx.compose.foundation.Canvas(Modifier.size(58.dp)) {
+                            val unit = size.width / 64f
+                            val iconColor = emptyBinAccent
+                            val cutoutColor = emptyBinIconSurface
+                            drawRoundRect(
+                                color = iconColor,
+                                topLeft = androidx.compose.ui.geometry.Offset(13f * unit, 20f * unit),
+                                size = androidx.compose.ui.geometry.Size(38f * unit, 38f * unit),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f * unit)
+                            )
+                            // Three vertical cut-outs in the bin body.
+                            listOf(24f, 32f, 40f).forEach { x ->
+                                drawLine(
+                                    color = cutoutColor,
+                                    start = androidx.compose.ui.geometry.Offset(x * unit, 27f * unit),
+                                    end = androidx.compose.ui.geometry.Offset(x * unit, 50f * unit),
+                                    strokeWidth = 3.5f * unit,
+                                    cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                )
+                            }
+                            drawRoundRect(
+                                color = iconColor,
+                                topLeft = androidx.compose.ui.geometry.Offset(8f * unit, 14f * unit),
+                                size = androidx.compose.ui.geometry.Size(48f * unit, 7f * unit),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f * unit)
+                            )
+                            drawRoundRect(
+                                color = iconColor,
+                                topLeft = androidx.compose.ui.geometry.Offset(25f * unit, 6f * unit),
+                                size = androidx.compose.ui.geometry.Size(14f * unit, 8f * unit),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f * unit)
+                            )
+                            drawRoundRect(
+                                color = cutoutColor,
+                                topLeft = androidx.compose.ui.geometry.Offset(29f * unit, 8f * unit),
+                                size = androidx.compose.ui.geometry.Size(6f * unit, 5f * unit),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5f * unit)
+                            )
+                        }
                         Box(
-                            Modifier.align(Alignment.BottomEnd).padding(8.dp)
+                            Modifier.align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp)
                                 .size(30.dp).clip(CircleShape)
-                                .background(if (isDarkUi) Color(0xFFFF5268) else Color(0xFFE53950)),
+                                .background(emptyBinWarning),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("!", color = Color.White, fontWeight = FontWeight.Black,
+                            Text("!", color = Color.White, fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleMedium)
                         }
                     }
+
+                    Spacer(Modifier.height(22.dp))
                     Text(
                         "Empty Recycle Bin?",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp),
+                        fontWeight = FontWeight.Bold,
                         color = emptyBinTitleColor,
                         textAlign = TextAlign.Center
                     )
+
+                    Spacer(Modifier.height(30.dp))
                     Text(
-                        "Deleted documents and files will be permanently\nremoved. This action cannot be undone.",
-                        style = MaterialTheme.typography.bodyMedium,
+                        "All deleted documents owned by you will be\\npermanently removed, including their stored files.",
+                        style = MaterialTheme.typography.bodyLarge,
                         color = emptyBinBodyColor,
                         textAlign = TextAlign.Center,
-                        lineHeight = 22.sp,
-                        fontSize = 14.sp
+                        lineHeight = 26.sp,
+                        fontSize = 17.sp
                     )
+
+                    Spacer(Modifier.height(48.dp))
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         OutlinedButton(
                             onClick = { showEmptyRecycleBinConfirm = false },
                             enabled = !busyDocument,
-                            modifier = Modifier.weight(1f).height(62.dp),
+                            modifier = Modifier.weight(1f).height(52.dp),
                             shape = RoundedCornerShape(50),
                             border = androidx.compose.foundation.BorderStroke(1.5.dp, emptyBinAccent),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = emptyBinAccent,
                                 disabledContentColor = emptyBinAccent.copy(alpha = 0.5f)
-                            )
+                            ),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
                         ) {
-                            Text("Cancel", fontWeight = FontWeight.SemiBold,
-                                style = MaterialTheme.typography.titleMedium)
+                            Text("Cancel", fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
                         }
                         Button(
                             onClick = {
@@ -5934,17 +5973,17 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 }
                             },
                             enabled = !busyDocument,
-                            modifier = Modifier.weight(1f).height(62.dp),
+                            modifier = Modifier.weight(1f).height(52.dp),
                             shape = RoundedCornerShape(50),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = emptyBinConfirmSurface,
                                 contentColor = emptyBinConfirmText,
                                 disabledContainerColor = emptyBinConfirmSurface.copy(alpha = 0.55f),
                                 disabledContentColor = emptyBinConfirmText.copy(alpha = 0.65f)
-                            )
+                            ),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
                         ) {
-                            Text("Empty Bin", fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.titleMedium)
+                            Text("Empty Bin", fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
                         }
                     }
                 }
