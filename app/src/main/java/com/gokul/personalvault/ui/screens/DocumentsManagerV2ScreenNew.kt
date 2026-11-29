@@ -5425,7 +5425,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 20.dp, top = 24.dp, end = 20.dp, bottom = 34.dp),
+                        .padding(start = 20.dp, top = 24.dp, end = 20.dp, bottom = 26.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
@@ -6816,7 +6816,7 @@ private fun FullScreenDocumentForm(
                 (if (compactDialog) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
                     .imePadding()
                     .then(
-                        if (compactDialog) Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 42.dp)
+                        if (compactDialog) Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = if (doubleWaveFooter) 32.dp else 42.dp)
                         else Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 30.dp)
                     )
             ) {
@@ -6849,32 +6849,32 @@ private fun Modifier.documentDialogWaveBackground(
         drawRect(if (dark) Color(0xFF241B30) else Color(0xFFF8F3FF))
         if (doubleWaveFooter) {
             val backWave = androidx.compose.ui.graphics.Path().apply {
-                moveTo(0f, size.height - 25.dp.toPx())
+                moveTo(0f, size.height - 15.dp.toPx())
                 cubicTo(
-                    size.width * 0.20f, size.height - 34.dp.toPx(),
-                    size.width * 0.39f, size.height - 19.dp.toPx(),
-                    size.width * 0.57f, size.height - 23.dp.toPx()
+                    size.width * 0.20f, size.height - 20.dp.toPx(),
+                    size.width * 0.39f, size.height - 11.dp.toPx(),
+                    size.width * 0.57f, size.height - 13.dp.toPx()
                 )
                 cubicTo(
-                    size.width * 0.76f, size.height - 30.dp.toPx(),
-                    size.width * 0.90f, size.height - 31.dp.toPx(),
-                    size.width, size.height - 24.dp.toPx()
+                    size.width * 0.76f, size.height - 18.dp.toPx(),
+                    size.width * 0.90f, size.height - 19.dp.toPx(),
+                    size.width, size.height - 14.dp.toPx()
                 )
                 lineTo(size.width, size.height)
                 lineTo(0f, size.height)
                 close()
             }
             val frontWave = androidx.compose.ui.graphics.Path().apply {
-                moveTo(0f, size.height - 14.dp.toPx())
+                moveTo(0f, size.height - 7.dp.toPx())
                 cubicTo(
-                    size.width * 0.20f, size.height - 21.dp.toPx(),
-                    size.width * 0.39f, size.height - 8.dp.toPx(),
-                    size.width * 0.57f, size.height - 11.dp.toPx()
+                    size.width * 0.20f, size.height - 12.dp.toPx(),
+                    size.width * 0.39f, size.height - 5.dp.toPx(),
+                    size.width * 0.57f, size.height - 6.dp.toPx()
                 )
                 cubicTo(
-                    size.width * 0.76f, size.height - 18.dp.toPx(),
-                    size.width * 0.90f, size.height - 19.dp.toPx(),
-                    size.width, size.height - 13.dp.toPx()
+                    size.width * 0.76f, size.height - 10.dp.toPx(),
+                    size.width * 0.90f, size.height - 11.dp.toPx(),
+                    size.width, size.height - 6.dp.toPx()
                 )
                 lineTo(size.width, size.height)
                 lineTo(0f, size.height)
