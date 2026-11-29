@@ -68,12 +68,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val PvNavy = Color(0xFF27358F)
-private val PvBlue = Color(0xFF4267D5)
-private val PvTeal = Color(0xFF0F9D9A)
-private val PvBackground = Color(0xFFF5F6FC)
-private val PvText = Color(0xFF182033)
-private val PvMuted = Color(0xFF687187)
+private val PvNavy = Color(0xFF9B35D3)
+private val PvBlue = Color(0xFFB34CE8)
+private val PvTeal = Color(0xFFB34CE8)
+private val PvBackground = Color(0xFF160D20)
+private val PvText = Color(0xFFF7EAFE)
+private val PvMuted = Color(0xFFC7B4D1)
+private val PvSurface = Color(0xFF281832)
+private val PvSurfaceRaised = Color(0xFF34203F)
+private val PvOutline = Color(0xFF75418C)
+private val PvWaveDeep = Color(0xFF7620A8)
+private val PvWaveBright = Color(0xFFB12BE8)
 
 @Composable
 fun PasswordManagerV2Screen(
@@ -231,7 +236,7 @@ fun PasswordManagerV2Screen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDialog = true },
-                containerColor = PvNavy,
+                containerColor = PvWaveBright,
                 contentColor = Color.White
             ) {
                 Icon(
@@ -243,7 +248,7 @@ fun PasswordManagerV2Screen(
     ) { padding ->
 
         Column(
-            Modifier.fillMaxSize().padding(padding).background(PvBackground).padding(horizontal = 18.dp)
+            Modifier.fillMaxSize().padding(padding).background(PvBackground).padding(horizontal = 14.dp)
         ) {
             if (searchExpanded) {
                 Spacer(Modifier.height(8.dp))
@@ -253,11 +258,11 @@ fun PasswordManagerV2Screen(
                     leadingIcon = { Icon(Icons.Outlined.Search, null, tint = PvMuted) },
                     trailingIcon = { if (search.isNotEmpty()) IconButton(onClick = { search = "" }) { Icon(Icons.Outlined.Close, "Clear search") } },
                     shape = RoundedCornerShape(15.dp),
-                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White)
+                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = PvSurface, focusedContainerColor = PvSurface, unfocusedTextColor = PvText, focusedTextColor = PvText, unfocusedBorderColor = PvOutline, focusedBorderColor = PvBlue)
                 )
             }
             Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth().background(Color(0xFFE9EAF5), RoundedCornerShape(15.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth().background(PvSurfaceRaised, RoundedCornerShape(15.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 ScopeTabV2("Personal", selectedScope == PasswordRecordV2.SCOPE_PERSONAL, Modifier.weight(1f)) {
                     selectedScope = PasswordRecordV2.SCOPE_PERSONAL; selectedCategory = "All"
                 }
@@ -279,7 +284,7 @@ fun PasswordManagerV2Screen(
                 Spacer(Modifier.weight(1f))
                 Box {
                     TextButton(onClick = { showSortMenu = true }) {
-                        Text(sortOrder, color = PvNavy, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(sortOrder, color = PvWaveBright, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Choose sort order", tint = PvNavy)
                     }
                     DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
@@ -290,10 +295,14 @@ fun PasswordManagerV2Screen(
                 }
             }
             when {
-                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = PvBlue) }
+                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = PvWaveBright) }
                 visibleRecords.isEmpty() -> EmptyPasswordsV2(selectedScope)
-                else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 100.dp)) {
-                    items(visibleRecords, key = { it.id }) { record -> PasswordRowV2(record = record, memberUid = memberUid) { selectedRecord = record } }
+                else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 100.dp)) {
+                    items(visibleRecords, key = { it.id }) { record ->
+                        PasswordSlideFadeIn {
+                            PasswordRowV2(record = record, memberUid = memberUid) { selectedRecord = record }
+                        }
+                    }
                 }
             }
         }
@@ -397,7 +406,7 @@ fun PasswordManagerV2Screen(
         AlertDialog(
             onDismissRequest = { if (!saving) recordToDelete = null },
             title = { Text("Delete password?") },
-            text = { Text("Delete " + record.websiteApp + " from your vault? This removes the record from Firestore and cancels its reminders. Provider backups or retention systems may retain copies temporarily; this is not guaranteed physical erasure.") },
+            text = { Column { Text("Delete " + record.websiteApp + " from your vault? This removes the record from Firestore and cancels its reminders. Provider backups or retention systems may retain copies temporarily; this is not guaranteed physical erasure."); PasswordMiniWaveFooter(Modifier.padding(top = 10.dp)) } },
             confirmButton = {
                 TextButton(enabled = !saving, onClick = {
                     scope.launch {
@@ -415,7 +424,7 @@ fun PasswordManagerV2Screen(
                             message = error.localizedMessage ?: "Unable to delete password."
                         } finally { saving = false }
                     }
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text("Delete", color = Color(0xFFFF8FAE)) }
             },
             dismissButton = {
                 TextButton(enabled = !saving, onClick = { recordToDelete = null }) {
@@ -423,6 +432,39 @@ fun PasswordManagerV2Screen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun PasswordSlideFadeIn(content: @Composable () -> Unit) {
+    val alpha = remember { Animatable(0f) }
+    val offset = remember { Animatable(16f) }
+    LaunchedEffect(Unit) {
+        launch { alpha.animateTo(1f, tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+        launch { offset.animateTo(0f, tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    }
+    Box(Modifier.fillMaxWidth().graphicsLayer { this.alpha = alpha.value; translationX = offset.value.dp.toPx() }) { content() }
+}
+
+@Composable
+private fun PasswordMiniWaveFooter(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier.fillMaxWidth().height(18.dp)) {
+        val width = size.width
+        val height = size.height
+        val deep = androidx.compose.ui.graphics.Path().apply {
+            moveTo(0f, height * .48f)
+            cubicTo(width * .20f, height * .02f, width * .32f, height * .92f, width * .52f, height * .52f)
+            cubicTo(width * .72f, height * .12f, width * .83f, height * .90f, width, height * .38f)
+            lineTo(width, height); lineTo(0f, height); close()
+        }
+        drawPath(deep, PvWaveDeep)
+        val bright = androidx.compose.ui.graphics.Path().apply {
+            moveTo(0f, height * .72f)
+            cubicTo(width * .22f, height * .28f, width * .35f, height * 1.04f, width * .56f, height * .68f)
+            cubicTo(width * .76f, height * .34f, width * .88f, height * .94f, width, height * .60f)
+            lineTo(width, height); lineTo(0f, height); close()
+        }
+        drawPath(bright, PvWaveBright)
     }
 }
 
@@ -440,7 +482,7 @@ private fun ScopeTabV2(
             indication = null,
             onClick = onClick
         ),
-        color = if (selected) Color.White else Color.Transparent,
+        color = if (selected) PvWaveBright else Color.Transparent,
         shape = RoundedCornerShape(11.dp),
         shadowElevation = 0.dp
     ) {
@@ -450,7 +492,7 @@ private fun ScopeTabV2(
         ) {
             Text(
                 label,
-                color = if (selected) PvNavy else PvMuted,
+                color = if (selected) Color(0xFF210D2C) else PvMuted,
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -467,13 +509,13 @@ private fun PasswordRowV2(record: PasswordRecordV2, memberUid: String, onClick: 
         }
     }
     val isMine = record.ownerUid == memberUid
-    val accent = if (record.isShared) Color(0xFF8B63E8) else PvTeal
+    val accent = PvWaveBright
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        color = Color.White,
-        shape = RoundedCornerShape(22.dp),
-        shadowElevation = 1.dp,
-        tonalElevation = 1.dp
+        color = PvSurface,
+        shape = RoundedCornerShape(20.dp),
+        shadowElevation = 2.dp,
+        tonalElevation = 0.dp
     ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
             Box(Modifier.width(5.dp).fillMaxHeight().background(accent))
@@ -484,11 +526,11 @@ private fun PasswordRowV2(record: PasswordRecordV2, memberUid: String, onClick: 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
                         shape = RoundedCornerShape(15.dp),
-                        color = if (record.isShared) Color(0xFFF1EBFF) else Color(0xFFE7F6F3),
+                        color = PvSurfaceRaised,
                         modifier = Modifier.size(42.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.Key, null, tint = if (record.isShared) Color(0xFF7046C4) else PvTeal, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Outlined.Key, null, tint = PvWaveBright, modifier = Modifier.size(22.dp))
                         }
                     }
                     Spacer(Modifier.width(10.dp))
@@ -496,16 +538,16 @@ private fun PasswordRowV2(record: PasswordRecordV2, memberUid: String, onClick: 
                         Text(record.websiteApp, color = PvText, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                         Text(record.username.ifBlank { "Username not added" }, color = PvMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
-                    Surface(shape = RoundedCornerShape(50), color = if (isMine) Color(0xFFDDF3ED) else Color(0xFFEFE8FF)) {
-                        Text(if (isMine) "MINE" else "SPOUSE", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = if (isMine) Color(0xFF08785C) else Color(0xFF6841B8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    Surface(shape = RoundedCornerShape(50), color = PvSurfaceRaised) {
+                        Text(if (isMine) "MINE" else "SPOUSE", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = PvText, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Lock, null, tint = PvMuted, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(7.dp))
                     Text(if (showCardPassword) record.password else "••••••••••••", color = if (showCardPassword) PvText else PvMuted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1)
-                    Surface(shape = RoundedCornerShape(50), color = Color(0xFFF1F3F9)) {
-                        Text(record.category, Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = PvNavy, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                    Surface(shape = RoundedCornerShape(50), color = PvSurfaceRaised) {
+                        Text(record.category, Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = PvWaveBright, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                     }
                     Spacer(Modifier.width(6.dp))
                     IconButton(onClick = { showCardPassword = !showCardPassword }, modifier = Modifier.size(32.dp)) {
@@ -625,8 +667,8 @@ private fun PasswordAddDialog(
         onDismissRequest = {
             if (!saving) onDismiss()
         },
-        shape = RoundedCornerShape(28.dp),
-        containerColor = Color(0xFFFCFCFF),
+        shape = RoundedCornerShape(24.dp),
+        containerColor = PvSurface,
         title = { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(if (initialRecord == null) "Add Password" else "Edit Password", color = PvText, fontWeight = FontWeight.Bold); Text("Securely store your login details", color = PvMuted, style = MaterialTheme.typography.bodySmall) } },
         text = {
             Column(
@@ -818,11 +860,9 @@ private fun PasswordAddDialog(
                 )
 
                 if (error.isNotBlank()) {
-                    Text(
-                        error,
-                        color = MaterialTheme.colorScheme.error
-                    )
+                    Text(error, color = Color(0xFFFF8FAE))
                 }
+                PasswordMiniWaveFooter(Modifier.padding(top = 4.dp))
             }
         },
         confirmButton = {
@@ -957,8 +997,8 @@ private fun PasswordStrengthIndicator(password: String) {
 @Composable
 private fun ScopeTagV2(scope: String) {
     val shared = scope == PasswordRecordV2.SCOPE_SHARED
-    Surface(color = if (shared) Color(0xFFF0EAFE) else Color(0xFFE5F5F1), shape = RoundedCornerShape(50)) {
-        Text(if (shared) "SHARED" else "PERSONAL", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = if (shared) Color(0xFF6841B8) else Color(0xFF08785C), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+    Surface(color = if (shared) PvSurfaceRaised else PvSurfaceRaised, shape = RoundedCornerShape(50)) {
+        Text(if (shared) "SHARED" else "PERSONAL", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = if (shared) PvWaveBright else PvWaveBright, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -986,7 +1026,7 @@ private fun PasswordDetailsDialogV2(
         onDismissRequest = onDismiss,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        containerColor = Color(0xFFFCFCFF),
+        containerColor = PvSurface,
         title = { Spacer(Modifier.height(0.dp)) },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1041,6 +1081,7 @@ private fun PasswordDetailsDialogV2(
                 Text("Expiry date", color = PvMuted, style = MaterialTheme.typography.labelMedium)
                 Text(record.expiryAt?.let { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(it)) } ?: "No expiry date", color = PvText)
                 ScopeTagV2(record.scope)
+                PasswordMiniWaveFooter(Modifier.padding(top = 4.dp))
             }
         },
         confirmButton = {
@@ -1055,7 +1096,7 @@ private fun PasswordDetailsDialogV2(
                         Icon(Icons.Outlined.Delete, contentDescription = null,
                             tint = MaterialTheme.colorScheme.error)
                         Spacer(Modifier.width(4.dp))
-                        Text("Delete", color = MaterialTheme.colorScheme.error)
+                        Text("Delete", color = Color(0xFFFF8FAE))
                     }
                 }
                 TextButton(onClick = onDismiss) { Text("Close") }
