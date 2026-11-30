@@ -3174,21 +3174,27 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 decorFitsSystemWindows = false
             )
         ) {
-            Surface(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 420.dp)
-                    .documentDialogWaveBackground(isDarkUi, doubleWaveFooter = true),
-                color = Color.Transparent,
-                shape = RoundedCornerShape(28.dp)
+                    .heightIn(max = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.9f)
             ) {
-                Column(
+                val categoryPanelHeight = (maxHeight * 0.48f).coerceIn(190.dp, 340.dp)
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .imePadding()
-                        .padding(start = 22.dp, top = 24.dp, end = 22.dp, bottom = 48.dp),
-                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                        .documentDialogWaveBackground(isDarkUi, doubleWaveFooter = true),
+                    color = Color.Transparent,
+                    shape = RoundedCornerShape(28.dp)
                 ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .imePadding()
+                            .padding(start = 22.dp, top = 24.dp, end = 22.dp, bottom = 48.dp),
+                        verticalArrangement = Arrangement.spacedBy(0.dp)
+                    ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -3232,7 +3238,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(270.dp),
+                            .height(categoryPanelHeight),
                         shape = RoundedCornerShape(22.dp),
                         color = if (isDarkUi) Color(0xFF30243D).copy(alpha = 0.54f)
                             else Color(0xFFF7F0FC),
@@ -3313,7 +3319,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        "${customCategories.size} ${if (customCategories.size == 1) "category" else "categories"}",
+                                        "${customCategories.size} ${if (customCategories.size == 1) "Category" else "Categories"}",
                                         modifier = Modifier.weight(1f),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
@@ -3435,18 +3441,23 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(
+                        Button(
+                            modifier = Modifier
+                                .widthIn(min = 112.dp)
+                                .height(54.dp),
                             enabled = categoryDeletingId == null,
                             onClick = { manageCategories = false },
-                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp)
-                        ) {
-                            Text(
-                                "Done",
-                                color = if (isDarkUi) Color(0xFFD5A5FF) else Color(0xFF8135C2),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Medium
+                            shape = RoundedCornerShape(18.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF8D2BD0),
+                                contentColor = Color.White,
+                                disabledContainerColor = Color(0xFF4C285D),
+                                disabledContentColor = Color(0xFFC7B3D1)
                             )
+                        ) {
+                            Text("Done", fontWeight = FontWeight.Bold)
                         }
+                    }
                     }
                 }
             }
