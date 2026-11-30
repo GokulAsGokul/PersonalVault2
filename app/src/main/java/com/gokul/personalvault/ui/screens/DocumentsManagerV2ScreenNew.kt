@@ -1405,6 +1405,34 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         startCreateFolder()
                                     }
                                 )
+                                DropdownMenuItem(
+                                    text = {
+                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(
+                                                "Manage Categories",
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = documentAccent
+                                            )
+                                            Text(
+                                                "Rename or delete custom categories",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = documentAccent.copy(alpha = 0.82f)
+                                            )
+                                        }
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Outlined.GridView,
+                                            contentDescription = null,
+                                            tint = documentAccent
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        manageCategories = true
+                                    }
+                                )
+
                             }
                         }
                     }
