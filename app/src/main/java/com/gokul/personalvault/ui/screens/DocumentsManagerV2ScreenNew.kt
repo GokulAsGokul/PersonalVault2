@@ -187,6 +187,13 @@ private data class PendingDocumentReplacementV2New(
     val sizeBytes: Long
 )
 
+private fun titleCaseCategoryInput(value: String): String =
+    value.split(" ").joinToString(" ") { word ->
+        word.lowercase(Locale.getDefault()).replaceFirstChar { character ->
+            if (character.isLowerCase()) character.titlecase(Locale.getDefault()) else character.toString()
+        }
+    }
+
 private const val MAX_DOCUMENT_BATCH_COUNT_NEW = 10
 private const val MAX_DOCUMENT_BATCH_BYTES_NEW = 200L * 1024L * 1024L
 private const val MAX_DOCUMENT_FILE_BYTES_NEW = 50L * 1024L * 1024L
@@ -266,6 +273,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     var showUploadDetailsDialog by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var categoryDialog by remember { mutableStateOf(false) }
+    var returnToManageCategoriesAfterCreate by remember { mutableStateOf(false) }
     var newCategory by remember { mutableStateOf("") }
     var categoryCreateError by remember { mutableStateOf<String?>(null) }
     var categoryCreateSaving by remember { mutableStateOf(false) }
@@ -2987,7 +2995,13 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
 
     if (categoryDialog) {
         Dialog(
-            onDismissRequest = { if (!categoryCreateSaving) categoryDialog = false },
+            onDismissRequest = {
+                if (!categoryCreateSaving) {
+                    categoryDialog = false
+                    manageCategories = returnToManageCategoriesAfterCreate
+                    returnToManageCategoriesAfterCreate = false
+                }
+            },
             properties = DialogProperties(usePlatformDefaultWidth = true, decorFitsSystemWindows = false)
         ) {
             Surface(
@@ -3014,7 +3028,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     Spacer(Modifier.height(28.dp))
                     OutlinedTextField(
                         value = newCategory,
-                        onValueChange = { newCategory = it.take(30); categoryCreateError = null },
+                        onValueChange = { newCategory = titleCaseCategoryInput(it).take(30); categoryCreateError = null },
                         modifier = Modifier
                             .fillMaxWidth()
                             .offset(x = categoryCreateShake.value.dp),
@@ -3089,7 +3103,11 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     ) {
                         Button(
                             enabled = !categoryCreateSaving,
-                            onClick = { categoryDialog = false },
+                            onClick = {
+                                categoryDialog = false
+                                manageCategories = returnToManageCategoriesAfterCreate
+                                returnToManageCategoriesAfterCreate = false
+                            },
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFFDCC0F5),
@@ -3124,6 +3142,8 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             newCategory = ""
                                             categoryCreateError = null
                                             categoryDialog = false
+                                            manageCategories = returnToManageCategoriesAfterCreate
+                                            returnToManageCategoriesAfterCreate = false
                                             message = "Category created successfully."
                                         } catch (error: Exception) {
                                             if (error is FirebaseFunctionsException &&
@@ -3297,6 +3317,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         contentColor = Color(0xFF241333)
                                     ),
                                     onClick = {
+                                        returnToManageCategoriesAfterCreate = true
                                         manageCategories = false
                                         newCategory = ""
                                         categoryCreateError = null
@@ -3327,6 +3348,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     TextButton(
                                         enabled = categoryDeletingId == null,
                                         onClick = {
+                                            returnToManageCategoriesAfterCreate = true
                                             manageCategories = false
                                             newCategory = ""
                                             categoryCreateError = null
@@ -3478,7 +3500,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = categoryEditName,
-                        onValueChange = { categoryEditName = it.take(30); categoryRenameError = null },
+                        onValueChange = { categoryEditName = titleCaseCategoryInput(it).take(30); categoryRenameError = null },
                         modifier = Modifier.fillMaxWidth().offset(x = categoryRenameShake.value.dp),
                         label = { Text("New Category Name") },
                         singleLine = true,
