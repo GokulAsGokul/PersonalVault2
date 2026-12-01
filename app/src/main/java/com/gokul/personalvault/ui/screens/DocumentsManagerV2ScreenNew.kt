@@ -3499,7 +3499,6 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     }
                                     if (manageCategoriesScrollState.maxValue > 0) {
                                         var scrollbarTrackHeightPx by remember { mutableIntStateOf(0) }
-                                        val density = androidx.compose.ui.platform.LocalDensity.current
                                         val viewportFraction = if (
                                             manageCategoriesScrollState.viewportSize > 0 &&
                                             manageCategoriesScrollState.maxValue > 0
