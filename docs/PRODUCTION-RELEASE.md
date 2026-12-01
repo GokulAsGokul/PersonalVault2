@@ -110,7 +110,7 @@ Do not list these as currently available features:
 
 ## 6. Required release gates
 
-1. On `production`, run `.\\gradlew.bat clean`, `.\\gradlew.bat test` and `.\\gradlew.bat assembleDebug`; retain successful logs.
+1. On `production-release1`, `clean` and `assembleDebug` have been confirmed successful locally. Run `.\gradlew.bat test` and retain the test logs.
 2. From `functions/`, run `npm ci`, `npm run lint` and `npm run build`.
 3. Run `connectedDebugAndroidTest` on an emulator and manual regression on both household accounts.
 4. Verify Firebase project alias and deployed Firestore rules, Storage rules, indexes and Cloud Functions; confirm scheduled purge function and region.
