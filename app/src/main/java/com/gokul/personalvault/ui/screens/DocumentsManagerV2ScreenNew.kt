@@ -7785,7 +7785,7 @@ private fun DocumentDashboardStatCardV2New(
         Column(
             Modifier.fillMaxWidth().fillMaxHeight().padding(horizontal = 3.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.Center
         ) {
             Icon(
                 imageVector = icon,
