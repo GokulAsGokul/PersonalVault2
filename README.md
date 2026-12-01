@@ -97,9 +97,6 @@ A Kotlin Android application for securely managing personal and household passwo
 - Merge commit: `24b4821215a07feba33b186c75deafabc21ca591`
 
 
-- Home, Passwords, Documents and Settings navigation.
-- Material 3 UI with Light/Dark theme support.
-
 ## Firebase backend functions in source
 
 The current Functions source defines callable operations for:
