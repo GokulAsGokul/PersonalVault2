@@ -3652,7 +3652,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         )
                     }
 
-                    Spacer(Modifier.height(34.dp))
+                    Spacer(Modifier.height(21.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
