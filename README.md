@@ -130,9 +130,9 @@ Do not present these items as available app features until implemented and teste
 ### Local Android build
 
 ```powershell
-.\\gradlew.bat clean
-.\\gradlew.bat test
-.\\gradlew.bat assembleDebug
+.\gradlew.bat clean
+.\gradlew.bat test
+.\gradlew.bat assembleDebug
 ```
 
 ### Firebase Functions checks
