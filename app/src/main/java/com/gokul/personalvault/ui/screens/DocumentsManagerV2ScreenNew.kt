@@ -11,6 +11,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.content.Context
@@ -125,6 +126,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -166,6 +168,36 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 
+@Composable
+private fun CategorySnackbarForeground() {
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        VaultSnackbarController.updateForegroundDialogActive(true)
+        onDispose { VaultSnackbarController.updateForegroundDialogActive(false) }
+    }
+    val notice = VaultSnackbarController.notice
+    androidx.compose.runtime.LaunchedEffect(notice?.id) {
+        val activeNotice = notice
+        if (activeNotice != null) {
+            kotlinx.coroutines.delay(3_000L)
+            VaultSnackbarController.clear(activeNotice.id)
+        }
+    }
+    if (notice != null) {
+        val background = when (notice.type) {
+            VaultSnackbarType.SUCCESS -> Color(0xFF218838)
+            VaultSnackbarType.ERROR -> Color(0xFFC62828)
+            VaultSnackbarType.INFO -> Color(0xFF37474F)
+        }
+        androidx.compose.material3.Snackbar(
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            containerColor = background,
+            contentColor = Color.White
+        ) {
+            Text(notice.message, color = Color.White)
+        }
+    }
+}
+
 private enum class DocumentSortV2New { NAME_ASC, NAME_DESC, NEWEST, OLDEST, LARGEST, SMALLEST }
 
 private data class PendingDocumentUploadV2New(
@@ -186,6 +218,13 @@ private data class PendingDocumentReplacementV2New(
     val fileName: String,
     val sizeBytes: Long
 )
+
+private fun titleCaseCategoryInput(value: String): String =
+    value.split(" ").joinToString(" ") { word ->
+        word.lowercase(Locale.getDefault()).replaceFirstChar { character ->
+            if (character.isLowerCase()) character.titlecase(Locale.getDefault()) else character.toString()
+        }
+    }
 
 private const val MAX_DOCUMENT_BATCH_COUNT_NEW = 10
 private const val MAX_DOCUMENT_BATCH_BYTES_NEW = 200L * 1024L * 1024L
@@ -266,6 +305,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     var showUploadDetailsDialog by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var categoryDialog by remember { mutableStateOf(false) }
+    var returnToManageCategoriesAfterCreate by remember { mutableStateOf(false) }
     var newCategory by remember { mutableStateOf("") }
     var categoryCreateError by remember { mutableStateOf<String?>(null) }
     var categoryCreateSaving by remember { mutableStateOf(false) }
@@ -1405,6 +1445,34 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         startCreateFolder()
                                     }
                                 )
+                                DropdownMenuItem(
+                                    text = {
+                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(
+                                                "Manage Categories",
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = documentAccent
+                                            )
+                                            Text(
+                                                "Rename or delete custom categories",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = documentAccent.copy(alpha = 0.82f)
+                                            )
+                                        }
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Outlined.GridView,
+                                            contentDescription = null,
+                                            tint = documentAccent
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        manageCategories = true
+                                    }
+                                )
+
                             }
                         }
                     }
@@ -2958,505 +3026,781 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     }
 
     if (categoryDialog) {
-        AlertDialog(
-
-            shape = RoundedCornerShape(24.dp),
-
-            containerColor = MaterialTheme.colorScheme.surface,
-
-            tonalElevation = 8.dp,
-            onDismissRequest = { if (!categoryCreateSaving) categoryDialog = false },
-            title = { Text("Add New Category", fontWeight = FontWeight.SemiBold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Dialog(
+            onDismissRequest = {
+                if (!categoryCreateSaving) {
+                    categoryDialog = false
+                    manageCategories = returnToManageCategoriesAfterCreate
+                    returnToManageCategoriesAfterCreate = false
+                }
+            },
+            properties = DialogProperties(usePlatformDefaultWidth = true, decorFitsSystemWindows = false)
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 420.dp)
+                    .documentDialogWaveBackground(isDarkUi, doubleWaveFooter = true),
+                color = Color.Transparent,
+                shape = RoundedCornerShape(28.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .imePadding()
+                        .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 42.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    Text(
+                        "Add New Category",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638)
+                    )
+                    Spacer(Modifier.height(28.dp))
                     OutlinedTextField(
                         value = newCategory,
-                        onValueChange = { newCategory = it.take(30); categoryCreateError = null },
-                        modifier = Modifier.fillMaxWidth().offset(x = categoryCreateShake.value.dp),
-                        label = { Text("New Category Name") },
+                        onValueChange = { newCategory = titleCaseCategoryInput(it).take(30); categoryCreateError = null },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset(x = categoryCreateShake.value.dp),
+                        label = { Text("Category Name") },
+                        placeholder = { Text("Enter category name") },
                         singleLine = true,
                         isError = categoryCreateError != null,
                         enabled = !categoryCreateSaving,
                         trailingIcon = {
                             if (newCategory.isNotEmpty()) {
-                                IconButton(onClick = { newCategory = ""; categoryCreateError = null }) {
-                                    Icon(Icons.Outlined.Close, contentDescription = "Clear category name")
+                                IconButton(
+                                    onClick = {
+                                        newCategory = ""
+                                        categoryCreateError = null
+                                    },
+                                    enabled = !categoryCreateSaving
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Close,
+                                        contentDescription = "Clear category name",
+                                        tint = if (isDarkUi) Color(0xFFE2B7FA) else Color(0xFF8846AC)
+                                    )
                                 }
                             }
                         },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = if (isDarkUi) Color(0xFFD99BFA) else Color(0xFF9A49C5),
+                            unfocusedBorderColor = if (isDarkUi) Color(0xFF9D7EAF) else Color(0xFFBFA4D0),
+                            focusedLabelColor = if (isDarkUi) Color(0xFFE5B8FF) else Color(0xFF8846AC),
+                            unfocusedLabelColor = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C),
+                            focusedTextColor = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638),
+                            unfocusedTextColor = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638),
+                            focusedPlaceholderColor = if (isDarkUi) Color(0xFFBFA0D2) else Color(0xFF9B83AA),
+                            unfocusedPlaceholderColor = if (isDarkUi) Color(0xFFBFA0D2) else Color(0xFF9B83AA),
+                            cursorColor = if (isDarkUi) Color(0xFFE5B8FF) else Color(0xFF8846AC)
+                        ),
                         supportingText = {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
                                 Text(
                                     categoryCreateError.orEmpty(),
                                     color = if (categoryCreateError != null) MaterialTheme.colorScheme.error
-                                    else MaterialTheme.colorScheme.onSurfaceVariant
+                                    else Color.Transparent
                                 )
-                                Text("${newCategory.length}/30", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    "${newCategory.length}/30",
+                                    color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
+                                )
                             }
                         }
                     )
                     if (categoryCreateSaving) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = documentAccent)
-                        Text("Saving category…", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(8.dp))
+                        LinearProgressIndicator(
+                            Modifier.fillMaxWidth(),
+                            color = if (isDarkUi) Color(0xFFB65CE0) else Color(0xFF8846AC)
+                        )
+                        Text(
+                            "Saving category…",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
+                        )
                     }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    modifier = Modifier.padding(top = 12.dp),
-                    enabled = !categoryCreateSaving,
-                    onClick = {
-                        val clean = newCategory.trim()
-                        val duplicate = customCategories.any { it.second.equals(clean, true) } ||
-                            BuiltInDocumentCategoriesV2.all.any { it.name.equals(clean, true) }
-                        val validation = when {
-                            clean.isEmpty() -> "Category Name is mandatory"
-                            duplicate -> "Category Name is already available"
-                            else -> null
+                    Spacer(Modifier.height(21.dp))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            enabled = !categoryCreateSaving,
+                            onClick = {
+                                categoryDialog = false
+                                manageCategories = returnToManageCategoriesAfterCreate
+                                returnToManageCategoriesAfterCreate = false
+                            },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFDCC0F5),
+                                contentColor = Color(0xFF30203F),
+                                disabledContainerColor = Color(0xFF4B3A53),
+                                disabledContentColor = Color(0xFFBDAFC4)
+                            ),
+                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+                        ) {
+                            Text("Cancel", fontWeight = FontWeight.SemiBold)
                         }
-                        if (validation != null) {
-                            categoryCreateError = validation
-                            categoryCreateValidationAttempt++
-                        } else {
-                            scope.launch {
-                                categoryCreateSaving = true
-                                try {
-                                    repository.createCategory(vaultId, clean)
-                                    newCategory = ""
-                                    categoryCreateError = null
-                                    categoryDialog = false
-                                    message = "Category created successfully."
-                                } catch (error: Exception) {
-                                    if (error is FirebaseFunctionsException &&
-                                        error.code == FirebaseFunctionsException.Code.ALREADY_EXISTS
-                                    ) {
-                                        categoryCreateError = "Category Name is already available"
-                                        categoryCreateValidationAttempt++
-                                    } else {
-                                        message = error.localizedMessage ?: error.message ?: "Unable to create category."
-                                    }
-                                } finally {
-                                    categoryCreateSaving = false
+                        Spacer(Modifier.width(12.dp))
+                        Button(
+                            enabled = newCategory.trim().isNotEmpty() && !categoryCreateSaving,
+                            onClick = {
+                                val clean = newCategory.trim()
+                                val duplicate = customCategories.any { it.second.equals(clean, true) } ||
+                                    BuiltInDocumentCategoriesV2.all.any { it.name.equals(clean, true) }
+                                val validation = when {
+                                    clean.isEmpty() -> "Category Name is mandatory"
+                                    duplicate -> "Category Name is already available"
+                                    else -> null
                                 }
+                                if (validation != null) {
+                                    categoryCreateError = validation
+                                    categoryCreateValidationAttempt++
+                                } else {
+                                    scope.launch {
+                                        categoryCreateSaving = true
+                                        try {
+                                            repository.createCategory(vaultId, clean)
+                                            newCategory = ""
+                                            categoryCreateError = null
+                                            categoryDialog = false
+                                            manageCategories = returnToManageCategoriesAfterCreate
+                                            returnToManageCategoriesAfterCreate = false
+                                            message = "Category created successfully."
+                                        } catch (error: Exception) {
+                                            if (error is FirebaseFunctionsException &&
+                                                error.code == FirebaseFunctionsException.Code.ALREADY_EXISTS
+                                            ) {
+                                                categoryCreateError = "Category Name is already available"
+                                                categoryCreateValidationAttempt++
+                                            } else {
+                                                message = error.localizedMessage ?: error.message ?: "Unable to create category."
+                                            }
+                                        } finally {
+                                            categoryCreateSaving = false
+                                        }
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF9137D7),
+                                contentColor = Color.White,
+                                disabledContainerColor = Color(0xFF4C285D),
+                                disabledContentColor = Color(0xFFC7B3D1)
+                            ),
+                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+                        ) {
+                            if (categoryCreateSaving) {
+                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            } else {
+                                Text("Create", fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
-                ) {
-                    if (categoryCreateSaving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text("Create")
+                    CategorySnackbarForeground()
                 }
-            },
-            dismissButton = {
-                TextButton(modifier = Modifier.padding(top = 12.dp), enabled = !categoryCreateSaving, onClick = { categoryDialog = false }) { Text("Cancel") }
             }
-        )
+        }
     }
 
     if (manageCategories) {
-        AlertDialog(
-
-            shape = RoundedCornerShape(24.dp),
-
-            containerColor = MaterialTheme.colorScheme.surface,
-
-            tonalElevation = 8.dp,
+        Dialog(
             onDismissRequest = {
                 if (categoryDeletingId == null) {
                     manageCategories = false
                     categoryToEdit = null
                 }
             },
-            title = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+            properties = DialogProperties(
+                usePlatformDefaultWidth = true,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 420.dp)
+                    .heightIn(max = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.9f)
+            ) {
+                val screenHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
+                val maxCategoryPanelHeight = minOf(maxOf(screenHeight * 0.42f, 250.dp), 340.dp)
+                val categoryPanelHeight = if (customCategories.isEmpty()) {
+                    minOf(maxOf(screenHeight * 0.40f, 250.dp), maxCategoryPanelHeight)
+                } else {
+                    minOf(maxOf(64.dp * minOf(customCategories.size, 3).toFloat() + 76.dp, 150.dp), maxCategoryPanelHeight)
+                }
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .documentDialogWaveBackground(isDarkUi, doubleWaveFooter = true),
+                    color = Color.Transparent,
+                    shape = RoundedCornerShape(28.dp)
                 ) {
-                    Surface(
-                        modifier = Modifier.size(48.dp),
-                        shape = RoundedCornerShape(15.dp),
-                        color = documentAccent.copy(alpha = 0.18f)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .imePadding()
+                            .padding(start = 22.dp, top = 24.dp, end = 22.dp, bottom = 48.dp),
+                        verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Outlined.FolderOpen,
-                                contentDescription = null,
-                                tint = documentAccent,
-                                modifier = Modifier.size(25.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(58.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            color = if (isDarkUi) Color(0xFF49345F) else Color(0xFFEAD9FA)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Outlined.FolderOpen,
+                                    contentDescription = null,
+                                    tint = if (isDarkUi) Color(0xFFD5A5FF) else Color(0xFF8135C2),
+                                    modifier = Modifier.size(27.dp)
+                                )
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                "Manage Custom Categories",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                lineHeight = 28.sp,
+                                color = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638)
+                            )
+                            Text(
+                                "Organise your documents your way",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
                             )
                         }
                     }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+
+                    Spacer(Modifier.height(22.dp))
+
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(categoryPanelHeight),
+                        shape = RoundedCornerShape(22.dp),
+                        color = if (isDarkUi) Color(0xFF30243D).copy(alpha = 0.54f)
+                            else Color(0xFFF7F0FC),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            if (isDarkUi) Color(0xFF6B4C80).copy(alpha = 0.55f)
+                            else Color(0xFFD9B9EF)
+                        )
                     ) {
-                        Text(
-                            "Manage Custom Categories",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            "Organise your documents your way",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(240.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    if (customCategories.isEmpty()) {
-                        Surface(
-                            modifier = Modifier.fillMaxSize(),
-                            shape = RoundedCornerShape(20.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                            )
-                        ) {
+                        if (customCategories.isEmpty()) {
                             Column(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                                    .fillMaxSize()
+                                    .padding(horizontal = 18.dp, vertical = 16.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                                verticalArrangement = Arrangement.Center
                             ) {
                                 Surface(
-                                    modifier = Modifier.size(64.dp),
-                                    shape = RoundedCornerShape(21.dp),
-                                    color = documentAccent.copy(alpha = 0.14f)
+                                    modifier = Modifier.size(72.dp),
+                                    shape = RoundedCornerShape(23.dp),
+                                    color = if (isDarkUi) Color(0xFF49345F) else Color(0xFFEAD9FA)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             Icons.Outlined.FolderOpen,
                                             contentDescription = null,
-                                            tint = documentAccent,
-                                            modifier = Modifier.size(34.dp)
+                                            tint = if (isDarkUi) Color(0xFFD5A5FF) else Color(0xFF8135C2),
+                                            modifier = Modifier.size(36.dp)
                                         )
                                     }
                                 }
+                                Spacer(Modifier.height(18.dp))
                                 Text(
                                     "No custom categories yet",
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (isDarkUi) Color(0xFFF4EAFB) else Color(0xFF342044),
+                                    textAlign = TextAlign.Center
                                 )
+                                Spacer(Modifier.height(8.dp))
                                 Text(
                                     "Create your first category to organise your documents.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                    color = if (isDarkUi) Color(0xFFD0C0DC) else Color(0xFF756581),
+                                    textAlign = TextAlign.Center
                                 )
+                                Spacer(Modifier.height(24.dp))
                                 Button(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(top = 2.dp)
-                                        .heightIn(min = 44.dp),
+                                        .height(52.dp),
                                     enabled = categoryDeletingId == null,
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(16.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = documentAccent,
-                                        contentColor = palette.onAccent
+                                        containerColor = if (isDarkUi) Color(0xFFD19AFB) else Color(0xFFB77AE8),
+                                        contentColor = Color(0xFF241333)
                                     ),
                                     onClick = {
+                                        returnToManageCategoriesAfterCreate = true
                                         manageCategories = false
                                         newCategory = ""
                                         categoryCreateError = null
                                         categoryDialog = true
                                     }
                                 ) {
-                                    Icon(Icons.Outlined.Add, contentDescription = null)
-                                    Spacer(Modifier.width(8.dp))
+                                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(22.dp))
+                                    Spacer(Modifier.width(12.dp))
                                     Text("Create Category", fontWeight = FontWeight.SemiBold)
                                 }
                             }
-                        }
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "${customCategories.size} ${if (customCategories.size == 1) "category" else "categories"}",
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            TextButton(
-                                enabled = categoryDeletingId == null,
-                                onClick = {
-                                    manageCategories = false
-                                    newCategory = ""
-                                    categoryCreateError = null
-                                    categoryDialog = true
-                                },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Add Category", color = documentAccent)
-                            }
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                        ) {
+                        } else {
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(end = 10.dp)
-                                    .verticalScroll(manageCategoriesScrollState),
-                                verticalArrangement = Arrangement.spacedBy(9.dp)
+                                    .padding(horizontal = 12.dp, vertical = 10.dp)
                             ) {
-                            customCategories.forEachIndexed { index, (id, name) ->
-                                val categoryIconColors = listOf(
-                                    Color(0xFFB88AF5),
-                                    Color(0xFF83D7A1),
-                                    Color(0xFFF2C76C),
-                                    Color(0xFF82B8F5),
-                                    Color(0xFFE59AD8)
-                                )
-                                val categoryTint = categoryIconColors[index % categoryIconColors.size]
-                                Surface(
+                                Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        1.dp,
-                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                                    )
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                    Text(
+                                        "${customCategories.size} ${if (customCategories.size == 1) "Category" else "Categories"}",
+                                        modifier = Modifier.weight(1f),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
+                                    )
+                                    TextButton(
+                                        enabled = categoryDeletingId == null,
+                                        onClick = {
+                                            returnToManageCategoriesAfterCreate = true
+                                            manageCategories = false
+                                            newCategory = ""
+                                            categoryCreateError = null
+                                            categoryDialog = true
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                                     ) {
-                                        Surface(
-                                            modifier = Modifier.size(36.dp),
-                                            shape = RoundedCornerShape(13.dp),
-                                            color = categoryTint.copy(alpha = 0.16f)
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    Icons.Outlined.FolderOpen,
-                                                    contentDescription = null,
-                                                    tint = categoryTint,
-                                                    modifier = Modifier.size(22.dp)
-                                                )
-                                            }
-                                        }
-                                        Text(
-                                            name,
-                                            modifier = Modifier.weight(1f),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 4,
-                                            overflow = TextOverflow.Clip
+                                        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("Add Category", color = if (isDarkUi) Color(0xFFD5A5FF) else Color(0xFF8135C2))
+                                    }
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                            .verticalScroll(manageCategoriesScrollState),
+                                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                                    ) {
+                                        customCategories.forEachIndexed { index, (id, name) ->
+                                        val categoryIconColors = listOf(
+                                            Color(0xFFB88AF5), Color(0xFF83D7A1), Color(0xFFF2C76C),
+                                            Color(0xFF82B8F5), Color(0xFFE59AD8)
                                         )
-                                        IconButton(
-                                            modifier = Modifier.size(36.dp),
-                                            enabled = categoryDeletingId == null,
-                                            onClick = {
-                                                categoryToEdit = id to name
-                                                categoryEditName = name
-                                                categoryRenameError = null
-                                            }
-                                        ) {
-                                            Icon(
-                                                Icons.Outlined.Edit,
-                                                contentDescription = "Rename $name",
-                                                tint = documentAccent
+                                        val categoryTint = categoryIconColors[index % categoryIconColors.size]
+                                        Surface(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(15.dp),
+                                            color = if (isDarkUi) Color(0xFF493B55) else Color(0xFFFFFFFF).copy(alpha = 0.72f),
+                                            border = androidx.compose.foundation.BorderStroke(
+                                                1.dp,
+                                                if (isDarkUi) Color(0xFF705B7D) else Color(0xFFE5D5EF)
                                             )
-                                        }
-                                        IconButton(
-                                            modifier = Modifier.size(36.dp),
-                                            enabled = categoryDeletingId == null,
-                                            onClick = {
-                                                scope.launch {
-                                                    categoryDeletingId = id
-                                                    try {
-                                                        repository.deleteCategory(vaultId, id)
-                                                        if (category == id) category = "all"
-                                                        manageCategories = false
-                                                        categoryToEdit = null
-                                                        message = "Category deleted successfully."
-                                                    } catch (error: Exception) {
-                                                        message = error.localizedMessage ?: error.message
-                                                            ?: "Reassign documents before deleting this category."
-                                                    } finally {
-                                                        categoryDeletingId = null
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 9.dp, vertical = 7.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                            ) {
+                                                Surface(
+                                                    modifier = Modifier.size(34.dp),
+                                                    shape = RoundedCornerShape(11.dp),
+                                                    color = categoryTint.copy(alpha = 0.16f)
+                                                ) {
+                                                    Box(contentAlignment = Alignment.Center) {
+                                                        Icon(Icons.Outlined.FolderOpen, null, tint = categoryTint, modifier = Modifier.size(21.dp))
+                                                    }
+                                                }
+                                                Text(
+                                                    name,
+                                                    modifier = Modifier.weight(1f),
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    fontWeight = FontWeight.Medium,
+                                                    maxLines = 3,
+                                                    overflow = TextOverflow.Clip,
+                                                    color = if (isDarkUi) Color(0xFFF4EAFB) else Color(0xFF342044)
+                                                )
+                                                IconButton(
+                                                    modifier = Modifier.size(34.dp),
+                                                    enabled = categoryDeletingId == null,
+                                                    onClick = {
+                                                        categoryToEdit = id to name
+                                                        categoryEditName = name
+                                                        categoryRenameError = null
+                                                    }
+                                                ) {
+                                                    Icon(Icons.Outlined.Edit, contentDescription = "Rename $name",
+                                                        tint = if (isDarkUi) Color(0xFFD5A5FF) else Color(0xFF8135C2))
+                                                }
+                                                IconButton(
+                                                    modifier = Modifier.size(34.dp),
+                                                    enabled = categoryDeletingId == null,
+                                                    onClick = {
+                                                        scope.launch {
+                                                            categoryDeletingId = id
+                                                            try {
+                                                                repository.deleteCategory(vaultId, id)
+                                                                if (category == id) category = "all"
+                                                                categoryToEdit = null
+                                                                message = "Category deleted successfully."
+                                                            } catch (error: Exception) {
+                                                                message = error.localizedMessage ?: error.message
+                                                                    ?: "Reassign documents before deleting this category."
+                                                            } finally {
+                                                                categoryDeletingId = null
+                                                            }
+                                                        }
+                                                    }
+                                                ) {
+                                                    if (categoryDeletingId == id) {
+                                                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                                    } else {
+                                                        Icon(Icons.Outlined.Delete, contentDescription = "Delete $name",
+                                                            tint = MaterialTheme.colorScheme.error)
                                                     }
                                                 }
                                             }
+                                        }
+                                        }
+                                    }
+                                    if (manageCategoriesScrollState.maxValue > 0) {
+                                        var scrollbarTrackHeightPx by remember { mutableIntStateOf(0) }
+                                        val viewportFraction = if (
+                                            manageCategoriesScrollState.viewportSize > 0 &&
+                                            manageCategoriesScrollState.maxValue > 0
                                         ) {
-                                            if (categoryDeletingId == id) {
-                                                CircularProgressIndicator(
-                                                    modifier = Modifier.size(18.dp),
-                                                    strokeWidth = 2.dp
-                                                )
-                                            } else {
-                                                Icon(
-                                                    Icons.Outlined.Delete,
-                                                    contentDescription = "Delete $name",
-                                                    tint = MaterialTheme.colorScheme.error
-                                                )
-                                            }
+                                            manageCategoriesScrollState.viewportSize.toFloat() /
+                                                (manageCategoriesScrollState.viewportSize + manageCategoriesScrollState.maxValue).toFloat()
+                                        } else 1f
+                                        BoxWithConstraints(
+                                            modifier = Modifier
+                                                .width(8.dp)
+                                                .fillMaxHeight()
+                                                .onSizeChanged { scrollbarTrackHeightPx = it.height }
+                                                .pointerInput(
+                                                    manageCategoriesScrollState.maxValue,
+                                                    scrollbarTrackHeightPx
+                                                ) {
+                                                    detectDragGestures { change, dragAmount ->
+                                                        change.consume()
+                                                        val thumbHeightPx = scrollbarTrackHeightPx * viewportFraction
+                                                        val availableTrackPx = (scrollbarTrackHeightPx - thumbHeightPx).coerceAtLeast(1f)
+                                                        val scrollDelta = dragAmount.y *
+                                                            manageCategoriesScrollState.maxValue.toFloat() / availableTrackPx
+                                                        manageCategoriesScrollState.dispatchRawDelta(scrollDelta)
+                                                    }
+                                                },
+                                            contentAlignment = Alignment.TopCenter
+                                        ) {
+                                            val thumbHeight = (maxHeight * viewportFraction).coerceAtLeast(28.dp)
+                                            val thumbTravel = (maxHeight - thumbHeight).coerceAtLeast(0.dp)
+                                            val thumbOffset = if (manageCategoriesScrollState.maxValue > 0) {
+                                                thumbTravel * (
+                                                    manageCategoriesScrollState.value.toFloat() /
+                                                        manageCategoriesScrollState.maxValue.toFloat()
+                                                    )
+                                            } else 0.dp
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxHeight()
+                                                    .width(3.dp)
+                                                    .clip(RoundedCornerShape(50))
+                                                    .background(
+                                                        if (isDarkUi) Color(0xFF6D587D).copy(alpha = 0.55f)
+                                                        else Color(0xFFD8C5E6)
+                                                    )
+                                            )
+                                            Box(
+                                                modifier = Modifier
+                                                    .align(Alignment.TopCenter)
+                                                    .offset(y = thumbOffset)
+                                                    .width(5.dp)
+                                                    .height(thumbHeight)
+                                                    .clip(RoundedCornerShape(50))
+                                                    .background(
+                                                        if (isDarkUi) Color(0xFFD5A5FF) else Color(0xFF9137D7)
+                                                    )
+                                            )
                                         }
                                     }
                                 }
                             }
                         }
-                        if (manageCategoriesScrollState.maxValue > 0) {
-                            val scrollProgress = (
-                                manageCategoriesScrollState.value.toFloat() /
-                                    manageCategoriesScrollState.maxValue.toFloat()
-                                ).coerceIn(0f, 1f)
-                            BoxWithConstraints(
-                                modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .fillMaxHeight()
-                                    .width(4.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(
-                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                                            RoundedCornerShape(4.dp)
-                                        )
-                                )
-                                val thumbTravel = (maxHeight - 34.dp).coerceAtLeast(0.dp)
-                                Box(
-                                    modifier = Modifier
-                                        .offset(y = thumbTravel * scrollProgress)
-                                        .width(4.dp)
-                                        .height(34.dp)
-                                        .background(documentAccent, RoundedCornerShape(4.dp))
-                                )
-                            }
+                    }
+
+                    Spacer(Modifier.height(26.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            modifier = Modifier
+                                .widthIn(min = 112.dp)
+                                .height(54.dp),
+                            enabled = categoryDeletingId == null,
+                            onClick = { manageCategories = false },
+                            shape = RoundedCornerShape(18.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF8D2BD0),
+                                contentColor = Color.White,
+                                disabledContainerColor = Color(0xFF4C285D),
+                                disabledContentColor = Color(0xFFC7B3D1)
+                            )
+                        ) {
+                            Text("Done", fontWeight = FontWeight.Bold)
                         }
                     }
-                }
-                }
-            },
-            confirmButton = {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(
-                        enabled = categoryDeletingId == null,
-                        onClick = { manageCategories = false }
-                    ) {
-                        Text("Done", color = documentAccent)
+                    if (categoryToEdit == null) CategorySnackbarForeground()
                     }
                 }
             }
-        )
+        }
     }
 
     categoryToEdit?.let { (id, oldName) ->
-        AlertDialog(
-
-            shape = RoundedCornerShape(24.dp),
-
-            containerColor = MaterialTheme.colorScheme.surface,
-
-            tonalElevation = 8.dp,
+        Dialog(
             onDismissRequest = { if (!categoryRenameSaving) categoryToEdit = null },
-            title = { Text("Rename Category", fontWeight = FontWeight.SemiBold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            properties = DialogProperties(
+                usePlatformDefaultWidth = true,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 420.dp)
+                    .documentDialogWaveBackground(isDarkUi, doubleWaveFooter = true),
+                color = Color.Transparent,
+                shape = RoundedCornerShape(28.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .imePadding()
+                        .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 42.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(58.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            color = if (isDarkUi) Color(0xFF49345F) else Color(0xFFEAD9FA)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Outlined.FolderOpen,
+                                    contentDescription = null,
+                                    tint = if (isDarkUi) Color(0xFFD5A5FF) else Color(0xFF8135C2),
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            "Rename Category",
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638),
+                            maxLines = 2
+                        )
+                    }
+
+                    Spacer(Modifier.height(18.dp))
+
                     OutlinedTextField(
                         value = categoryEditName,
-                        onValueChange = { categoryEditName = it.take(30); categoryRenameError = null },
-                        modifier = Modifier.fillMaxWidth().offset(x = categoryRenameShake.value.dp),
+                        onValueChange = {
+                            categoryEditName = titleCaseCategoryInput(it).take(30)
+                            categoryRenameError = null
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset(x = categoryRenameShake.value.dp),
                         label = { Text("New Category Name") },
+                        placeholder = { Text("Enter category name") },
                         singleLine = true,
                         isError = categoryRenameError != null,
                         enabled = !categoryRenameSaving,
                         trailingIcon = {
                             if (categoryEditName.isNotEmpty()) {
-                                IconButton(onClick = { categoryEditName = ""; categoryRenameError = null }) {
-                                    Icon(Icons.Outlined.Close, contentDescription = "Clear category name")
+                                IconButton(
+                                    onClick = {
+                                        categoryEditName = ""
+                                        categoryRenameError = null
+                                    },
+                                    enabled = !categoryRenameSaving
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Close,
+                                        contentDescription = "Clear category name",
+                                        tint = if (isDarkUi) Color(0xFFE2B7FA) else Color(0xFF8846AC)
+                                    )
                                 }
                             }
                         },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = if (isDarkUi) Color(0xFFD99BFA) else Color(0xFF9A49C5),
+                            unfocusedBorderColor = if (isDarkUi) Color(0xFF9D7EAF) else Color(0xFFBFA4D0),
+                            focusedLabelColor = if (isDarkUi) Color(0xFFE5B8FF) else Color(0xFF8846AC),
+                            unfocusedLabelColor = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C),
+                            focusedTextColor = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638),
+                            unfocusedTextColor = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638),
+                            focusedPlaceholderColor = if (isDarkUi) Color(0xFFBFA0D2) else Color(0xFF9B83AA),
+                            unfocusedPlaceholderColor = if (isDarkUi) Color(0xFFBFA0D2) else Color(0xFF9B83AA),
+                            cursorColor = if (isDarkUi) Color(0xFFE5B8FF) else Color(0xFF8846AC)
+                        ),
                         supportingText = {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                Text(
+                                    "${categoryEditName.length}/30",
+                                    color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
+                                )
+                            }
+                            if (categoryRenameError != null) {
                                 Text(
                                     categoryRenameError.orEmpty(),
-                                    color = if (categoryRenameError != null) MaterialTheme.colorScheme.error
-                                    else MaterialTheme.colorScheme.onSurfaceVariant                                )
-                                Text("${categoryEditName.length}/30", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    color = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     )
+
                     if (categoryRenameSaving) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = documentAccent)
-                        Text("Saving category…", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(8.dp))
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = if (isDarkUi) Color(0xFFB65CE0) else Color(0xFF8846AC)
+                        )
+                        Text(
+                            "Saving category…",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
+                        )
                     }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    modifier = Modifier.padding(top = 12.dp),
-                    enabled = !categoryRenameSaving,
-                    onClick = {
-                        val clean = categoryEditName.trim()
-                        val validation = when {
-                            clean.isEmpty() -> "Category Name is mandatory"
-                            clean == oldName -> "Category Name is not modified"
-                            customCategories.any { it.first != id && it.second.equals(clean, true) } ||
-                                BuiltInDocumentCategoriesV2.all.any { it.name.equals(clean, true) } ->
-                                "Category Name is already available"
-                            else -> null
+
+                    Spacer(Modifier.height(21.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            enabled = !categoryRenameSaving,
+                            onClick = { categoryToEdit = null },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFDCC0F5),
+                                contentColor = Color(0xFF30203F),
+                                disabledContainerColor = Color(0xFF4B3A53),
+                                disabledContentColor = Color(0xFFBDAFC4)
+                            ),
+                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+                        ) {
+                            Text("Cancel", fontWeight = FontWeight.SemiBold)
                         }
-                        if (validation != null) {
-                            categoryRenameError = validation
-                            categoryRenameValidationAttempt++
-                        } else {
-                            scope.launch {
-                                categoryRenameSaving = true
-                                try {
-                                    repository.renameCategory(vaultId, id, clean)
-                                    categoryToEdit = null
-                                    categoryRenameError = null
-                                    message = "Category renamed successfully."
-                                } catch (error: Exception) {
-                                    if (error is FirebaseFunctionsException &&
-                                        error.code == FirebaseFunctionsException.Code.ALREADY_EXISTS
-                                    ) {
-                                        categoryRenameError = "Category Name is already available"
-                                        categoryRenameValidationAttempt++
-                                    } else {
-                                        message = error.localizedMessage ?: error.message ?: "Rename failed."
-                                    }
-                                } finally {
-                                    categoryRenameSaving = false
+                        Spacer(Modifier.width(12.dp))
+                        Button(
+                            enabled = categoryEditName.trim().isNotEmpty() && !categoryRenameSaving,
+                            onClick = {
+                                val clean = categoryEditName.trim()
+                                val validation = when {
+                                    clean.isEmpty() -> "Category Name is mandatory"
+                                    clean == oldName -> "Category Name is not modified"
+                                    customCategories.any { it.first != id && it.second.equals(clean, true) } ||
+                                        BuiltInDocumentCategoriesV2.all.any { it.name.equals(clean, true) } ->
+                                        "Category Name is already available"
+                                    else -> null
                                 }
+                                if (validation != null) {
+                                    categoryRenameError = validation
+                                    categoryRenameValidationAttempt++
+                                } else {
+                                    scope.launch {
+                                        categoryRenameSaving = true
+                                        try {
+                                            repository.renameCategory(vaultId, id, clean)
+                                            categoryToEdit = null
+                                            categoryRenameError = null
+                                            message = "Category renamed successfully."
+                                        } catch (error: Exception) {
+                                            if (error is FirebaseFunctionsException &&
+                                                error.code == FirebaseFunctionsException.Code.ALREADY_EXISTS
+                                            ) {
+                                                categoryRenameError = "Category Name is already available"
+                                                categoryRenameValidationAttempt++
+                                            } else {
+                                                message = error.localizedMessage ?: error.message ?: "Rename failed."
+                                            }
+                                        } finally {
+                                            categoryRenameSaving = false
+                                        }
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF8D2BD0),
+                                contentColor = Color.White,
+                                disabledContainerColor = Color(0xFF4C285D),
+                                disabledContentColor = Color(0xFFC7B3D1)
+                            ),
+                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+                        ) {
+                            if (categoryRenameSaving) {
+                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            } else {
+                                Text("Save", fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
-                ) {
-                    if (categoryRenameSaving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text("Save")
+                    CategorySnackbarForeground()
                 }
-            },
-            dismissButton = {
-                TextButton(modifier = Modifier.padding(top = 12.dp), enabled = !categoryRenameSaving, onClick = { categoryToEdit = null }) { Text("Cancel") }
             }
-        )
+        }
     }
 
     if (showFolderActions) {
@@ -7441,7 +7785,7 @@ private fun DocumentDashboardStatCardV2New(
         Column(
             Modifier.fillMaxWidth().fillMaxHeight().padding(horizontal = 3.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.Center
         ) {
             Icon(
                 imageVector = icon,
@@ -7451,6 +7795,7 @@ private fun DocumentDashboardStatCardV2New(
             )
             Text(
                 value,
+                modifier = Modifier.fillMaxWidth(),
                 color = iconTint,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
