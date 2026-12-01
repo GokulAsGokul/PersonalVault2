@@ -3429,7 +3429,6 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                             try {
                                                                 repository.deleteCategory(vaultId, id)
                                                                 if (category == id) category = "all"
-                                                                manageCategories = false
                                                                 categoryToEdit = null
                                                                 message = "Category deleted successfully."
                                                             } catch (error: Exception) {
