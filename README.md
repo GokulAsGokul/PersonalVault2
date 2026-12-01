@@ -2,15 +2,15 @@
 
 A Kotlin Android application for securely managing personal and household passwords and documents.
 
-> **Release baseline:** Production branch snapshot reviewed on 22 November 2026. This document describes source code present in the repository. It does not certify that Firebase resources have been deployed, that all workflows have passed end-to-end testing, or that the application has completed a formal security assessment.
+> **Release baseline:** Production branch snapshot reviewed on 1 December 2026. This document describes source code present in the repository. It does not certify that Firebase resources have been deployed, that all workflows have passed end-to-end testing, or that the application has completed a formal security assessment.
 
 ## Current production baseline
 
 | Item | Value |
 |---|---|
 | Repository | [GokulAsGokul/PersonalVault2](https://github.com/GokulAsGokul/PersonalVault2) |
-| Branch | `production` |
-| Baseline commit | `c69e9511bd535d1f6d15e25c4d2cca7245de760c` |
+| Branch | `production-release1` |
+| Baseline commit | `24b4821215a07feba33b186c75deafabc21ca591` (merge commit for PR #15) |
 | Android application ID | `com.gokul.personalvault` |
 | Version name / code | `0.1.0` / `1` |
 | Minimum / target SDK | 26 / 36 |
@@ -80,6 +80,26 @@ A Kotlin Android application for securely managing personal and household passwo
 - Home, Passwords, Documents and Settings navigation.
 - Material 3 UI with Light/Dark theme support.
 
+### 7. Latest Documents Manager UI updates (1 December 2026)
+- Add New Category dialog uses the approved Option G dual Mini Wave footer design.
+- Rename Category dialog follows the matching Mini Wave visual treatment.
+- Create and Save actions are disabled when the respective category-name field is blank or contains only whitespace; actions also remain disabled while saving.
+- Manage Custom Categories list viewport is sized to show up to three category rows at once; additional categories remain accessible by scrolling.
+- Dashboard's second row of five statistic cards (Document, Storage, Only Me, Shared and Spouse) centers the values horizontally and centers the icon/value/label group vertically.
+- Existing card dimensions, colours, labels and first-row filter cards are retained by these adjustments.
+
+## Latest production merge
+- Pull request: [#15 — Documents Manager: Add Category dialog Option G Mini Wave](https://github.com/GokulAsGokul/PersonalVault2/pull/15)
+- Source branch: `feature/documents-category-dialog-option-g`
+- Target branch: `production-release1`
+- Merged commits: 26
+- Files changed: `DocumentsManagerV2ScreenNew.kt` and `VaultSnackbar.kt`
+- Merge commit: `24b4821215a07feba33b186c75deafabc21ca591`
+
+
+- Home, Passwords, Documents and Settings navigation.
+- Material 3 UI with Light/Dark theme support.
+
 ## Firebase backend functions in source
 
 The current Functions source defines callable operations for:
@@ -131,7 +151,8 @@ The repository contains an Android CI workflow at `.github/workflows/android-ci.
 
 ### Verification boundary at this baseline
 - The upload flow on the feature branch was reported working by the project owner; the production branch points to that same commit.
-- A separate clean build/test execution from the production branch and a complete production regression run remain release gates.
+- The project owner confirmed that `.\gradlew.bat clean` and `.\gradlew.bat assembleDebug` completed successfully on local `production-release1` on 1 December 2026. This is a local build result, not evidence that unit tests, instrumentation tests or full regression passed.
+- `.\gradlew.bat test`, emulator instrumentation and complete production regression remain release gates.
 - Source files for Firestore rules, Storage rules, Functions and indexes are present. Their deployment state and live Firebase configuration were not independently verified.
 - No formal penetration test, independent security audit or complete two-device acceptance report is claimed.
 
@@ -140,7 +161,7 @@ The repository contains an Android CI workflow at `.github/workflows/android-ci.
 - File inventory and current feature matrix: provided as the `PersonalVault2-Current-Inventory.xlsx` release handover workbook (downloadable artifact; not committed as a binary repository file).
 
 ## Release discipline
-- Treat `production` as the stable baseline.
+- Treat `production-release1` as the stable baseline.
 - Develop new work on feature branches.
 - Merge only after review, clean Android build/tests, Firebase checks and regression validation.
 - Tag a release only after the production release gates are complete.
