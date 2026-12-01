@@ -1,9 +1,9 @@
 # Personal Vault 2.0 — Production Release Status
 
-**Review date:** 22 November 2026  
+**Review date:** 1 December 2026  
 **Repository:** [GokulAsGokul/PersonalVault2](https://github.com/GokulAsGokul/PersonalVault2)  
-**Branch:** `production`  
-**Source baseline:** `c69e9511bd535d1f6d15e25c4d2cca7245de760c`
+**Branch:** `production-release1`  
+**Source baseline:** `24b4821215a07feba33b186c75deafabc21ca591` (merge commit for PR #15)
 
 > This is a source-baseline and release-candidate status report. It is not a production deployment certification, security audit, or proof that every feature has passed end-to-end testing.
 
@@ -68,7 +68,25 @@
 - Home, Passwords, Documents and Settings navigation.
 - Material 3 Light/Dark theme definitions.
 
-## 3. Not implemented as completed functionality
+### Latest Documents Manager UI updates (1 December 2026)
+- Add New Category dialog uses the approved Option G dual Mini Wave footer design.
+- Rename Category dialog uses the matching Mini Wave dialog styling.
+- Create and Save actions are disabled for blank or whitespace-only category names, and remain disabled while their save operations are in progress.
+- Manage Custom Categories shows up to three category rows in its visible list area; further entries are reached by scrolling.
+- The second row of dashboard statistic cards (Document, Storage, Only Me, Shared and Spouse) now centers values horizontally and vertically centers the complete icon/value/label content group.
+- Existing card sizes, colors, first-row filter cards and category data are retained.
+
+## 3. Latest production merge
+- Pull request: [#15 — Documents Manager: Add Category dialog Option G Mini Wave](https://github.com/GokulAsGokul/PersonalVault2/pull/15)
+- Source: `feature/documents-category-dialog-option-g`
+- Target: `production-release1`
+- Commits merged: 26
+- Files changed: `DocumentsManagerV2ScreenNew.kt` and `VaultSnackbar.kt`
+- Merge commit: `24b4821215a07feba33b186c75deafabc21ca591`
+
+## 4. Not implemented as completed functionality
+
+## 4. Not implemented as completed functionality
 
 Do not list these as currently available features:
 - Finance Manager, bank accounts, income/expenses, transfers, India/Oman currency handling, lending/borrowing or credit cards.
@@ -80,10 +98,11 @@ Do not list these as currently available features:
 - Verified offline-first synchronization and conflict resolution.
 - Complete device revocation and household-key rotation lifecycle.
 
-## 4. Build and test evidence
+## 5. Build and test evidence
 
 - The project owner reported the current document upload summary/progress flow working on the feature branch; `production` was created from the same source commit.
-- A clean build and test run from the production branch was not independently executed as part of this documentation review.
+- The project owner confirmed a successful local `.\gradlew.bat clean` and `.\gradlew.bat assembleDebug` run on `production-release1` on 1 December 2026.
+- Unit tests, instrumentation tests and full regression were not reported as run; do not treat the successful assembleDebug build as proof that those checks passed.
 - Unit test source exists for master-password, password-record and recovery cryptography.
 - A login instrumentation smoke test exists.
 - `.github/workflows/android-ci.yml` is configured for manual `workflow_dispatch`; no successful workflow run for the baseline commit was confirmed.
@@ -91,7 +110,7 @@ Do not list these as currently available features:
 - Branch protection was not enabled at the time of review.
 - No independent penetration test or formal security audit is evidenced.
 
-## 5. Required release gates
+## 6. Required release gates
 
 1. On `production`, run `.\\gradlew.bat clean`, `.\\gradlew.bat test` and `.\\gradlew.bat assembleDebug`; retain successful logs.
 2. From `functions/`, run `npm ci`, `npm run lint` and `npm run build`.
@@ -103,15 +122,15 @@ Do not list these as currently available features:
 8. Enable production branch protection and require reviewed pull requests plus passing CI checks.
 9. Tag a release only after the applicable gates pass.
 
-## 6. Operational notes
+## 7. Operational notes
 
 - Source presence does not prove Firebase deployment; verify deployed Functions, rules, indexes and Storage configuration.
 - Membership approval does not automatically provision a shared-key envelope.
 - Notification delivery depends on Android notification permission and OS scheduling.
 - Google ML Kit scanner UI is provider/system UI; app-owned preview/upload UI is theme-controlled.
 
-## 7. Release recommendation
+## 8. Release recommendation
 
 **HOLD formal v1.0.0 production release until the required gates above are completed.**
 
-The `production` branch is the controlled source baseline for validation. Once the production build, automated checks, Firebase deployment verification, two-account regression and branch protection are complete, approve a tagged release.
+The `production-release1` branch is the controlled source baseline for validation. Once the production build, automated checks, Firebase deployment verification, two-account regression and branch protection are complete, approve a tagged release.
