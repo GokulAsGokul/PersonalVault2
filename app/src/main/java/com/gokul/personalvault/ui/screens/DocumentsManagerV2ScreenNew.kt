@@ -3125,7 +3125,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
                         )
                     }
-                    Spacer(Modifier.height(42.dp))
+                    Spacer(Modifier.height(21.dp))
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
