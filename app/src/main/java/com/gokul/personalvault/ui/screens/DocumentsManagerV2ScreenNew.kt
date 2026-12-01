@@ -11,6 +11,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.consume
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.content.Context
@@ -125,6 +127,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -3398,14 +3401,20 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         Text("Add Category", color = if (isDarkUi) Color(0xFFD5A5FF) else Color(0xFF8135C2))
                                     }
                                 }
-                                Column(
+                                Row(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .fillMaxWidth()
-                                        .verticalScroll(manageCategoriesScrollState),
-                                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                                        .fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    customCategories.forEachIndexed { index, (id, name) ->
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                            .verticalScroll(manageCategoriesScrollState),
+                                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                                    ) {
+                                        customCategories.forEachIndexed { index, (id, name) ->
                                         val categoryIconColors = listOf(
                                             Color(0xFFB88AF5), Color(0xFF83D7A1), Color(0xFFF2C76C),
                                             Color(0xFF82B8F5), Color(0xFFE59AD8)
@@ -3485,6 +3494,68 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                     }
                                                 }
                                             }
+                                        }
+                                        }
+                                    }
+                                    if (manageCategoriesScrollState.maxValue > 0) {
+                                        var scrollbarTrackHeightPx by remember { mutableIntStateOf(0) }
+                                        val density = androidx.compose.ui.platform.LocalDensity.current
+                                        val viewportFraction = if (
+                                            manageCategoriesScrollState.viewportSize > 0 &&
+                                            manageCategoriesScrollState.maxValue > 0
+                                        ) {
+                                            manageCategoriesScrollState.viewportSize.toFloat() /
+                                                (manageCategoriesScrollState.viewportSize + manageCategoriesScrollState.maxValue).toFloat()
+                                        } else 1f
+                                        BoxWithConstraints(
+                                            modifier = Modifier
+                                                .width(8.dp)
+                                                .fillMaxHeight()
+                                                .onSizeChanged { scrollbarTrackHeightPx = it.height }
+                                                .pointerInput(
+                                                    manageCategoriesScrollState.maxValue,
+                                                    scrollbarTrackHeightPx
+                                                ) {
+                                                    detectDragGestures { change, dragAmount ->
+                                                        change.consume()
+                                                        val thumbHeightPx = scrollbarTrackHeightPx * viewportFraction
+                                                        val availableTrackPx = (scrollbarTrackHeightPx - thumbHeightPx).coerceAtLeast(1f)
+                                                        val scrollDelta = dragAmount.y *
+                                                            manageCategoriesScrollState.maxValue.toFloat() / availableTrackPx
+                                                        manageCategoriesScrollState.dispatchRawDelta(scrollDelta)
+                                                    }
+                                                },
+                                            contentAlignment = Alignment.TopCenter
+                                        ) {
+                                            val thumbHeight = (maxHeight * viewportFraction).coerceAtLeast(28.dp)
+                                            val thumbTravel = (maxHeight - thumbHeight).coerceAtLeast(0.dp)
+                                            val thumbOffset = if (manageCategoriesScrollState.maxValue > 0) {
+                                                thumbTravel * (
+                                                    manageCategoriesScrollState.value.toFloat() /
+                                                        manageCategoriesScrollState.maxValue.toFloat()
+                                                    )
+                                            } else 0.dp
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxHeight()
+                                                    .width(3.dp)
+                                                    .clip(RoundedCornerShape(50))
+                                                    .background(
+                                                        if (isDarkUi) Color(0xFF6D587D).copy(alpha = 0.55f)
+                                                        else Color(0xFFD8C5E6)
+                                                    )
+                                            )
+                                            Box(
+                                                modifier = Modifier
+                                                    .align(Alignment.TopCenter)
+                                                    .offset(y = thumbOffset)
+                                                    .width(5.dp)
+                                                    .height(thumbHeight)
+                                                    .clip(RoundedCornerShape(50))
+                                                    .background(
+                                                        if (isDarkUi) Color(0xFFD5A5FF) else Color(0xFF9137D7)
+                                                    )
+                                            )
                                         }
                                     }
                                 }
