@@ -35,7 +35,7 @@ object VaultSnackbarController {
         private set
     private var nextId = 0L
 
-    fun setForegroundDialogActive(active: Boolean) {
+    fun updateForegroundDialogActive(active: Boolean) {
         isForegroundDialogActive = active
     }
 
