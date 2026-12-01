@@ -166,6 +166,25 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 
+@Composable
+private fun CategorySnackbarForeground() {
+    val notice = VaultSnackbarController.notice
+    if (notice != null) {
+        val background = when (notice.type) {
+            VaultSnackbarType.SUCCESS -> Color(0xFF218838)
+            VaultSnackbarType.ERROR -> Color(0xFFC62828)
+            VaultSnackbarType.INFO -> Color(0xFF37474F)
+        }
+        androidx.compose.material3.Snackbar(
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            containerColor = background,
+            contentColor = Color.White
+        ) {
+            Text(notice.message, color = Color.White)
+        }
+    }
+}
+
 private enum class DocumentSortV2New { NAME_ASC, NAME_DESC, NEWEST, OLDEST, LARGEST, SMALLEST }
 
 private data class PendingDocumentUploadV2New(
@@ -3176,6 +3195,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             }
                         }
                     }
+                    CategorySnackbarForeground()
                 }
             }
         }
@@ -3479,6 +3499,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             Text("Done", fontWeight = FontWeight.Bold)
                         }
                     }
+                    CategorySnackbarForeground()
                     }
                 }
             }
@@ -3527,6 +3548,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         Text("Saving category…", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    CategorySnackbarForeground()
                 }
             },
             confirmButton = {
