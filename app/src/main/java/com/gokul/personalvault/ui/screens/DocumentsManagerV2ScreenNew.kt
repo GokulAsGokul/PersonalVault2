@@ -169,8 +169,8 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 @Composable
 private fun CategorySnackbarForeground() {
     androidx.compose.runtime.DisposableEffect(Unit) {
-        VaultSnackbarController.setForegroundDialogActive(true)
-        onDispose { VaultSnackbarController.setForegroundDialogActive(false) }
+        VaultSnackbarController.updateForegroundDialogActive(true)
+        onDispose { VaultSnackbarController.updateForegroundDialogActive(false) }
     }
     val notice = VaultSnackbarController.notice
     if (notice != null) {
