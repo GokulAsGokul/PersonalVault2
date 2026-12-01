@@ -168,6 +168,10 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 
 @Composable
 private fun CategorySnackbarForeground() {
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        VaultSnackbarController.setForegroundDialogActive(true)
+        onDispose { VaultSnackbarController.setForegroundDialogActive(false) }
+    }
     val notice = VaultSnackbarController.notice
     if (notice != null) {
         val background = when (notice.type) {
@@ -3220,7 +3224,13 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     .widthIn(max = 420.dp)
                     .heightIn(max = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.9f)
             ) {
-                val categoryPanelHeight = (maxHeight * 0.48f).coerceIn(190.dp, 340.dp)
+                val screenHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
+                val maxCategoryPanelHeight = (screenHeight * 0.42f).coerceIn(190.dp, 340.dp)
+                val categoryPanelHeight = if (customCategories.isEmpty()) {
+                    (screenHeight * 0.40f).coerceIn(250.dp, maxCategoryPanelHeight)
+                } else {
+                    (customCategories.size * 64.dp + 76.dp).coerceIn(150.dp, maxCategoryPanelHeight)
+                }
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -3499,7 +3509,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             Text("Done", fontWeight = FontWeight.Bold)
                         }
                     }
-                    CategorySnackbarForeground()
+                    if (categoryToEdit == null) CategorySnackbarForeground()
                     }
                 }
             }
