@@ -3524,99 +3524,214 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     }
 
     categoryToEdit?.let { (id, oldName) ->
-        AlertDialog(
-
-            shape = RoundedCornerShape(24.dp),
-
-            containerColor = MaterialTheme.colorScheme.surface,
-
-            tonalElevation = 8.dp,
+        Dialog(
             onDismissRequest = { if (!categoryRenameSaving) categoryToEdit = null },
-            title = { Text("Rename Category", fontWeight = FontWeight.SemiBold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            properties = DialogProperties(
+                usePlatformDefaultWidth = true,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 420.dp)
+                    .documentDialogWaveBackground(isDarkUi, doubleWaveFooter = true),
+                color = Color.Transparent,
+                shape = RoundedCornerShape(28.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .imePadding()
+                        .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 42.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(58.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            color = if (isDarkUi) Color(0xFF49345F) else Color(0xFFEAD9FA)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Outlined.FolderOpen,
+                                    contentDescription = null,
+                                    tint = if (isDarkUi) Color(0xFFD5A5FF) else Color(0xFF8135C2),
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            "Rename Category",
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638),
+                            maxLines = 2
+                        )
+                    }
+
+                    Spacer(Modifier.height(18.dp))
+
                     OutlinedTextField(
                         value = categoryEditName,
-                        onValueChange = { categoryEditName = titleCaseCategoryInput(it).take(30); categoryRenameError = null },
-                        modifier = Modifier.fillMaxWidth().offset(x = categoryRenameShake.value.dp),
+                        onValueChange = {
+                            categoryEditName = titleCaseCategoryInput(it).take(30)
+                            categoryRenameError = null
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset(x = categoryRenameShake.value.dp),
                         label = { Text("New Category Name") },
+                        placeholder = { Text("Enter category name") },
                         singleLine = true,
                         isError = categoryRenameError != null,
                         enabled = !categoryRenameSaving,
                         trailingIcon = {
                             if (categoryEditName.isNotEmpty()) {
-                                IconButton(onClick = { categoryEditName = ""; categoryRenameError = null }) {
-                                    Icon(Icons.Outlined.Close, contentDescription = "Clear category name")
+                                IconButton(
+                                    onClick = {
+                                        categoryEditName = ""
+                                        categoryRenameError = null
+                                    },
+                                    enabled = !categoryRenameSaving
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Close,
+                                        contentDescription = "Clear category name",
+                                        tint = if (isDarkUi) Color(0xFFE2B7FA) else Color(0xFF8846AC)
+                                    )
                                 }
                             }
                         },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = if (isDarkUi) Color(0xFFD99BFA) else Color(0xFF9A49C5),
+                            unfocusedBorderColor = if (isDarkUi) Color(0xFF9D7EAF) else Color(0xFFBFA4D0),
+                            focusedLabelColor = if (isDarkUi) Color(0xFFE5B8FF) else Color(0xFF8846AC),
+                            unfocusedLabelColor = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C),
+                            focusedTextColor = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638),
+                            unfocusedTextColor = if (isDarkUi) Color(0xFFF8F0FF) else Color(0xFF281638),
+                            focusedPlaceholderColor = if (isDarkUi) Color(0xFFBFA0D2) else Color(0xFF9B83AA),
+                            unfocusedPlaceholderColor = if (isDarkUi) Color(0xFFBFA0D2) else Color(0xFF9B83AA),
+                            cursorColor = if (isDarkUi) Color(0xFFE5B8FF) else Color(0xFF8846AC)
+                        ),
                         supportingText = {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                Text(
+                                    "${categoryEditName.length}/30",
+                                    color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
+                                )
+                            }
+                            if (categoryRenameError != null) {
                                 Text(
                                     categoryRenameError.orEmpty(),
-                                    color = if (categoryRenameError != null) MaterialTheme.colorScheme.error
-                                    else MaterialTheme.colorScheme.onSurfaceVariant                                )
-                                Text("${categoryEditName.length}/30", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    color = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     )
+
                     if (categoryRenameSaving) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = documentAccent)
-                        Text("Saving category…", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(8.dp))
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = if (isDarkUi) Color(0xFFB65CE0) else Color(0xFF8846AC)
+                        )
+                        Text(
+                            "Saving category…",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isDarkUi) Color(0xFFD5C3E0) else Color(0xFF705A7C)
+                        )
                     }
-                    CategorySnackbarForeground()
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    modifier = Modifier.padding(top = 12.dp),
-                    enabled = !categoryRenameSaving,
-                    onClick = {
-                        val clean = categoryEditName.trim()
-                        val validation = when {
-                            clean.isEmpty() -> "Category Name is mandatory"
-                            clean == oldName -> "Category Name is not modified"
-                            customCategories.any { it.first != id && it.second.equals(clean, true) } ||
-                                BuiltInDocumentCategoriesV2.all.any { it.name.equals(clean, true) } ->
-                                "Category Name is already available"
-                            else -> null
+
+                    Spacer(Modifier.height(34.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            enabled = !categoryRenameSaving,
+                            onClick = { categoryToEdit = null },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFDCC0F5),
+                                contentColor = Color(0xFF30203F),
+                                disabledContainerColor = Color(0xFF4B3A53),
+                                disabledContentColor = Color(0xFFBDAFC4)
+                            ),
+                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+                        ) {
+                            Text("Cancel", fontWeight = FontWeight.SemiBold)
                         }
-                        if (validation != null) {
-                            categoryRenameError = validation
-                            categoryRenameValidationAttempt++
-                        } else {
-                            scope.launch {
-                                categoryRenameSaving = true
-                                try {
-                                    repository.renameCategory(vaultId, id, clean)
-                                    categoryToEdit = null
-                                    categoryRenameError = null
-                                    message = "Category renamed successfully."
-                                } catch (error: Exception) {
-                                    if (error is FirebaseFunctionsException &&
-                                        error.code == FirebaseFunctionsException.Code.ALREADY_EXISTS
-                                    ) {
-                                        categoryRenameError = "Category Name is already available"
-                                        categoryRenameValidationAttempt++
-                                    } else {
-                                        message = error.localizedMessage ?: error.message ?: "Rename failed."
-                                    }
-                                } finally {
-                                    categoryRenameSaving = false
+                        Spacer(Modifier.width(12.dp))
+                        Button(
+                            enabled = !categoryRenameSaving,
+                            onClick = {
+                                val clean = categoryEditName.trim()
+                                val validation = when {
+                                    clean.isEmpty() -> "Category Name is mandatory"
+                                    clean == oldName -> "Category Name is not modified"
+                                    customCategories.any { it.first != id && it.second.equals(clean, true) } ||
+                                        BuiltInDocumentCategoriesV2.all.any { it.name.equals(clean, true) } ->
+                                        "Category Name is already available"
+                                    else -> null
                                 }
+                                if (validation != null) {
+                                    categoryRenameError = validation
+                                    categoryRenameValidationAttempt++
+                                } else {
+                                    scope.launch {
+                                        categoryRenameSaving = true
+                                        try {
+                                            repository.renameCategory(vaultId, id, clean)
+                                            categoryToEdit = null
+                                            categoryRenameError = null
+                                            message = "Category renamed successfully."
+                                        } catch (error: Exception) {
+                                            if (error is FirebaseFunctionsException &&
+                                                error.code == FirebaseFunctionsException.Code.ALREADY_EXISTS
+                                            ) {
+                                                categoryRenameError = "Category Name is already available"
+                                                categoryRenameValidationAttempt++
+                                            } else {
+                                                message = error.localizedMessage ?: error.message ?: "Rename failed."
+                                            }
+                                        } finally {
+                                            categoryRenameSaving = false
+                                        }
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF8D2BD0),
+                                contentColor = Color.White,
+                                disabledContainerColor = Color(0xFF4C285D),
+                                disabledContentColor = Color(0xFFC7B3D1)
+                            ),
+                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+                        ) {
+                            if (categoryRenameSaving) {
+                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            } else {
+                                Text("Save", fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
-                ) {
-                    if (categoryRenameSaving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text("Save")
+                    CategorySnackbarForeground()
                 }
-            },
-            dismissButton = {
-                TextButton(modifier = Modifier.padding(top = 12.dp), enabled = !categoryRenameSaving, onClick = { categoryToEdit = null }) { Text("Cancel") }
             }
-        )
+        }
     }
 
     if (showFolderActions) {
