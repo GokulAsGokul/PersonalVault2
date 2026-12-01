@@ -86,8 +86,6 @@
 
 ## 4. Not implemented as completed functionality
 
-## 4. Not implemented as completed functionality
-
 Do not list these as currently available features:
 - Finance Manager, bank accounts, income/expenses, transfers, India/Oman currency handling, lending/borrowing or credit cards.
 - Secure Notes.
@@ -100,7 +98,7 @@ Do not list these as currently available features:
 
 ## 5. Build and test evidence
 
-- The project owner reported the current document upload summary/progress flow working on the feature branch; `production` was created from the same source commit.
+- The project owner reported the current document upload summary/progress flow working on the feature branch; the merged production branch contains that implementation.
 - The project owner confirmed a successful local `.\gradlew.bat clean` and `.\gradlew.bat assembleDebug` run on `production-release1` on 1 December 2026.
 - Unit tests, instrumentation tests and full regression were not reported as run; do not treat the successful assembleDebug build as proof that those checks passed.
 - Unit test source exists for master-password, password-record and recovery cryptography.
