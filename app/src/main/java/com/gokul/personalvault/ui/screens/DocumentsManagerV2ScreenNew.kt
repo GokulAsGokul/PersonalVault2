@@ -173,6 +173,13 @@ private fun CategorySnackbarForeground() {
         onDispose { VaultSnackbarController.updateForegroundDialogActive(false) }
     }
     val notice = VaultSnackbarController.notice
+    androidx.compose.runtime.LaunchedEffect(notice?.id) {
+        val activeNotice = notice
+        if (activeNotice != null) {
+            kotlinx.coroutines.delay(3_000L)
+            VaultSnackbarController.clear(activeNotice.id)
+        }
+    }
     if (notice != null) {
         val background = when (notice.type) {
             VaultSnackbarType.SUCCESS -> Color(0xFF218838)
