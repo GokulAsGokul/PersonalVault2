@@ -3153,7 +3153,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         }
                         Spacer(Modifier.width(12.dp))
                         Button(
-                            enabled = !categoryCreateSaving,
+                            enabled = newCategory.trim().isNotEmpty() && !categoryCreateSaving,
                             onClick = {
                                 val clean = newCategory.trim()
                                 val duplicate = customCategories.any { it.second.equals(clean, true) } ||
@@ -3744,7 +3744,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         }
                         Spacer(Modifier.width(12.dp))
                         Button(
-                            enabled = !categoryRenameSaving,
+                            enabled = categoryEditName.trim().isNotEmpty() && !categoryRenameSaving,
                             onClick = {
                                 val clean = categoryEditName.trim()
                                 val validation = when {
