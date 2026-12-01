@@ -3238,7 +3238,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 val categoryPanelHeight = if (customCategories.isEmpty()) {
                     minOf(maxOf(screenHeight * 0.40f, 250.dp), maxCategoryPanelHeight)
                 } else {
-                    minOf(maxOf(64.dp * customCategories.size.toFloat() + 76.dp, 150.dp), maxCategoryPanelHeight)
+                    minOf(maxOf(64.dp * minOf(customCategories.size, 3).toFloat() + 76.dp, 150.dp), maxCategoryPanelHeight)
                 }
                 Surface(
                     modifier = Modifier
