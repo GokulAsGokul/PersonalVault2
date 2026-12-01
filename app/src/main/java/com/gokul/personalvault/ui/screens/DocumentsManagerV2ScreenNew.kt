@@ -7795,6 +7795,7 @@ private fun DocumentDashboardStatCardV2New(
             )
             Text(
                 value,
+                modifier = Modifier.fillMaxWidth(),
                 color = iconTint,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
