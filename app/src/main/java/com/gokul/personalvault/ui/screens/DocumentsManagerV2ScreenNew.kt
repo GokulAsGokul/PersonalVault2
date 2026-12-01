@@ -3225,11 +3225,11 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     .heightIn(max = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.9f)
             ) {
                 val screenHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
-                val maxCategoryPanelHeight = (screenHeight * 0.42f).coerceIn(250.dp, 340.dp)
-                val categoryPanelHeight = if (customCategories.isEmpty()) {
-                    (screenHeight * 0.40f).coerceIn(250.dp, maxCategoryPanelHeight)
+                val maxCategoryPanelHeight: Dp = minOf(maxOf(screenHeight * 0.42f, 250.dp), 340.dp)
+                val categoryPanelHeight: Dp = if (customCategories.isEmpty()) {
+                    minOf(maxOf(screenHeight * 0.40f, 250.dp), maxCategoryPanelHeight)
                 } else {
-                    (customCategories.size * 64.dp + 76.dp).coerceIn(150.dp, maxCategoryPanelHeight)
+                    minOf(maxOf(64.dp * customCategories.size.toFloat() + 76.dp, 150.dp), maxCategoryPanelHeight)
                 }
                 Surface(
                     modifier = Modifier
