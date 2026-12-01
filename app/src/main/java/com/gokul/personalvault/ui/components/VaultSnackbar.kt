@@ -31,7 +31,13 @@ data class VaultSnackbarNotice(val id: Long, val message: String, val type: Vaul
 object VaultSnackbarController {
     var notice by mutableStateOf<VaultSnackbarNotice?>(null)
         private set
+    var isForegroundDialogActive by mutableStateOf(false)
+        private set
     private var nextId = 0L
+
+    fun setForegroundDialogActive(active: Boolean) {
+        isForegroundDialogActive = active
+    }
 
     fun show(message: String, type: VaultSnackbarType? = null) {
         if (message.isBlank()) return
@@ -50,7 +56,8 @@ fun VaultSnackbarHost(
     type: VaultSnackbarType = VaultSnackbarType.INFO,
     modifier: Modifier = Modifier
 ) {
-    SnackbarHost(hostState = hostState, modifier = modifier) { data ->
+    if (!VaultSnackbarController.isForegroundDialogActive) {
+        SnackbarHost(hostState = hostState, modifier = modifier) { data ->
         val background = when (type) {
             VaultSnackbarType.SUCCESS -> VaultSuccessGreen
             VaultSnackbarType.ERROR -> VaultErrorRed
@@ -64,6 +71,7 @@ fun VaultSnackbarHost(
             actionColor = Color.White,
             dismissActionContentColor = Color.White
         )
+        }
     }
 }
 
