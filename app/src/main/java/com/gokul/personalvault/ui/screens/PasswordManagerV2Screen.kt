@@ -34,10 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import com.gokul.personalvault.data.local.PasswordExpiryReminderScheduler
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.animation.core.Animatable
@@ -153,13 +149,6 @@ fun PasswordManagerV2Screen(
                     memberUid = memberUid
                 )
             }
-            // Schedule locally on every member device so shared-password reminders
-            // are available to both approved household members.
-            records.forEach { record ->
-                PasswordExpiryReminderScheduler.schedule(
-                    context, record.id, record.websiteApp, record.expiryAt
-                )
-            }
             message = ""
         } catch (error: Exception) {
             message = error.localizedMessage
@@ -215,14 +204,6 @@ fun PasswordManagerV2Screen(
                         }
                         DropdownMenu(expanded = showHeaderMenu, onDismissRequest = { showHeaderMenu = false }) {
                             DropdownMenuItem(text = { Text("Sort passwords") }, onClick = { showHeaderMenu = false; showSortMenu = true })
-                            DropdownMenuItem(
-                                text = { Text("Send test notification") },
-                                onClick = {
-                                    showHeaderMenu = false
-                                    PasswordExpiryReminderScheduler.sendTestNotification(context)
-                                    message = "Test notification queued. Check your notification shade."
-                                }
-                            )
                         }
                     }
                 }
@@ -304,7 +285,7 @@ fun PasswordManagerV2Screen(
             saving = saving,
             categoryOptions = (PasswordRecordV2.CATEGORIES + records.map { it.category }).distinct(),
             onDismiss = { showAddDialog = false },
-            onSave = { website, username, password, category, notes, recordScope, expiryAt ->
+            onSave = { website, username, password, category, notes, recordScope ->
 
                 scope.launch {
                     saving = true
@@ -320,11 +301,9 @@ fun PasswordManagerV2Screen(
                                 username = username,
                                 password = password,
                                 category = category,
-                                notes = notes,
-                                expiryAt = expiryAt
+                                notes = notes
                             )
                         }
-                        PasswordExpiryReminderScheduler.schedule(context, createdRecord.id, createdRecord.websiteApp, createdRecord.expiryAt)
 
                         showAddDialog = false
                         selectedScope = recordScope
@@ -369,7 +348,7 @@ fun PasswordManagerV2Screen(
             initialRecord = record,
             categoryOptions = (PasswordRecordV2.CATEGORIES + records.map { it.category }).distinct(),
             onDismiss = { if (!saving) recordToEdit = null },
-            onSave = { website, username, password, category, notes, _, expiryAt ->
+            onSave = { website, username, password, category, notes, _ ->
                 scope.launch {
                     saving = true
                     message = ""
@@ -377,10 +356,9 @@ fun PasswordManagerV2Screen(
                         val updatedRecord = withContext(Dispatchers.IO) {
                             PasswordRepositoryFirestoreV2.update(
                                 vaultId, memberUid, record, website,
-                                username, password, category, notes, expiryAt
+                                username, password, category, notes
                             )
                         }
-                        PasswordExpiryReminderScheduler.schedule(context, updatedRecord.id, updatedRecord.websiteApp, updatedRecord.expiryAt)
                         recordToEdit = null
                         reloadPasswords()
                         message = "Password updated securely."
@@ -406,7 +384,6 @@ fun PasswordManagerV2Screen(
                             withContext(Dispatchers.IO) {
                                 PasswordRepositoryFirestoreV2.delete(vaultId, memberUid, record)
                             }
-                            PasswordExpiryReminderScheduler.cancel(context, record.id)
                             recordToDelete = null
                             reloadPasswords()
                             message = "Password deleted."
@@ -562,7 +539,7 @@ private fun PasswordAddDialog(
     categoryOptions: List<String>,
     onDismiss: () -> Unit,
     onSave: (
-        String, String, String, String, String, String, Long?
+        String, String, String, String, String, String
     ) -> Unit
 ) {
     var website by remember(initialRecord?.id) { mutableStateOf(initialRecord?.websiteApp.orEmpty()) }
@@ -578,8 +555,6 @@ private fun PasswordAddDialog(
     var addingCustomCategory by remember { mutableStateOf(false) }
     var customCategory by remember { mutableStateOf("") }
     var customCategoryError by remember { mutableStateOf("") }
-    var expiryAt by remember(initialRecord?.id) { mutableStateOf(initialRecord?.expiryAt) }
-    var showExpiryPicker by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var validationAttempt by remember { mutableIntStateOf(0) }
     var websiteError by remember { mutableStateOf("") }
@@ -610,15 +585,6 @@ private fun PasswordAddDialog(
             shake.snapTo(0f)
             listOf(-9f, 9f, -7f, 7f, -4f, 4f, 0f).forEach { shake.animateTo(it, tween(35)) }
         }
-    }
-
-    if (showExpiryPicker) {
-        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = expiryAt)
-        DatePickerDialog(
-            onDismissRequest = { showExpiryPicker = false },
-            confirmButton = { TextButton(onClick = { expiryAt = datePickerState.selectedDateMillis; showExpiryPicker = false }) { Text("Done") } },
-            dismissButton = { TextButton(onClick = { showExpiryPicker = false }) { Text("Cancel") } }
-        ) { DatePicker(state = datePickerState) }
     }
 
     AlertDialog(
@@ -796,17 +762,6 @@ private fun PasswordAddDialog(
                     }
                 }
 
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Password expiry", color = PvMuted, style = MaterialTheme.typography.labelMedium)
-                        Text(expiryAt?.let { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(it)) } ?: "No expiry date", color = PvText)
-                    }
-                    TextButton(onClick = {
-                        showExpiryPicker = true
-                    }) { Text(if (expiryAt == null) "Set date" else "Change") }
-                    if (expiryAt != null) TextButton(onClick = { expiryAt = null }) { Text("Clear") }
-                }
-
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it.take(30) },
@@ -841,8 +796,7 @@ private fun PasswordAddDialog(
                             password,
                             category,
                             notes,
-                            recordScope,
-                            expiryAt
+                            recordScope
                         )
                     }
                 }
@@ -1038,8 +992,6 @@ private fun PasswordDetailsDialogV2(
                 Text(record.category, color = PvText, fontWeight = FontWeight.SemiBold)
                 Text("Notes", color = PvMuted, style = MaterialTheme.typography.labelMedium)
                 Text(record.notes.ifBlank { "—" }, color = PvText)
-                Text("Expiry date", color = PvMuted, style = MaterialTheme.typography.labelMedium)
-                Text(record.expiryAt?.let { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(it)) } ?: "No expiry date", color = PvText)
                 ScopeTagV2(record.scope)
             }
         },
