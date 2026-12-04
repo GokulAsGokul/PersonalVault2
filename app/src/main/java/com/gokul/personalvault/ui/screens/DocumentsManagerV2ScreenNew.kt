@@ -2807,7 +2807,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 onValueChange = { value ->
                                     pendingUploads[index] = pending.copy(notes = value.take(50))
                                 },
-                                label = { Text("Notes (max 50)") },
+                                label = { Text("Notes (Max 50)") },
                                 supportingText = { Text("${pending.notes.length}/50") },
                                 shape = RoundedCornerShape(16.dp),
                                 singleLine = true,
