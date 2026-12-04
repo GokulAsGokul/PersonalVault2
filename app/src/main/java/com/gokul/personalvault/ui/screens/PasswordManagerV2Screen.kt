@@ -624,7 +624,7 @@ private fun PasswordDashboardSummaryPanel(
         Triple("Spouse", Icons.Outlined.FavoriteBorder, 3)
     )
     val metrics = listOf(
-        Triple("Passwords", totalCount, 0),
+        Triple("Total Passwords", totalCount, 0),
         Triple("Only Me", onlyMeCount, 1),
         Triple("Shared", sharedCount, 2),
         Triple("Spouse", spouseCount, 3)
@@ -672,7 +672,7 @@ private fun PasswordDashboardSummaryPanel(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 metrics.forEach { (label, count, index) ->
-                    val tile = passwordDashboardTile(if (index == 0) 0 else index, dark)
+                    val tile = passwordDashboardTile(if (index == 1) 4 else index, dark)
                     Surface(
                         modifier = Modifier.weight(1f).height(88.dp),
                         shape = RoundedCornerShape(20.dp),
@@ -694,7 +694,7 @@ private fun PasswordDashboardSummaryPanel(
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleMedium)
                             Text(label, color = palette.muted,
-                                style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                style = MaterialTheme.typography.labelSmall, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         }
                     }
                 }
