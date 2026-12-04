@@ -1813,7 +1813,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         Triple("ALL", "All", Icons.Outlined.SelectAll),
                         Triple("ONLY_ME", "Only Me", Icons.Outlined.Person),
                         Triple("SHARED", "Shared", Icons.Outlined.People),
-                        Triple("SPOUSE", "Spouse", Icons.Outlined.People)
+                        Triple("SPOUSE", "Spouse", Icons.Outlined.FavoriteBorder)
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         filters.forEach { (value, label, icon) ->
