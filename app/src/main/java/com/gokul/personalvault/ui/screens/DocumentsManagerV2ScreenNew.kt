@@ -1711,18 +1711,18 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     val selected = if (value == "RECYCLE_BIN") recycleBin
                                         else !recycleBin && dashboardFilter == value
                                     val tileBackground = when (value) {
-                                        "ALL" -> Color(0xFFF0E5FF)
-                                        "ONLY_ME" -> Color(0xFFE7F7E9)
-                                        "SHARED" -> Color(0xFFFFEEE5)
-                                        "SPOUSE" -> Color(0xFFFCE8F5)
-                                        else -> Color(0xFFE3F0FF)
+                                        "ALL" -> if (isDarkUi) Color(0xFF302344) else Color(0xFFF0E5FF)
+                                        "ONLY_ME" -> if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9)
+                                        "SHARED" -> if (isDarkUi) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)
+                                        "SPOUSE" -> if (isDarkUi) Color(0xFF402033) else Color(0xFFFCE8F5)
+                                        else -> if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF)
                                     }
                                     val tileAccent = when (value) {
-                                        "ALL" -> Color(0xFF7136B8)
-                                        "ONLY_ME" -> Color(0xFF269B52)
-                                        "SHARED" -> Color(0xFFEF7B35)
-                                        "SPOUSE" -> Color(0xFFD63384)
-                                        else -> Color(0xFF2875D0)
+                                        "ALL" -> if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8)
+                                        "ONLY_ME" -> if (isDarkUi) Color(0xFF83D7A1) else Color(0xFF269B52)
+                                        "SHARED" -> if (isDarkUi) Color(0xFFF2A36B) else Color(0xFFEF7B35)
+                                        "SPOUSE" -> if (isDarkUi) Color(0xFFF19BC4) else Color(0xFFD63384)
+                                        else -> if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0)
                                     }
                                     Surface(
                                         modifier = Modifier.weight(1f)
@@ -1764,7 +1764,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                 tint = tileAccent,
                                                 modifier = Modifier.size(23.dp))
                                             Text(label,
-                                                color = Color(0xFF211536),
+                                                color = if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1, softWrap = false)
                                         }
@@ -1776,15 +1776,25 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             val spouseCount = dashboardOverviewDocs.count { it.scope == "SHARED" && it.ownerUid != memberUid }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 DocumentDashboardStatCardV2New("Document", dashboardOverviewDocs.size.toString(),
-                                    Icons.Outlined.Description, Modifier.weight(1f), Color(0xFFF0E5FF), Color(0xFF7136B8))
+                                    Icons.Outlined.Description, Modifier.weight(1f),
+                                    if (isDarkUi) Color(0xFF302344) else Color(0xFFF0E5FF),
+                                    if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
                                 DocumentDashboardStatCardV2New("Storage", formatDashboardStorageV2New(dashboardOverviewDocs.sumOf { it.sizeBytes }),
-                                    Icons.Outlined.Storage, Modifier.weight(1f), Color(0xFFE3F0FF), Color(0xFF2875D0))
+                                    Icons.Outlined.Storage, Modifier.weight(1f),
+                                    if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF),
+                                    if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0))
                                 DocumentDashboardStatCardV2New("Only Me", personalCount.toString(),
-                                    Icons.Outlined.Person, Modifier.weight(1f), Color(0xFFE7F7E9), Color(0xFF269B52))
+                                    Icons.Outlined.Person, Modifier.weight(1f),
+                                    if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9),
+                                    if (isDarkUi) Color(0xFF83D7A1) else Color(0xFF269B52))
                                 DocumentDashboardStatCardV2New("Shared", sharedCount.toString(),
-                                    Icons.Outlined.People, Modifier.weight(1f), Color(0xFFFFEEE5), Color(0xFFEF7B35))
+                                    Icons.Outlined.People, Modifier.weight(1f),
+                                    if (isDarkUi) Color(0xFF3D2A1F) else Color(0xFFFFEEE5),
+                                    if (isDarkUi) Color(0xFFF2A36B) else Color(0xFFEF7B35))
                                 DocumentDashboardStatCardV2New("Spouse", spouseCount.toString(),
-                                    Icons.Outlined.FavoriteBorder, Modifier.weight(1f), Color(0xFFFCE8F5), Color(0xFFD63384))
+                                    Icons.Outlined.FavoriteBorder, Modifier.weight(1f),
+                                    if (isDarkUi) Color(0xFF402033) else Color(0xFFFCE8F5),
+                                    if (isDarkUi) Color(0xFFF19BC4) else Color(0xFFD63384))
                             }
                         }
                     }
