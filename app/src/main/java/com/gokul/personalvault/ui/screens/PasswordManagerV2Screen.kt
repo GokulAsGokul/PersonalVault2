@@ -245,7 +245,7 @@ fun PasswordManagerV2Screen(
         topBar = {
             VaultCompactHeader(
                 title = "Passwords",
-                subtitle = null,
+                subtitle = "",
                 titleIcon = Icons.Outlined.Key,
                 actions = {
                     IconButton(onClick = {
@@ -513,7 +513,7 @@ fun PasswordManagerV2Screen(
         AlertDialog(
             onDismissRequest = { if (!saving) recordToDelete = null },
             title = { Text("Delete password?") },
-            text = { Text("Delete " + record.websiteApp + " from your vault? This removes the record from Firestore and cancels its reminders. Provider backups or retention systems may retain copies temporarily; this is not guaranteed physical erasure.") },
+            text = { Text("Delete " + record.websiteApp + " from your vault? This removes the record from your password vault. Provider backups or retention systems may retain copies temporarily; this is not guaranteed physical erasure.") },
             confirmButton = {
                 TextButton(enabled = !saving, onClick = {
                     scope.launch {
@@ -538,6 +538,302 @@ fun PasswordManagerV2Screen(
                 }
             }
         )
+    }
+}
+
+
+private data class PasswordDashboardPalette(
+    val background: Color,
+    val surface: Color,
+    val panel: Color,
+    val text: Color,
+    val muted: Color,
+    val line: Color,
+    val accent: Color,
+    val onAccent: Color
+)
+
+private data class PasswordDashboardCategory(
+    val label: String,
+    val storedCategory: String,
+    val count: Int,
+    val icon: ImageVector
+)
+
+private data class PasswordDashboardTile(
+    val background: Color,
+    val foreground: Color
+)
+
+private fun passwordDashboardPalette(dark: Boolean) = if (dark) {
+    PasswordDashboardPalette(
+        background = Color(0xFF17121D),
+        surface = Color(0xFF211E29),
+        panel = Color(0xFF17121D),
+        text = Color(0xFFF4EFFA),
+        muted = Color(0xFFB0A8C2),
+        line = Color(0xFF342B40),
+        accent = Color(0xFFCBA6FF),
+        onAccent = Color(0xFF1B0B33)
+    )
+} else {
+    PasswordDashboardPalette(
+        background = Color(0xFFF8F6FB),
+        surface = Color.White,
+        panel = Color(0xFFFCFAFF),
+        text = Color(0xFF21182D),
+        muted = Color(0xFF625B75),
+        line = Color(0xFFE8E2F3),
+        accent = Color(0xFF6F35D5),
+        onAccent = Color.White
+    )
+}
+
+private fun passwordDashboardTile(index: Int, dark: Boolean): PasswordDashboardTile {
+    val colors = if (dark) listOf(
+        PasswordDashboardTile(Color(0xFF302344), Color(0xFFCBA6FF)),
+        PasswordDashboardTile(Color(0xFF1D3A2C), Color(0xFF83D7A1)),
+        PasswordDashboardTile(Color(0xFF3D2A1F), Color(0xFFF2A36B)),
+        PasswordDashboardTile(Color(0xFF402033), Color(0xFFF19BC4)),
+        PasswordDashboardTile(Color(0xFF1D304B), Color(0xFF8EBEFF))
+    ) else listOf(
+        PasswordDashboardTile(Color(0xFFF0E8FD), Color(0xFF6F35D5)),
+        PasswordDashboardTile(Color(0xFFE3F5E8), Color(0xFF27844C)),
+        PasswordDashboardTile(Color(0xFFFFF0E5), Color(0xFFC56A2A)),
+        PasswordDashboardTile(Color(0xFFFBE8F2), Color(0xFFC04485)),
+        PasswordDashboardTile(Color(0xFFE5F0FF), Color(0xFF2E6FBA))
+    )
+    return colors[index.coerceIn(0, colors.lastIndex)]
+}
+
+@Composable
+private fun PasswordDashboardSummaryPanel(
+    selectedFilter: String,
+    onFilterSelected: (String) -> Unit,
+    totalCount: Int,
+    onlyMeCount: Int,
+    sharedCount: Int,
+    spouseCount: Int,
+    palette: PasswordDashboardPalette
+) {
+    val dark = palette.background.luminance() < 0.5f
+    val filters = listOf(
+        Triple("All", Icons.Outlined.Apps, 0),
+        Triple("Only Me", Icons.Outlined.Person, 1),
+        Triple("Shared", Icons.Outlined.Groups, 2),
+        Triple("Spouse", Icons.Outlined.FavoriteBorder, 3)
+    )
+    val metrics = listOf(
+        Triple("Passwords", totalCount, 0),
+        Triple("Only Me", onlyMeCount, 1),
+        Triple("Shared", sharedCount, 2),
+        Triple("Spouse", spouseCount, 3)
+    )
+    Surface(
+        modifier = Modifier.fillMaxWidth().border(
+            width = 1.5.dp,
+            color = if (dark) Color(0xFF40334F) else Color(0xFFE4D9F0),
+            shape = RoundedCornerShape(28.dp)
+        ),
+        shape = RoundedCornerShape(28.dp),
+        color = palette.panel
+    ) {
+        Column(
+            modifier = Modifier.padding(11.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                filters.forEach { (label, icon, index) ->
+                    val tile = passwordDashboardTile(index, dark)
+                    val selected = selectedFilter == label
+                    Surface(
+                        modifier = Modifier.weight(1f).height(68.dp)
+                            .then(
+                                if (selected) Modifier.border(
+                                    2.dp, palette.accent, RoundedCornerShape(20.dp)
+                                ) else Modifier
+                            )
+                            .clickable { onFilterSelected(label) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = tile.background
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Icon(icon, contentDescription = null, tint = tile.foreground,
+                                modifier = Modifier.size(22.dp))
+                            Spacer(Modifier.height(4.dp))
+                            Text(label, color = if (selected) tile.foreground else palette.text,
+                                style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                metrics.forEach { (label, count, index) ->
+                    val tile = passwordDashboardTile(if (index == 0) 0 else index, dark)
+                    Surface(
+                        modifier = Modifier.weight(1f).height(88.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        color = tile.background
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            val metricIcon = when (index) {
+                                0 -> Icons.Outlined.Key
+                                1 -> Icons.Outlined.Person
+                                2 -> Icons.Outlined.Groups
+                                else -> Icons.Outlined.FavoriteBorder
+                            }
+                            Icon(metricIcon, contentDescription = null, tint = tile.foreground,
+                                modifier = Modifier.size(21.dp))
+                            Text(count.toString(), color = palette.text,
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium)
+                            Text(label, color = palette.muted,
+                                style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun passwordCategoryIcon(label: String): ImageVector = when (label) {
+    "Web" -> Icons.Outlined.Public
+    "Banking & Finance" -> Icons.Outlined.AccountBalance
+    "Work" -> Icons.Outlined.Work
+    "Shopping" -> Icons.Outlined.ShoppingCart
+    "Social Media" -> Icons.Outlined.Groups
+    "Utilities" -> Icons.Outlined.Apps
+    "Travel & Visa" -> Icons.Outlined.Flight
+    else -> Icons.Outlined.Key
+}
+
+@Composable
+private fun PasswordDashboardCategoryCard(
+    category: PasswordDashboardCategory,
+    selected: Boolean,
+    palette: PasswordDashboardPalette,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val dark = palette.background.luminance() < 0.5f
+    val index = when (category.label) {
+        "Web" -> 0
+        "Banking & Finance" -> 1
+        "Work" -> 4
+        "Shopping" -> 3
+        "Social Media" -> 2
+        "Utilities" -> 4
+        "Travel & Visa" -> 1
+        else -> 0
+    }
+    val tile = passwordDashboardTile(index, dark)
+    Surface(
+        modifier = modifier.heightIn(min = 76.dp)
+            .then(if (selected) Modifier.border(1.5.dp, palette.accent, RoundedCornerShape(18.dp)) else Modifier)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        color = palette.surface
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(Modifier.size(42.dp), shape = RoundedCornerShape(13.dp), color = tile.background) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(category.icon, contentDescription = null, tint = tile.foreground,
+                        modifier = Modifier.size(22.dp))
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(category.label, color = palette.text, fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                Text(
+                    "${category.count} ${if (category.count == 1) "Password" else "Passwords"}",
+                    color = palette.muted, style = MaterialTheme.typography.labelSmall, maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PasswordDashboardRecentRow(
+    record: PasswordRecordV2,
+    palette: PasswordDashboardPalette,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(Modifier.size(42.dp), shape = RoundedCornerShape(13.dp), color = palette.panel) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Key, contentDescription = null, tint = palette.accent,
+                    modifier = Modifier.size(23.dp))
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(record.websiteApp, color = palette.text, fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+            Text(record.username.ifBlank { "No username" }, color = palette.muted,
+                style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        }
+        Icon(Icons.Outlined.MoreVert, contentDescription = "Password details",
+            tint = palette.muted, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+private fun PasswordDashboardEmptyState(
+    filter: String,
+    palette: PasswordDashboardPalette,
+    onAdd: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = palette.surface
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Surface(Modifier.size(58.dp), shape = CircleShape, color = palette.panel) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Key, contentDescription = null, tint = palette.accent,
+                        modifier = Modifier.size(27.dp))
+                }
+            }
+            Text(
+                if (filter == "All") "No passwords yet" else "No $filter passwords yet",
+                color = palette.text, fontWeight = FontWeight.SemiBold
+            )
+            Text("Add a password to securely store your login details.",
+                color = palette.muted, style = MaterialTheme.typography.bodySmall,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Button(
+                onClick = onAdd,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.accent, contentColor = palette.onAccent
+                ),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Icon(Icons.Outlined.Add, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text("Add Password")
+            }
+        }
     }
 }
 
