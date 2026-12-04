@@ -1685,10 +1685,12 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     Card(
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = palette.surface),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isDarkUi) Color(0xFF17121D) else palette.surface
+                        ),
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            documentAccent.copy(alpha = 0.28f)
+                            if (isDarkUi) Color(0xFF40334F) else documentAccent.copy(alpha = 0.28f)
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
