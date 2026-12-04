@@ -1814,18 +1814,18 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         filters.forEach { (value, label, icon) ->
                             val selected = dashboardFilter == value
                             val tileBackground = when (value) {
-                                "ALL" -> Color(0xFFF0E5FF)
-                                "ONLY_ME" -> Color(0xFFE7F7E9)
-                                "SHARED" -> Color(0xFFFFEEE5)
-                                "SPOUSE" -> Color(0xFFFCE8F5)
-                                else -> Color(0xFFE3F0FF)
+                                "ALL" -> if (isDarkUi) Color(0xFF302344) else Color(0xFFF0E5FF)
+                                "ONLY_ME" -> if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9)
+                                "SHARED" -> if (isDarkUi) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)
+                                "SPOUSE" -> if (isDarkUi) Color(0xFF402033) else Color(0xFFFCE8F5)
+                                else -> if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF)
                             }
                             val tileAccent = when (value) {
-                                "ALL" -> Color(0xFF7136B8)
-                                "ONLY_ME" -> Color(0xFF269B52)
-                                "SHARED" -> Color(0xFFEF7B35)
-                                "SPOUSE" -> Color(0xFFD63384)
-                                else -> Color(0xFF2875D0)
+                                "ALL" -> if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8)
+                                "ONLY_ME" -> if (isDarkUi) Color(0xFF83D7A1) else Color(0xFF269B52)
+                                "SHARED" -> if (isDarkUi) Color(0xFFF2A36B) else Color(0xFFEF7B35)
+                                "SPOUSE" -> if (isDarkUi) Color(0xFFF19BC4) else Color(0xFFD63384)
+                                else -> if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0)
                             }
                             Surface(
                                 modifier = Modifier.weight(1f).height(72.dp).clip(RoundedCornerShape(16.dp)).clickable(
