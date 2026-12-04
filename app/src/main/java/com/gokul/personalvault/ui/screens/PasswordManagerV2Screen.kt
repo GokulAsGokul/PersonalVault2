@@ -55,10 +55,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.view.WindowManager
 import android.os.Handler
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalView
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -90,16 +87,6 @@ fun PasswordManagerV2Screen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val hostView = LocalView.current
-
-    // Protect the Password Manager and its dialogs from screenshots and recents previews.
-    DisposableEffect(hostView) {
-        val activity = hostView.context.findActivity()
-        val window = activity?.window
-        window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
-    }
-
     fun copyCredential(label: String, value: String) {
         val manager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         manager.setPrimaryClip(ClipData.newPlainText(label, value))
