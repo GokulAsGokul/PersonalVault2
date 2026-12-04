@@ -338,7 +338,7 @@ fun PasswordManagerV2Screen(
                     Text("Categories", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold, color = dashboardPalette.text)
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { selectedCategory = "All"; dashboardFilter = "All" }) {
+                    TextButton(onClick = { showAddDialog = true }) {
                         Icon(Icons.Outlined.Add, null, tint = dashboardPalette.accent)
                         Spacer(Modifier.width(4.dp))
                         Text("New Category", color = dashboardPalette.accent)
