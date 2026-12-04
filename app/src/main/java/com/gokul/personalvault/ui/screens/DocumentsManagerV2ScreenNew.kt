@@ -1700,7 +1700,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 Triple("ALL", "All", Icons.Outlined.SelectAll),
                                 Triple("ONLY_ME", "Only Me", Icons.Outlined.Person),
                                 Triple("SHARED", "Shared", Icons.Outlined.People),
-                                Triple("SPOUSE", "Spouse", Icons.Outlined.People),
+                                Triple("SPOUSE", "Spouse", Icons.Outlined.FavoriteBorder),
                                 Triple("RECYCLE_BIN", "Recycle Bin", Icons.Outlined.Delete)
                             )
                             Row(
@@ -1784,7 +1784,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 DocumentDashboardStatCardV2New("Shared", sharedCount.toString(),
                                     Icons.Outlined.People, Modifier.weight(1f), Color(0xFFFFEEE5), Color(0xFFEF7B35))
                                 DocumentDashboardStatCardV2New("Spouse", spouseCount.toString(),
-                                    Icons.Outlined.People, Modifier.weight(1f), Color(0xFFFCE8F5), Color(0xFFD63384))
+                                    Icons.Outlined.FavoriteBorder, Modifier.weight(1f), Color(0xFFFCE8F5), Color(0xFFD63384))
                             }
                         }
                     }
@@ -7720,11 +7720,11 @@ private fun documentPaletteV2New(dark: Boolean): DocPaletteV2New =
     if (dark) DocPaletteV2New(
         accent = Color(0xFFCBA6FF),
         onAccent = Color(0xFF1B0B33),
-        container = Color(0xFF2E2145),
-        surface = Color(0xFF1D1925),
-        surface2 = Color(0xFF272131),
+        container = Color(0xFF302344),
+        surface = Color(0xFF211E29),
+        surface2 = Color(0xFF211E29),
         muted = Color(0xFFB0A8C2),
-        line = Color(0xFF2C2536)
+        line = Color(0xFF342B40)
     ) else DocPaletteV2New(
         accent = Color(0xFF6F35D5),
         onAccent = Color.White,
