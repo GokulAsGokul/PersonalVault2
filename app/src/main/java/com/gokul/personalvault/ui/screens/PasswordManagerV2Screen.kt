@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.Work
@@ -235,16 +236,6 @@ fun PasswordManagerV2Screen(
                 subtitle = "",
                 titleIcon = Icons.Outlined.Key,
                 actions = {
-                    IconButton(onClick = {
-                        searchExpanded = !searchExpanded
-                        if (!searchExpanded) search = ""
-                    }) {
-                        Icon(
-                            if (searchExpanded) Icons.Outlined.Close else Icons.Outlined.Search,
-                            contentDescription = if (searchExpanded) "Close search" else "Search passwords",
-                            tint = dashboardPalette.accent
-                        )
-                    }
                     Box {
                         IconButton(onClick = { showHeaderMenu = true }) {
                             Icon(Icons.Outlined.MoreVert, contentDescription = "More options",
@@ -607,11 +598,11 @@ private fun PasswordDashboardSummaryPanel(
     val filters = listOf(
         Triple("All", Icons.Outlined.Apps, 0),
         Triple("Only Me", Icons.Outlined.Person, 1),
-        Triple("Shared", Icons.Outlined.Groups, 2),
+        Triple("Shared", Icons.Outlined.People, 2),
         Triple("Spouse", Icons.Outlined.FavoriteBorder, 3)
     )
     val metrics = listOf(
-        Triple("Total Passwords", totalCount, 0),
+        Triple("Total", totalCount, 0),
         Triple("Only Me", onlyMeCount, 1),
         Triple("Shared", sharedCount, 2),
         Triple("Spouse", spouseCount, 3)
@@ -672,7 +663,7 @@ private fun PasswordDashboardSummaryPanel(
                             val metricIcon = when (index) {
                                 0 -> Icons.Outlined.Key
                                 1 -> Icons.Outlined.Person
-                                2 -> Icons.Outlined.Groups
+                                2 -> Icons.Outlined.People
                                 else -> Icons.Outlined.FavoriteBorder
                             }
                             Icon(metricIcon, contentDescription = null, tint = tile.foreground,
@@ -722,7 +713,7 @@ private fun PasswordDashboardCategoryCard(
     }
     val tile = passwordDashboardTile(index, dark)
     Surface(
-        modifier = modifier.heightIn(min = 76.dp)
+        modifier = modifier.heightIn(min = 64.dp)
             .then(if (selected) Modifier.border(1.5.dp, palette.accent, RoundedCornerShape(18.dp)) else Modifier)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
@@ -732,13 +723,13 @@ private fun PasswordDashboardCategoryCard(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(Modifier.size(42.dp), shape = RoundedCornerShape(13.dp), color = tile.background) {
+            Surface(Modifier.size(36.dp), shape = RoundedCornerShape(11.dp), color = tile.background) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(category.icon, contentDescription = null, tint = tile.foreground,
-                        modifier = Modifier.size(22.dp))
+                        modifier = Modifier.size(20.dp))
                 }
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(category.label, color = palette.text, fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.bodyMedium, maxLines = 2)
