@@ -2789,7 +2789,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 onValueChange = { value ->
                                     pendingUploads[index] = pending.copy(title = value.take(50))
                                 },
-                                label = { Text("File name (max 50)") },
+                                label = { Text("File Name (Max 50)") },
                                 supportingText = { Text("${pending.title.length}/50") },
                                 trailingIcon = {
                                     if (pending.title.isNotEmpty()) IconButton(enabled = !uploading, onClick = {
@@ -2883,7 +2883,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 ) {
                                     Text(
                                         pending.folderId?.let { id -> eligibleFolders.firstOrNull { it.id == id }?.name }
-                                            ?: "Category root",
+                                            ?: "Category Root",
                                         modifier = Modifier.weight(1f)
                                     )
                                     Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Choose folder")
@@ -2893,7 +2893,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     onDismissRequest = { folderMenuExpanded = false }
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Category root") },
+                                        text = { Text("Category Root") },
                                         onClick = {
                                             pendingUploads[index] = pending.copy(folderId = null)
                                             folderMenuExpanded = false
