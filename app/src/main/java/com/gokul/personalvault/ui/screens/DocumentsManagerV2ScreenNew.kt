@@ -2647,7 +2647,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     VaultExternalActivityState.documentPickerActive = true
                                     picker.launch(arrayOf("*/*"))
                                 },
-                                modifier = Modifier.fillMaxWidth().height(52.dp),
+                                modifier = Modifier.fillMaxWidth().height(56.dp),
                                 shape = RoundedCornerShape(16.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = addPalette.accent),
                                 border = androidx.compose.foundation.BorderStroke(1.dp, addPalette.line)
@@ -2798,7 +2798,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 },
                                 singleLine = true,
                                 enabled = !uploading,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)
                             )
                             OutlinedTextField(
