@@ -1843,7 +1843,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             ) {
                                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                     Icon(icon, null, tint = tileAccent, modifier = Modifier.size(23.dp))
-                                    Text(label, color = Color(0xFF211536), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                                    Text(label, color = if (isDarkUi) Color.White else Color(0xFF211536), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                                 }
                             }
                         }
