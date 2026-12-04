@@ -1456,7 +1456,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             }
                                         },
                                         trailingIcon = {
-                                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                                            Icon(Icons.Outlined.ChevronRight, null,
                                                 tint = if (isDarkUi) Color(0xFFD8B7FF) else Color(0xFF7542A5))
                                         },
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
@@ -1494,7 +1494,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             }
                                         },
                                         trailingIcon = {
-                                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                                            Icon(Icons.Outlined.ChevronRight, null,
                                                 tint = if (isDarkUi) Color(0xFFD8B7FF) else Color(0xFF7542A5))
                                         },
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
