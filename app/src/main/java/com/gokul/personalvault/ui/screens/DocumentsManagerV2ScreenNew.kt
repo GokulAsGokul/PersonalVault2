@@ -2796,6 +2796,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         pendingUploads[index] = pending.copy(title = "")
                                     }) { Icon(Icons.Outlined.Close, contentDescription = "Clear file name") }
                                 },
+                                shape = RoundedCornerShape(16.dp),
                                 singleLine = true,
                                 enabled = !uploading,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -2808,6 +2809,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 },
                                 label = { Text("Notes (max 50)") },
                                 supportingText = { Text("${pending.notes.length}/50") },
+                                shape = RoundedCornerShape(16.dp),
                                 singleLine = true,
                                 enabled = !uploading,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
