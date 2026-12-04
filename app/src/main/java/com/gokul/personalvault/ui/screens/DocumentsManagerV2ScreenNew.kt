@@ -7343,7 +7343,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     OutlinedTextField(value = editDescription, onValueChange = { editDescription = it.take(50) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), label = { Text("Notes (Max 50)") }, singleLine = true,
                         enabled = !isEditBusy,
-                        supportingText = { Text("${editDescription.length}/50") }, shape = RoundedCornerShape(14.dp))
+                        supportingText = { Text("${editDescription.length}/50") }, shape = RoundedCornerShape(16.dp))
                     Text("Category", style = MaterialTheme.typography.labelLarge)
                     var editCategoryMenuExpanded by remember(doc.id) { mutableStateOf(false) }
                     Box {
