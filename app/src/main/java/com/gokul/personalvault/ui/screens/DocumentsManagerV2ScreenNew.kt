@@ -7372,7 +7372,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             }
                         }
                     }
-                    Text("Access", style = MaterialTheme.typography.labelLarge)
+                    Text("Access", style = MaterialTheme.typography.labelMedium)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         listOf("PERSONAL" to "Personal", "SHARED" to "Shared").forEach { (value, label) ->
                             val selected = editScope == value
@@ -7385,23 +7385,12 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     indication = ripple(color = Color(0xFFD9B5FF))) { editScope = value }
                                 .padding(horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                RadioButton(
-                                    modifier = Modifier.size(30.dp),
-                                    selected = selected,
-                                    enabled = !isEditBusy,
-                                    colors = RadioButtonDefaults.colors(
-                                        selectedColor = editPalette.accent,
-                                        unselectedColor = editPalette.muted
-                                    ),
-                                    onClick = { editScope = value }
-                                )
                                 Icon(if (value == "PERSONAL") Icons.Outlined.Person else Icons.Outlined.People,
                                     null, tint = editPalette.accent, modifier = Modifier.size(19.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(label, color = if (isDarkUi) Color(0xFFF5ECFF) else Color(0xFF281638),
-                                    fontSize = 13.sp,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                    maxLines = 1, softWrap = false)
+                                Spacer(Modifier.width(7.dp))
+                                Text(label, color = if (isDarkUi) Color(0xFFF7F1FF) else Color(0xFF281638),
+                                    fontSize = 14.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
                             }
                         }
                     }
