@@ -4,6 +4,18 @@ package com.gokul.personalvault.ui.screens
 import com.gokul.personalvault.ui.components.VaultCompactHeader
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Flight
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.material.icons.outlined.Work
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -104,6 +116,8 @@ fun PasswordManagerV2Screen(
     var selectedCategory by rememberSaveable {
         mutableStateOf("All")
     }
+    var dashboardFilter by rememberSaveable { mutableStateOf("All") }
+    var showAllPasswords by rememberSaveable { mutableStateOf(false) }
 
     var search by rememberSaveable { mutableStateOf("") }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
@@ -162,19 +176,56 @@ fun PasswordManagerV2Screen(
         reloadPasswords()
     }
 
-    val visibleRecords = records
-        .filter { it.scope == selectedScope }
-        .filter {
-            selectedCategory == "All" ||
-                    it.category == selectedCategory
+    val isDarkUi = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val dashboardPalette = passwordDashboardPalette(isDarkUi)
+    val onlyMeRecords = records.filter { it.scope == PasswordRecordV2.SCOPE_PERSONAL }
+    val sharedRecords = records.filter {
+        it.scope == PasswordRecordV2.SCOPE_SHARED && it.ownerUid == memberUid
+    }
+    val spouseRecords = records.filter {
+        it.scope == PasswordRecordV2.SCOPE_SHARED && it.ownerUid != memberUid
+    }
+    val categoryDefinitions = listOf(
+        "Web" to listOf("Web", "Email"),
+        "Banking & Finance" to listOf("Banking", "Banking & Finance"),
+        "Work" to listOf("Work"),
+        "Shopping" to listOf("Shopping"),
+        "Social Media" to listOf("Social", "Social Media"),
+        "Utilities" to listOf("Utilities"),
+        "Travel & Visa" to listOf("Travel & Visa"),
+        "Others" to listOf("Other", "Others")
+    ) + (PasswordRecordV2.CATEGORIES + records.map { it.category })
+        .distinct()
+        .filter { raw ->
+            val aliases = listOf("Email", "Banking", "Social", "Other")
+            raw !in aliases && raw !in listOf("Web", "Banking & Finance", "Social Media", "Others")
         }
+        .map { it to listOf(it) }
+    val categoryRows = categoryDefinitions.distinctBy { it.first }.map { (label, aliases) ->
+        PasswordDashboardCategory(
+            label = label,
+            storedCategory = records.firstOrNull { it.category in aliases }?.category ?: aliases.first(),
+            count = records.count { it.category in aliases },
+            icon = passwordCategoryIcon(label)
+        )
+    }
+    val visibleRecords = records
+        .filter { record ->
+            when (dashboardFilter) {
+                "Only Me" -> record.scope == PasswordRecordV2.SCOPE_PERSONAL
+                "Shared" -> record.scope == PasswordRecordV2.SCOPE_SHARED && record.ownerUid == memberUid
+                "Spouse" -> record.scope == PasswordRecordV2.SCOPE_SHARED && record.ownerUid != memberUid
+                else -> true
+            }
+        }
+        .filter { selectedCategory == "All" || it.category == selectedCategory }
         .filter {
             search.isBlank() ||
-                    it.websiteApp.contains(search, ignoreCase = true) ||
-                    it.username.contains(search, ignoreCase = true) ||
-                    it.category.contains(search, ignoreCase = true)
+                it.websiteApp.contains(search, ignoreCase = true) ||
+                it.username.contains(search, ignoreCase = true) ||
+                it.category.contains(search, ignoreCase = true)
         }
-         .let { filtered ->
+        .let { filtered ->
             when (sortOrder) {
                 "Z–A" -> filtered.sortedByDescending { it.websiteApp.lowercase() }
                 "Newest first" -> filtered.sortedByDescending { it.createdAt }
@@ -182,28 +233,41 @@ fun PasswordManagerV2Screen(
                 else -> filtered.sortedBy { it.websiteApp.lowercase() }
             }
         }
+    val recentRecords = if (showAllPasswords) {
+        visibleRecords
+    } else {
+        visibleRecords.sortedByDescending { it.createdAt }.take(3)
+    }
 
     Scaffold(
-        containerColor = PvBackground,
+        containerColor = dashboardPalette.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             VaultCompactHeader(
                 title = "Passwords",
-                subtitle = "${records.size} credentials • Encrypted",
+                subtitle = null,
+                titleIcon = Icons.Outlined.Key,
                 actions = {
-                    IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) search = "" }) {
+                    IconButton(onClick = {
+                        searchExpanded = !searchExpanded
+                        if (!searchExpanded) search = ""
+                    }) {
                         Icon(
                             if (searchExpanded) Icons.Outlined.Close else Icons.Outlined.Search,
                             contentDescription = if (searchExpanded) "Close search" else "Search passwords",
-                            tint = PvNavy
+                            tint = dashboardPalette.accent
                         )
                     }
                     Box {
                         IconButton(onClick = { showHeaderMenu = true }) {
-                            Icon(Icons.Outlined.MoreVert, contentDescription = "More options", tint = PvMuted)
+                            Icon(Icons.Outlined.MoreVert, contentDescription = "More options",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         DropdownMenu(expanded = showHeaderMenu, onDismissRequest = { showHeaderMenu = false }) {
-                            DropdownMenuItem(text = { Text("Sort passwords") }, onClick = { showHeaderMenu = false; showSortMenu = true })
+                            DropdownMenuItem(
+                                text = { Text("Sort passwords") },
+                                onClick = { showHeaderMenu = false; showSortMenu = true }
+                            )
                         }
                     }
                 }
@@ -212,69 +276,143 @@ fun PasswordManagerV2Screen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDialog = true },
-                containerColor = PvNavy,
-                contentColor = Color.White
+                containerColor = dashboardPalette.accent,
+                contentColor = dashboardPalette.onAccent,
+                shape = RoundedCornerShape(22.dp)
             ) {
-                Icon(
-                    Icons.Outlined.Add,
-                    contentDescription = "Add password"
-                )
+                Icon(Icons.Outlined.Add, contentDescription = "Add password")
             }
         }
     ) { padding ->
-
-        Column(
-            Modifier.fillMaxSize().padding(padding).background(PvBackground).padding(horizontal = 18.dp)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize()
+                .padding(padding)
+                .background(dashboardPalette.background)
+                .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(top = 14.dp, bottom = 112.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             if (searchExpanded) {
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
-                    singleLine = true, placeholder = { Text("Search…") },
-                    leadingIcon = { Icon(Icons.Outlined.Search, null, tint = PvMuted) },
-                    trailingIcon = { if (search.isNotEmpty()) IconButton(onClick = { search = "" }) { Icon(Icons.Outlined.Close, "Clear search") } },
-                    shape = RoundedCornerShape(15.dp),
-                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White)
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth().background(Color(0xFFE9EAF5), RoundedCornerShape(15.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                ScopeTabV2("Personal", selectedScope == PasswordRecordV2.SCOPE_PERSONAL, Modifier.weight(1f)) {
-                    selectedScope = PasswordRecordV2.SCOPE_PERSONAL; selectedCategory = "All"
-                }
-                ScopeTabV2("Shared", selectedScope == PasswordRecordV2.SCOPE_SHARED, Modifier.weight(1f)) {
-                    selectedScope = PasswordRecordV2.SCOPE_SHARED; selectedCategory = "All"
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("All").plus((PasswordRecordV2.CATEGORIES + records.map { it.category }).distinct()).forEach { category ->
-                    FilterChip(selected = selectedCategory == category, onClick = { selectedCategory = category }, label = { Text(category) }, shape = RoundedCornerShape(50),
-                        modifier = Modifier.height(34.dp)
+                item {
+                    OutlinedTextField(
+                        value = search,
+                        onValueChange = { search = it },
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                        singleLine = true,
+                        placeholder = { Text("Search passwords…") },
+                        leadingIcon = { Icon(Icons.Outlined.Search, null, tint = dashboardPalette.muted) },
+                        trailingIcon = {
+                            if (search.isNotEmpty()) IconButton(onClick = { search = "" }) {
+                                Icon(Icons.Outlined.Close, "Clear search")
+                            }
+                        },
+                        shape = RoundedCornerShape(15.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedContainerColor = dashboardPalette.surface,
+                            focusedContainerColor = dashboardPalette.surface
+                        )
                     )
                 }
             }
-            Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${visibleRecords.size} passwords", color = PvText, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.weight(1f))
-                Box {
-                    TextButton(onClick = { showSortMenu = true }) {
-                        Text(sortOrder, color = PvNavy, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Choose sort order", tint = PvNavy)
+            item {
+                PasswordDashboardSummaryPanel(
+                    selectedFilter = dashboardFilter,
+                    onFilterSelected = {
+                        dashboardFilter = it
+                        selectedCategory = "All"
+                        showAllPasswords = false
+                    },
+                    totalCount = records.size,
+                    onlyMeCount = onlyMeRecords.size,
+                    sharedCount = sharedRecords.size,
+                    spouseCount = spouseRecords.size,
+                    palette = dashboardPalette
+                )
+                Spacer(Modifier.height(24.dp))
+            }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Categories", style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold, color = dashboardPalette.text)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { selectedCategory = "All"; dashboardFilter = "All" }) {
+                        Icon(Icons.Outlined.Add, null, tint = dashboardPalette.accent)
+                        Spacer(Modifier.width(4.dp))
+                        Text("New Category", color = dashboardPalette.accent)
                     }
-                    DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
-                        listOf("A–Z", "Z–A", "Newest first", "Oldest first").forEach { option ->
-                            DropdownMenuItem(text = { Text(option) }, onClick = { sortOrder = option; showSortMenu = false })
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    categoryRows.chunked(2).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            row.forEach { category ->
+                                PasswordDashboardCategoryCard(
+                                    category = category,
+                                    selected = selectedCategory == category.storedCategory,
+                                    palette = dashboardPalette,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        selectedCategory = category.storedCategory
+                                        dashboardFilter = "All"
+                                        showAllPasswords = true
+                                    }
+                                )
+                            }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
+                Spacer(Modifier.height(26.dp))
             }
-            when {
-                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = PvBlue) }
-                visibleRecords.isEmpty() -> EmptyPasswordsV2(selectedScope)
-                else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 100.dp)) {
-                    items(visibleRecords, key = { it.id }) { record -> PasswordRowV2(record = record, memberUid = memberUid) { selectedRecord = record } }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Recent Passwords", style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold, color = dashboardPalette.text)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = {
+                        showAllPasswords = !showAllPasswords
+                        if (showAllPasswords) selectedCategory = "All"
+                    }) {
+                        Text(if (showAllPasswords) "Show less" else "See all", color = dashboardPalette.accent)
+                    }
+                }
+                if (loading) {
+                    Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = dashboardPalette.accent)
+                    }
+                } else if (visibleRecords.isEmpty()) {
+                    PasswordDashboardEmptyState(
+                        filter = dashboardFilter,
+                        palette = dashboardPalette,
+                        onAdd = { showAddDialog = true }
+                    )
+                } else {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        color = dashboardPalette.surface
+                    ) {
+                        Column {
+                            recentRecords.forEachIndexed { index, record ->
+                                PasswordDashboardRecentRow(
+                                    record = record,
+                                    palette = dashboardPalette,
+                                    onClick = { selectedRecord = record }
+                                )
+                                if (index != recentRecords.lastIndex) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(start = 58.dp, end = 12.dp),
+                                        color = dashboardPalette.line
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
