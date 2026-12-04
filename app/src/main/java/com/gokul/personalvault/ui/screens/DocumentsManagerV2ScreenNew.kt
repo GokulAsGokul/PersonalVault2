@@ -7332,16 +7332,16 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     OutlinedTextField(value = editTitle, onValueChange = { editTitle = it.take(50) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                         textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                        label = { Text("File Name (max 50)") }, singleLine = true,
+                        label = { Text("File Name (Max 50)") }, singleLine = true,
                         enabled = !isEditBusy,
                         trailingIcon = {
                             if (editTitle.isNotEmpty()) IconButton(enabled = !isEditBusy, onClick = { editTitle = "" }) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Clear file name")
                             }
                         },
-                        supportingText = { Text("${editTitle.length}/50") }, shape = RoundedCornerShape(14.dp))
+                        supportingText = { Text("${editTitle.length}/50") }, shape = RoundedCornerShape(16.dp))
                     OutlinedTextField(value = editDescription, onValueChange = { editDescription = it.take(50) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), label = { Text("Notes (max 50)") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), label = { Text("Notes (Max 50)") }, singleLine = true,
                         enabled = !isEditBusy,
                         supportingText = { Text("${editDescription.length}/50") }, shape = RoundedCornerShape(14.dp))
                     Text("Category", style = MaterialTheme.typography.labelLarge)
