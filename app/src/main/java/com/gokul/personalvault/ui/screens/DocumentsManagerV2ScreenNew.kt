@@ -1780,23 +1780,28 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 DocumentDashboardStatCardV2New("Document", dashboardOverviewDocs.size.toString(),
                                     Icons.Outlined.Description, Modifier.weight(1f),
                                     if (isDarkUi) Color(0xFF302344) else Color(0xFFF0E5FF),
-                                    if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
+                                    if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8),
+                                    if (isDarkUi) Color.White else Color(0xFF7136B8))
                                 DocumentDashboardStatCardV2New("Storage", formatDashboardStorageV2New(dashboardOverviewDocs.sumOf { it.sizeBytes }),
                                     Icons.Outlined.Storage, Modifier.weight(1f),
                                     if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF),
-                                    if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0))
+                                    if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0),
+                                    if (isDarkUi) Color.White else Color(0xFF2875D0))
                                 DocumentDashboardStatCardV2New("Only Me", personalCount.toString(),
                                     Icons.Outlined.Person, Modifier.weight(1f),
                                     if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9),
-                                    if (isDarkUi) Color(0xFF83D7A1) else Color(0xFF269B52))
+                                    if (isDarkUi) Color(0xFF83D7A1) else Color(0xFF269B52),
+                                    if (isDarkUi) Color.White else Color(0xFF269B52))
                                 DocumentDashboardStatCardV2New("Shared", sharedCount.toString(),
                                     Icons.Outlined.People, Modifier.weight(1f),
                                     if (isDarkUi) Color(0xFF3D2A1F) else Color(0xFFFFEEE5),
-                                    if (isDarkUi) Color(0xFFF2A36B) else Color(0xFFEF7B35))
+                                    if (isDarkUi) Color(0xFFF2A36B) else Color(0xFFEF7B35),
+                                    if (isDarkUi) Color.White else Color(0xFFEF7B35))
                                 DocumentDashboardStatCardV2New("Spouse", spouseCount.toString(),
                                     Icons.Outlined.FavoriteBorder, Modifier.weight(1f),
                                     if (isDarkUi) Color(0xFF402033) else Color(0xFFFCE8F5),
-                                    if (isDarkUi) Color(0xFFF19BC4) else Color(0xFFD63384))
+                                    if (isDarkUi) Color(0xFFF19BC4) else Color(0xFFD63384),
+                                    if (isDarkUi) Color.White else Color(0xFFD63384))
                             }
                         }
                     }
@@ -7777,7 +7782,8 @@ private fun DocumentDashboardStatCardV2New(
     icon: ImageVector,
     modifier: Modifier,
     cardColor: Color,
-    iconTint: Color = Color.White
+    iconTint: Color = Color.White,
+    textColor: Color = iconTint
 ) {
     Card(
         modifier = modifier.height(88.dp),
@@ -7799,7 +7805,7 @@ private fun DocumentDashboardStatCardV2New(
             Text(
                 value,
                 modifier = Modifier.fillMaxWidth(),
-                color = iconTint,
+                color = textColor,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -7808,7 +7814,7 @@ private fun DocumentDashboardStatCardV2New(
             )
             Text(
                 label,
-                color = iconTint.copy(alpha = 0.82f),
+                color = textColor.copy(alpha = 0.82f),
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 2,
                 overflow = TextOverflow.Clip,
