@@ -1416,63 +1416,94 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             }
                             DropdownMenu(
                                 expanded = menuExpanded,
-                                onDismissRequest = { menuExpanded = false }
+                                onDismissRequest = { menuExpanded = false },
+                                modifier = Modifier.width(292.dp),
+                                shape = RoundedCornerShape(22.dp),
+                                containerColor = if (isDarkUi) Color(0xFF211B2B) else Color(0xFFFCF9FF),
+                                tonalElevation = 8.dp,
+                                shadowElevation = 12.dp
                             ) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(
-                                                "Create Folder",
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = documentAccent
-                                            )
-                                            Text(
-                                                "Organize your documents",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = documentAccent.copy(alpha = 0.82f)
-                                            )
+                                Column(
+                                    Modifier.fillMaxWidth().padding(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                Text(
+                                                    "Create Folder",
+                                                    fontSize = 14.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = if (isDarkUi) Color(0xFFF7F0FF) else Color(0xFF281638)
+                                                )
+                                                Text(
+                                                    "Organize your documents",
+                                                    fontSize = 11.sp,
+                                                    color = if (isDarkUi) Color(0xFFC6B5D8) else Color(0xFF756780),
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        },
+                                        leadingIcon = {
+                                            Box(
+                                                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                                                    .background(if (isDarkUi) Color(0xFF49315F) else Color(0xFFEDE1FA)),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(Icons.Outlined.FolderOpen, null,
+                                                    tint = if (isDarkUi) Color(0xFFD8B7FF) else Color(0xFF7542A5),
+                                                    modifier = Modifier.size(22.dp))
+                                            }
+                                        },
+                                        trailingIcon = {
+                                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                                                tint = if (isDarkUi) Color(0xFFD8B7FF) else Color(0xFF7542A5))
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                        onClick = {
+                                            menuExpanded = false
+                                            startCreateFolder()
                                         }
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Outlined.FolderOpen,
-                                            contentDescription = null,
-                                            tint = documentAccent
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        startCreateFolder()
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(
-                                                "Manage Categories",
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = documentAccent
-                                            )
-                                            Text(
-                                                "Rename or delete custom categories",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = documentAccent.copy(alpha = 0.82f)
-                                            )
+                                    )
+                                    DropdownMenuItem(
+                                        text = {
+                                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                Text(
+                                                    "Manage Categories",
+                                                    fontSize = 14.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = if (isDarkUi) Color(0xFFF7F0FF) else Color(0xFF281638)
+                                                )
+                                                Text(
+                                                    "Rename or delete custom categories",
+                                                    fontSize = 11.sp,
+                                                    color = if (isDarkUi) Color(0xFFC6B5D8) else Color(0xFF756780),
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        },
+                                        leadingIcon = {
+                                            Box(
+                                                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                                                    .background(if (isDarkUi) Color(0xFF49315F) else Color(0xFFEDE1FA)),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(Icons.Outlined.GridView, null,
+                                                    tint = if (isDarkUi) Color(0xFFD8B7FF) else Color(0xFF7542A5),
+                                                    modifier = Modifier.size(22.dp))
+                                            }
+                                        },
+                                        trailingIcon = {
+                                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                                                tint = if (isDarkUi) Color(0xFFD8B7FF) else Color(0xFF7542A5))
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                        onClick = {
+                                            menuExpanded = false
+                                            manageCategories = true
                                         }
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Outlined.GridView,
-                                            contentDescription = null,
-                                            tint = documentAccent
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        manageCategories = true
-                                    }
-                                )
-
+                                    )
+                                }
                             }
                         }
                     }
