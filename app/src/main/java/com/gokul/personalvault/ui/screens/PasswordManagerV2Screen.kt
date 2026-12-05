@@ -358,7 +358,7 @@ fun PasswordManagerV2Screen(
                         }
                     }
                 }
-                Spacer(Modifier.height(26.dp))
+                Spacer(Modifier.height(8.dp))
             }
             item {
                 Row(
