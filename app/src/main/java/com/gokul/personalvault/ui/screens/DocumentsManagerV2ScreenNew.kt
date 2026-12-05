@@ -1764,7 +1764,8 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             modifier = Modifier.fillMaxWidth().padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            val activeDashboardDocs = active.filter(dashboardScoped)
+                            // Keep dashboard totals stable while the selected card filters the document list.
+                            val activeDashboardDocs = active
                             val personalCount = activeDashboardDocs.count { it.scope != "SHARED" && it.ownerUid == memberUid }
                             val sharedCount = activeDashboardDocs.count { it.scope == "SHARED" && it.ownerUid == memberUid }
                             val spouseCount = activeDashboardDocs.count { it.scope == "SHARED" && it.ownerUid != memberUid }
