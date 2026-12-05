@@ -1686,7 +1686,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         null
                     }
                 },
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 0.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             // Keep the foreground upload status visible in both the Documents dashboard
@@ -7990,12 +7990,15 @@ private fun DocumentRowV2New(
     val palette = documentPaletteV2New(dark)
     val mine = document.ownerUid == currentMemberUid
     Card(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).combinedClickable(
-            interactionSource = null,
-            indication = ripple(color = palette.accent),
-            onClick = onClick,
-            onLongClick = onLongClick
-        ),
+        modifier = Modifier.fillMaxWidth()
+            .border(1.dp, palette.line, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .combinedClickable(
+                interactionSource = null,
+                indication = ripple(color = palette.accent),
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = palette.surface)
     ) {
