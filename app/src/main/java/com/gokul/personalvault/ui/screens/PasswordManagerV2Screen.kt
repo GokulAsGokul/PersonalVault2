@@ -642,14 +642,10 @@ private fun PasswordDashboardSummaryPanel(
                     shape = tileShape,
                     color = tile.background,
                     border = androidx.compose.foundation.BorderStroke(
-                        if (selected) 2.5.dp else 1.dp,
-                        when {
-                            selected && dark -> Color(0xFFE5BFFF)
-                            selected -> tile.foreground
-                            else -> tile.foreground.copy(alpha = 0.42f)
-                        }
+                        if (selected) 2.dp else 1.dp,
+                        if (selected) tile.foreground else tile.foreground.copy(alpha = 0.38f)
                     ),
-                    shadowElevation = if (selected) 4.dp else 0.dp
+                    shadowElevation = if (selected) 3.dp else 0.dp
                 ) {
                     Column(
                         modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 8.dp),
@@ -672,7 +668,7 @@ private fun PasswordDashboardSummaryPanel(
                         )
                         Surface(
                             modifier = Modifier.fillMaxWidth(0.94f),
-                            shape = RoundedCornerShape(50),
+                            shape = RoundedCornerShape(16.dp),
                             color = tile.foreground.copy(alpha = if (dark) 0.20f else 0.14f),
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp, tile.foreground.copy(alpha = 0.52f)
