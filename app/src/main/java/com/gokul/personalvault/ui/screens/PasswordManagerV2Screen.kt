@@ -1205,44 +1205,62 @@ private fun PasswordAddDialog(
             }
         },
         confirmButton = {
-            Button(
-                enabled = !saving,
-                onClick = {
-                    websiteError = if (website.isBlank()) "Enter a website or app name." else ""
-                    passwordError = if (password.isBlank()) "Enter the password." else ""
-                    if (websiteError.isNotBlank() || passwordError.isNotBlank()) {
-                        error = "Please complete the required fields."
-                        validationAttempt++
-                    } else {
-                        onSave(
-                            website,
-                            username,
-                            password,
-                            category,
-                            notes,
-                            recordScope
-                        )
-                    }
-                }
+            val dialogDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                if (saving) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Text("Save")
+                Button(
+                    onClick = onDismiss,
+                    enabled = !saving,
+                    modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(50)),
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (dialogDark) Color(0xFFDDB8F2) else Color(0xFFEAD8FA),
+                        contentColor = Color(0xFF281936),
+                        disabledContainerColor = if (dialogDark) Color(0xFF4B3A53) else Color(0xFFEAD8FA).copy(alpha = 0.55f),
+                        disabledContentColor = if (dialogDark) Color(0xFFBDAFC4) else Color(0xFF281936).copy(alpha = 0.55f)
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                ) {
+                    Text("Cancel", fontWeight = FontWeight.Medium)
+                }
+                Button(
+                    enabled = !saving,
+                    onClick = {
+                        websiteError = if (website.isBlank()) "Enter a website or app name." else ""
+                        passwordError = if (password.isBlank()) "Enter the password." else ""
+                        if (websiteError.isNotBlank() || passwordError.isNotBlank()) {
+                            error = "Please complete the required fields."
+                            validationAttempt++
+                        } else {
+                            onSave(website, username, password, category, notes, recordScope)
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(50)),
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF9700E8),
+                        contentColor = Color.White,
+                        disabledContainerColor = Color(0xFF4C285D),
+                        disabledContentColor = Color(0xFFC7B3D1)
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                ) {
+                    if (saving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                            color = Color.White
+                        )
+                    } else {
+                        Text("Save", fontWeight = FontWeight.Medium)
+                    }
                 }
             }
         },
-        dismissButton = {
-            TextButton(
-                enabled = !saving,
-                onClick = onDismiss
-            ) {
-                Text("Cancel")
-            }
-        }
+        dismissButton = null
     )
 }
 
