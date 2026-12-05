@@ -338,9 +338,9 @@ fun PasswordManagerV2Screen(
                         Text("New Category", color = dashboardPalette.accent)
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     categoryRows.chunked(2).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { category ->
                                 PasswordDashboardCategoryCard(
                                     category = category,
