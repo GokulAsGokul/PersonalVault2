@@ -648,9 +648,9 @@ private fun PasswordDashboardSummaryPanel(
                     shadowElevation = if (selected) 3.dp else 0.dp
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 8.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.SpaceBetween
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
                     ) {
                         Icon(
                             icon,
