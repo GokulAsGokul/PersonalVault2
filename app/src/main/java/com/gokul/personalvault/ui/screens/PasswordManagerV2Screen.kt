@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material3.ripple
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -1020,7 +1021,7 @@ private fun PasswordAddDialog(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .widthIn(max = 440.dp)
-                .heightIn(max = 300.dp, max = 760.dp)
+                .heightIn(min = 300.dp, max = 760.dp)
                 .clip(RoundedCornerShape(28.dp))
                 .drawBehind {
                     drawRect(if (dialogDark) Color(0xFF241B30) else Color(0xFFF8F3FF))
