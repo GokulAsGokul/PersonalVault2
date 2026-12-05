@@ -69,6 +69,7 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.List
+import androidx.compose.material.icons.outlined.LocalOffer
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Storage
@@ -1416,63 +1417,90 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             }
                             DropdownMenu(
                                 expanded = menuExpanded,
-                                onDismissRequest = { menuExpanded = false }
+                                onDismissRequest = { menuExpanded = false },
+                                modifier = Modifier.width(276.dp),
+                                shape = RoundedCornerShape(22.dp),
+                                containerColor = if (isDarkUi) Color(0xFF211B2B) else Color(0xFFFCF9FF),
+                                tonalElevation = 8.dp,
+                                shadowElevation = 12.dp
                             ) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(
-                                                "Create Folder",
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = documentAccent
-                                            )
-                                            Text(
-                                                "Organize your documents",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = documentAccent.copy(alpha = 0.82f)
-                                            )
+                                Column(
+                                    Modifier.fillMaxWidth().padding(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                Text("Recycle Bin", fontSize = 14.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = if (isDarkUi) Color(0xFFF7F0FF) else Color(0xFF281638))
+                                                Text("View and restore deleted documents", fontSize = 11.sp,
+                                                    color = if (isDarkUi) Color(0xFFC6B5D8) else Color(0xFF756780),
+                                                    maxLines = 1)
+                                            }
+                                        },
+                                        leadingIcon = {
+                                            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
+                                                .background(if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF)),
+                                                contentAlignment = Alignment.Center) {
+                                                Icon(Icons.Outlined.Delete, null,
+                                                    tint = if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0),
+                                                    modifier = Modifier.size(22.dp))
+                                            }
+                                        },
+                                        trailingIcon = {
+                                            Icon(Icons.Outlined.ChevronRight, null,
+                                                tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                        onClick = {
+                                            menuExpanded = false
+                                            recycleBin = true
+                                            category = "all"
+                                            currentFolderId = null
+                                            showAllDocuments = false
+                                            visibility = "ALL"
                                         }
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Outlined.FolderOpen,
-                                            contentDescription = null,
-                                            tint = documentAccent
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        startCreateFolder()
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(
-                                                "Manage Categories",
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = documentAccent
-                                            )
-                                            Text(
-                                                "Rename or delete custom categories",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = documentAccent.copy(alpha = 0.82f)
-                                            )
+                                    )
+                                    DropdownMenuItem(
+                                        text = {
+                                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                Text(
+                                                    "Manage Categories",
+                                                    fontSize = 14.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = if (isDarkUi) Color(0xFFF7F0FF) else Color(0xFF281638)
+                                                )
+                                                Text(
+                                                    "Rename or delete custom categories",
+                                                    fontSize = 11.sp,
+                                                    color = if (isDarkUi) Color(0xFFC6B5D8) else Color(0xFF756780),
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        },
+                                        leadingIcon = {
+                                            Box(
+                                                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
+                                                    .background(if (isDarkUi) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(Icons.Outlined.GridView, null,
+                                                    tint = if (isDarkUi) Color(0xFFF2A36B) else Color(0xFFEF7B35),
+                                                    modifier = Modifier.size(22.dp))
+                                            }
+                                        },
+                                        trailingIcon = {
+                                            Icon(Icons.Outlined.ChevronRight, null,
+                                                tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                        onClick = {
+                                            menuExpanded = false
+                                            manageCategories = true
                                         }
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Outlined.GridView,
-                                            contentDescription = null,
-                                            tint = documentAccent
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        manageCategories = true
-                                    }
-                                )
-
+                                    )
+                                }
                             }
                         }
                     }
@@ -1655,7 +1683,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         null
                     }
                 },
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 0.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             // Keep the foreground upload status visible in both the Documents dashboard
@@ -1685,106 +1713,134 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     Card(
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = palette.surface),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isDarkUi) Color(0xFF17121D) else palette.surface
+                        ),
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            documentAccent.copy(alpha = 0.28f)
+                            if (isDarkUi) Color(0xFF40334F) else documentAccent.copy(alpha = 0.28f)
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
+                            // Keep dashboard totals stable while the selected card filters the document list.
+                            val activeDashboardDocs = active
+                            val personalCount = activeDashboardDocs.count { it.scope != "SHARED" && it.ownerUid == memberUid }
+                            val sharedCount = activeDashboardDocs.count { it.scope == "SHARED" && it.ownerUid == memberUid }
+                            val spouseCount = activeDashboardDocs.count { it.scope == "SHARED" && it.ownerUid != memberUid }
+                            val storageLabel = formatDashboardStorageV2New(activeDashboardDocs.sumOf { it.sizeBytes })
                             val filters = listOf(
                                 Triple("ALL", "All", Icons.Outlined.SelectAll),
                                 Triple("ONLY_ME", "Only Me", Icons.Outlined.Person),
                                 Triple("SHARED", "Shared", Icons.Outlined.People),
-                                Triple("SPOUSE", "Spouse", Icons.Outlined.People),
-                                Triple("RECYCLE_BIN", "Recycle Bin", Icons.Outlined.Delete)
+                                Triple("SPOUSE", "Spouse", Icons.Outlined.FavoriteBorder)
                             )
                             Row(
                                 Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
                                 filters.forEach { (value, label, icon) ->
-                                    val selected = if (value == "RECYCLE_BIN") recycleBin
-                                        else !recycleBin && dashboardFilter == value
+                                    val selected = !recycleBin && dashboardFilter == value
                                     val tileBackground = when (value) {
-                                        "ALL" -> Color(0xFFF0E5FF)
-                                        "ONLY_ME" -> Color(0xFFE7F7E9)
-                                        "SHARED" -> Color(0xFFFFEEE5)
-                                        "SPOUSE" -> Color(0xFFFCE8F5)
-                                        else -> Color(0xFFE3F0FF)
+                                        "ALL" -> if (isDarkUi) Color(0xFF302344) else Color(0xFFF0E5FF)
+                                        "ONLY_ME" -> if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9)
+                                        "SHARED" -> if (isDarkUi) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)
+                                        "SPOUSE" -> if (isDarkUi) Color(0xFF402033) else Color(0xFFFCE8F5)
+                                        else -> if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF)
                                     }
                                     val tileAccent = when (value) {
-                                        "ALL" -> Color(0xFF7136B8)
-                                        "ONLY_ME" -> Color(0xFF269B52)
-                                        "SHARED" -> Color(0xFFEF7B35)
-                                        "SPOUSE" -> Color(0xFFD63384)
-                                        else -> Color(0xFF2875D0)
+                                        "ALL" -> if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8)
+                                        "ONLY_ME" -> if (isDarkUi) Color(0xFF83D7A1) else Color(0xFF269B52)
+                                        "SHARED" -> if (isDarkUi) Color(0xFFF2A36B) else Color(0xFFEF7B35)
+                                        "SPOUSE" -> if (isDarkUi) Color(0xFFF19BC4) else Color(0xFFD63384)
+                                        else -> if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0)
+                                    }
+                                    val count = when (value) {
+                                        "ALL" -> activeDashboardDocs.size
+                                        "ONLY_ME" -> personalCount
+                                        "SHARED" -> sharedCount
+                                        else -> spouseCount
+                                    }
+                                    val countCaption = when (value) {
+                                        "ALL" -> if (count == 1) "Document" else "Documents"
+                                        else -> if (count == 1) "File" else "Files"
                                     }
                                     Surface(
                                         modifier = Modifier.weight(1f)
-                                            .height(72.dp)
-                                            .clip(RoundedCornerShape(16.dp))
+                                            .height(92.dp)
+                                            .clip(RoundedCornerShape(23.dp))
                                             .clickable(
                                                 indication = ripple(bounded = true, color = tileAccent),
                                                 interactionSource = remember { MutableInteractionSource() }
                                             ) {
-                                            if (value == "RECYCLE_BIN") {
-                                                recycleBin = true
-                                                category = "all"
-                                                currentFolderId = null
-                                                showAllDocuments = false
-                                                visibility = "ALL"
-                                            } else {
                                                 recycleBin = false
                                                 dashboardFilter = value
                                                 visibility = "ALL"
                                                 category = "all"
                                                 currentFolderId = null
                                                 showAllDocuments = false
-                                            }
-                                        },
-                                        shape = RoundedCornerShape(16.dp),
+                                            },
+                                        shape = RoundedCornerShape(23.dp),
                                         color = tileBackground,
                                         border = androidx.compose.foundation.BorderStroke(
                                             if (selected) 2.dp else 1.dp,
-                                            if (selected) tileAccent else tileAccent.copy(alpha = 0.18f)
+                                            if (selected) tileAccent else tileAccent.copy(alpha = 0.24f)
                                         ),
                                         shadowElevation = if (selected) 3.dp else 0.dp
                                     ) {
                                         Column(
-                                            modifier = Modifier.fillMaxSize().padding(horizontal = 1.dp),
+                                            modifier = Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 6.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center
+                                            verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically)
                                         ) {
-                                            Icon(icon, contentDescription = null,
-                                                tint = tileAccent,
-                                                modifier = Modifier.size(23.dp))
+                                            Icon(icon, contentDescription = null, tint = tileAccent,
+                                                modifier = Modifier.size(25.dp))
                                             Text(label,
-                                                color = Color(0xFF211536),
+                                                color = if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1, softWrap = false)
+                                            Text(count.toString(),
+                                                color = if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536),
+                                                style = MaterialTheme.typography.titleLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1)
+                                            Text(countCaption,
+                                                color = if (isDarkUi) Color(0xFFF4EFFA).copy(alpha = 0.78f)
+                                                    else Color(0xFF211536).copy(alpha = 0.72f),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1, softWrap = false)
                                         }
                                     }
                                 }
                             }
-                            val personalCount = dashboardOverviewDocs.count { it.scope != "SHARED" && it.ownerUid == memberUid }
-                            val sharedCount = dashboardOverviewDocs.count { it.scope == "SHARED" && it.ownerUid == memberUid }
-                            val spouseCount = dashboardOverviewDocs.count { it.scope == "SHARED" && it.ownerUid != memberUid }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                DocumentDashboardStatCardV2New("Document", dashboardOverviewDocs.size.toString(),
-                                    Icons.Outlined.Description, Modifier.weight(1f), Color(0xFFF0E5FF), Color(0xFF7136B8))
-                                DocumentDashboardStatCardV2New("Storage", formatDashboardStorageV2New(dashboardOverviewDocs.sumOf { it.sizeBytes }),
-                                    Icons.Outlined.Storage, Modifier.weight(1f), Color(0xFFE3F0FF), Color(0xFF2875D0))
-                                DocumentDashboardStatCardV2New("Only Me", personalCount.toString(),
-                                    Icons.Outlined.Person, Modifier.weight(1f), Color(0xFFE7F7E9), Color(0xFF269B52))
-                                DocumentDashboardStatCardV2New("Shared", sharedCount.toString(),
-                                    Icons.Outlined.People, Modifier.weight(1f), Color(0xFFFFEEE5), Color(0xFFEF7B35))
-                                DocumentDashboardStatCardV2New("Spouse", spouseCount.toString(),
-                                    Icons.Outlined.People, Modifier.weight(1f), Color(0xFFFCE8F5), Color(0xFFD63384))
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(if (isDarkUi) Color(0xFF292033) else Color(0xFFF0E9FA))
+                                    .border(
+                                        1.dp,
+                                        if (isDarkUi) Color(0xFF51415F) else Color(0xFFDCCEF0),
+                                        RoundedCornerShape(14.dp)
+                                    )
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Outlined.Storage, contentDescription = null,
+                                    tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8),
+                                    modifier = Modifier.size(21.dp))
+                                Spacer(Modifier.width(12.dp))
+                                Text("Storage Used",
+                                    modifier = Modifier.weight(1f),
+                                    color = if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Medium)
+                                Text(storageLabel,
+                                    color = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1796,24 +1852,24 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         Triple("ALL", "All", Icons.Outlined.SelectAll),
                         Triple("ONLY_ME", "Only Me", Icons.Outlined.Person),
                         Triple("SHARED", "Shared", Icons.Outlined.People),
-                        Triple("SPOUSE", "Spouse", Icons.Outlined.People)
+                        Triple("SPOUSE", "Spouse", Icons.Outlined.FavoriteBorder)
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         filters.forEach { (value, label, icon) ->
                             val selected = dashboardFilter == value
                             val tileBackground = when (value) {
-                                "ALL" -> Color(0xFFF0E5FF)
-                                "ONLY_ME" -> Color(0xFFE7F7E9)
-                                "SHARED" -> Color(0xFFFFEEE5)
-                                "SPOUSE" -> Color(0xFFFCE8F5)
-                                else -> Color(0xFFE3F0FF)
+                                "ALL" -> if (isDarkUi) Color(0xFF302344) else Color(0xFFF0E5FF)
+                                "ONLY_ME" -> if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9)
+                                "SHARED" -> if (isDarkUi) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)
+                                "SPOUSE" -> if (isDarkUi) Color(0xFF402033) else Color(0xFFFCE8F5)
+                                else -> if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF)
                             }
                             val tileAccent = when (value) {
-                                "ALL" -> Color(0xFF7136B8)
-                                "ONLY_ME" -> Color(0xFF269B52)
-                                "SHARED" -> Color(0xFFEF7B35)
-                                "SPOUSE" -> Color(0xFFD63384)
-                                else -> Color(0xFF2875D0)
+                                "ALL" -> if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8)
+                                "ONLY_ME" -> if (isDarkUi) Color(0xFF83D7A1) else Color(0xFF269B52)
+                                "SHARED" -> if (isDarkUi) Color(0xFFF2A36B) else Color(0xFFEF7B35)
+                                "SPOUSE" -> if (isDarkUi) Color(0xFFF19BC4) else Color(0xFFD63384)
+                                else -> if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0)
                             }
                             Surface(
                                 modifier = Modifier.weight(1f).height(72.dp).clip(RoundedCornerShape(16.dp)).clickable(
@@ -1831,7 +1887,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             ) {
                                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                     Icon(icon, null, tint = tileAccent, modifier = Modifier.size(23.dp))
-                                    Text(label, color = Color(0xFF211536), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                                    Text(label, color = if (isDarkUi) Color.White else Color(0xFF211536), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -2635,7 +2691,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     VaultExternalActivityState.documentPickerActive = true
                                     picker.launch(arrayOf("*/*"))
                                 },
-                                modifier = Modifier.fillMaxWidth().height(52.dp),
+                                modifier = Modifier.fillMaxWidth().height(56.dp),
                                 shape = RoundedCornerShape(16.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = addPalette.accent),
                                 border = androidx.compose.foundation.BorderStroke(1.dp, addPalette.line)
@@ -2777,16 +2833,17 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 onValueChange = { value ->
                                     pendingUploads[index] = pending.copy(title = value.take(50))
                                 },
-                                label = { Text("File name (max 50)") },
+                                label = { Text("File Name") },
                                 supportingText = { Text("${pending.title.length}/50") },
                                 trailingIcon = {
                                     if (pending.title.isNotEmpty()) IconButton(enabled = !uploading, onClick = {
                                         pendingUploads[index] = pending.copy(title = "")
                                     }) { Icon(Icons.Outlined.Close, contentDescription = "Clear file name") }
                                 },
+                                shape = RoundedCornerShape(16.dp),
                                 singleLine = true,
                                 enabled = !uploading,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)
                             )
                             OutlinedTextField(
@@ -2794,8 +2851,9 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 onValueChange = { value ->
                                     pendingUploads[index] = pending.copy(notes = value.take(50))
                                 },
-                                label = { Text("Notes (max 50)") },
+                                label = { Text("Notes") },
                                 supportingText = { Text("${pending.notes.length}/50") },
+                                shape = RoundedCornerShape(16.dp),
                                 singleLine = true,
                                 enabled = !uploading,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -2869,7 +2927,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 ) {
                                     Text(
                                         pending.folderId?.let { id -> eligibleFolders.firstOrNull { it.id == id }?.name }
-                                            ?: "Category root",
+                                            ?: "Category Root",
                                         modifier = Modifier.weight(1f)
                                     )
                                     Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Choose folder")
@@ -2879,7 +2937,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     onDismissRequest = { folderMenuExpanded = false }
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Category root") },
+                                        text = { Text("Category Root") },
                                         onClick = {
                                             pendingUploads[index] = pending.copy(folderId = null)
                                             folderMenuExpanded = false
@@ -7318,18 +7376,18 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     OutlinedTextField(value = editTitle, onValueChange = { editTitle = it.take(50) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                         textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                        label = { Text("File Name (max 50)") }, singleLine = true,
+                        label = { Text("File Name") }, singleLine = true,
                         enabled = !isEditBusy,
                         trailingIcon = {
                             if (editTitle.isNotEmpty()) IconButton(enabled = !isEditBusy, onClick = { editTitle = "" }) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Clear file name")
                             }
                         },
-                        supportingText = { Text("${editTitle.length}/50") }, shape = RoundedCornerShape(14.dp))
+                        supportingText = { Text("${editTitle.length}/50") }, shape = RoundedCornerShape(16.dp))
                     OutlinedTextField(value = editDescription, onValueChange = { editDescription = it.take(50) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), label = { Text("Notes (max 50)") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), label = { Text("Notes") }, singleLine = true,
                         enabled = !isEditBusy,
-                        supportingText = { Text("${editDescription.length}/50") }, shape = RoundedCornerShape(14.dp))
+                        supportingText = { Text("${editDescription.length}/50") }, shape = RoundedCornerShape(16.dp))
                     Text("Category", style = MaterialTheme.typography.labelLarge)
                     var editCategoryMenuExpanded by remember(doc.id) { mutableStateOf(false) }
                     Box {
@@ -7358,7 +7416,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             }
                         }
                     }
-                    Text("Access", style = MaterialTheme.typography.labelLarge)
+                    Text("Access", style = MaterialTheme.typography.labelMedium)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         listOf("PERSONAL" to "Personal", "SHARED" to "Shared").forEach { (value, label) ->
                             val selected = editScope == value
@@ -7371,23 +7429,12 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     indication = ripple(color = Color(0xFFD9B5FF))) { editScope = value }
                                 .padding(horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                RadioButton(
-                                    modifier = Modifier.size(30.dp),
-                                    selected = selected,
-                                    enabled = !isEditBusy,
-                                    colors = RadioButtonDefaults.colors(
-                                        selectedColor = editPalette.accent,
-                                        unselectedColor = editPalette.muted
-                                    ),
-                                    onClick = { editScope = value }
-                                )
                                 Icon(if (value == "PERSONAL") Icons.Outlined.Person else Icons.Outlined.People,
                                     null, tint = editPalette.accent, modifier = Modifier.size(19.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(label, color = if (isDarkUi) Color(0xFFF5ECFF) else Color(0xFF281638),
-                                    fontSize = 13.sp,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                    maxLines = 1, softWrap = false)
+                                Spacer(Modifier.width(7.dp))
+                                Text(label, color = if (isDarkUi) Color(0xFFF7F1FF) else Color(0xFF281638),
+                                    fontSize = 14.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
                             }
                         }
                     }
@@ -7521,9 +7568,9 @@ private fun FullScreenDocumentForm(
         }
     } else {
     Dialog(onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = compactDialog, decorFitsSystemWindows = false)) {
+        properties = DialogProperties(usePlatformDefaultWidth = !compactDialog, decorFitsSystemWindows = false)) {
         Surface(
-            modifier = (if (compactDialog) Modifier.fillMaxWidth().heightIn(max = 760.dp) else Modifier.fillMaxSize())
+            modifier = (if (compactDialog) Modifier.fillMaxWidth(0.92f).widthIn(max = 440.dp).heightIn(max = 760.dp) else Modifier.fillMaxSize())
                 .documentDialogWaveBackground(dark, doubleWaveFooter),
             color = Color.Transparent,
             shape = if (compactDialog) RoundedCornerShape(28.dp) else androidx.compose.ui.graphics.RectangleShape
@@ -7720,11 +7767,11 @@ private fun documentPaletteV2New(dark: Boolean): DocPaletteV2New =
     if (dark) DocPaletteV2New(
         accent = Color(0xFFCBA6FF),
         onAccent = Color(0xFF1B0B33),
-        container = Color(0xFF2E2145),
-        surface = Color(0xFF1D1925),
-        surface2 = Color(0xFF272131),
+        container = Color(0xFF302344),
+        surface = Color(0xFF211E29),
+        surface2 = Color(0xFF211E29),
         muted = Color(0xFFB0A8C2),
-        line = Color(0xFF2C2536)
+        line = Color(0xFF342B40)
     ) else DocPaletteV2New(
         accent = Color(0xFF6F35D5),
         onAccent = Color.White,
@@ -7751,11 +7798,10 @@ private fun Modifier.dashedBorderV2New(
 
 private fun formatDashboardStorageV2New(bytes: Long): String = when {
     bytes < 1024 -> "$bytes B"
-    bytes < 1024L * 1024L -> String.format(Locale.US, "%.0f KB", bytes / 1024.0)
-    // Switch to GB once the rounded MB value would reach 1,000 MB.
-    bytes < (999.5 * 1024.0 * 1024.0).toLong() ->
-        String.format(Locale.US, "%.0f MB", bytes / (1024.0 * 1024.0))
-    else -> String.format(Locale.US, "%.1f GB", bytes / (1024.0 * 1024.0 * 1024.0))
+    bytes < 1024L * 1024L -> String.format(Locale.US, "%.1f KB", bytes / 1024.0)
+    bytes < 1024L * 1024L * 1024L ->
+        String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+    else -> String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
 }
 
 private fun formatDocumentBytesNew(bytes: Long): String = when {
@@ -7774,12 +7820,14 @@ private fun DocumentDashboardStatCardV2New(
     icon: ImageVector,
     modifier: Modifier,
     cardColor: Color,
-    iconTint: Color = Color.White
+    iconTint: Color = Color.White,
+    textColor: Color = iconTint
 ) {
     Card(
         modifier = modifier.height(88.dp),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = cardColor),
+        border = androidx.compose.foundation.BorderStroke(1.dp, iconTint.copy(alpha = 0.28f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
@@ -7796,7 +7844,7 @@ private fun DocumentDashboardStatCardV2New(
             Text(
                 value,
                 modifier = Modifier.fillMaxWidth(),
-                color = iconTint,
+                color = textColor,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -7805,7 +7853,7 @@ private fun DocumentDashboardStatCardV2New(
             )
             Text(
                 label,
-                color = iconTint.copy(alpha = 0.82f),
+                color = textColor.copy(alpha = 0.82f),
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 2,
                 overflow = TextOverflow.Clip,
@@ -7822,33 +7870,33 @@ private fun documentDisplayNameV2New(document: DocumentRecordV2): String {
 }
 
 @Composable
-private fun ScopeLabelV2New(scope: String, palette: DocPaletteV2New) {
-    val shared = scope == "SHARED"
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val background = if (shared) {
-        if (isDark) Color(0xFF352347) else Color(0xFFF0E5FF)
-    } else {
-        if (isDark) Color(0xFF1D3A2C) else Color(0xFFE4F5E9)
+private fun ScopeLabelV2New(scope: String, mine: Boolean, palette: DocPaletteV2New) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val accessText = when {
+        scope != "SHARED" -> "Personal"
+        mine -> "Shared"
+        else -> "Spouse"
     }
-    val foreground = if (shared) {
-        if (isDark) Color(0xFFD2A8FF) else Color(0xFF7136B8)
-    } else {
-        if (isDark) Color(0xFF8FE0A7) else Color(0xFF21834A)
+    val background = when (accessText) {
+        "Personal" -> if (dark) Color(0xFF1D3A2C) else Color(0xFFE4F5E9)
+        "Shared" -> if (dark) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)
+        else -> if (dark) Color(0xFF402033) else Color(0xFFFCE8F5)
+    }
+    val foreground = when (accessText) {
+        "Personal" -> if (dark) Color(0xFF8FE0A7) else Color(0xFF21834A)
+        "Shared" -> if (dark) Color(0xFFF2A36B) else Color(0xFFEF7B35)
+        else -> if (dark) Color(0xFFF19BC4) else Color(0xFFD63384)
     }
     Surface(shape = RoundedCornerShape(10.dp), color = background) {
-        Row(
-            Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Icon(
-                if (shared) Icons.Outlined.Groups else Icons.Outlined.Person,
-                contentDescription = null,
-                tint = foreground,
-                modifier = Modifier.size(14.dp)
-            )
-            Text(if (shared) "Shared" else "Personal",
-                style = MaterialTheme.typography.labelSmall,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(when (accessText) {
+                "Personal" -> Icons.Outlined.Person
+                "Shared" -> Icons.Outlined.People
+                else -> Icons.Outlined.FavoriteBorder
+            }, contentDescription = null, tint = foreground, modifier = Modifier.size(14.dp))
+            Text(accessText, style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold, color = foreground, maxLines = 1)
         }
     }
@@ -7896,7 +7944,7 @@ private fun DocumentDetailRowV2New(
 
 @Composable
 private fun ScopePillV2New(document: DocumentRecordV2, mine: Boolean, palette: DocPaletteV2New) {
-    ScopeLabelV2New(document.scope, palette)
+    ScopeLabelV2New(document.scope, mine, palette)
 }
 
 @Composable
@@ -7950,12 +7998,15 @@ private fun DocumentRowV2New(
     val palette = documentPaletteV2New(dark)
     val mine = document.ownerUid == currentMemberUid
     Card(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).combinedClickable(
-            interactionSource = null,
-            indication = ripple(color = palette.accent),
-            onClick = onClick,
-            onLongClick = onLongClick
-        ),
+        modifier = Modifier.fillMaxWidth()
+            .border(1.dp, palette.line, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .combinedClickable(
+                interactionSource = null,
+                indication = ripple(color = palette.accent),
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = palette.surface)
     ) {
@@ -8011,7 +8062,7 @@ private fun DocumentRowV2New(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(
-                                Icons.Outlined.FolderOpen,
+                                Icons.Outlined.LocalOffer,
                                 contentDescription = null,
                                 tint = if (dark) Color(0xFFD2A8FF) else Color(0xFF7136B8),
                                 modifier = Modifier.size(14.dp)
@@ -8159,11 +8210,14 @@ private fun CategoryCardV2New(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = modifier.clip(RoundedCornerShape(18.dp)).clickable(
-            interactionSource = null,
-            indication = ripple(color = palette.accent),
-            onClick = onClick
-        ),
+        modifier = modifier
+            .border(1.dp, palette.line, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(
+                interactionSource = null,
+                indication = ripple(color = palette.accent),
+                onClick = onClick
+            ),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = palette.surface)
     ) {
