@@ -392,6 +392,7 @@ fun PasswordManagerV2Screen(
                             recentRecords.forEachIndexed { index, record ->
                                 PasswordDashboardRecentRow(
                                     record = record,
+                                    memberUid = memberUid,
                                     palette = dashboardPalette,
                                     onClick = { selectedRecord = record }
                                 )
@@ -767,6 +768,7 @@ private fun PasswordDashboardCategoryCard(
 @Composable
 private fun PasswordDashboardRecentRow(
     record: PasswordRecordV2,
+    memberUid: String,
     palette: PasswordDashboardPalette,
     onClick: () -> Unit
 ) {
@@ -780,14 +782,10 @@ private fun PasswordDashboardRecentRow(
     val context = LocalContext.current
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     val dark = palette.background.luminance() < 0.5f
-    val accessLabel = when {
-        !record.isShared -> "Personal"
-        record.ownerUid == record.id && record.ownerUid.isBlank() -> "Shared"
-        else -> if (record.ownerUid == "___") "Shared" else "Shared"
-    }
     val accessText = when {
         !record.isShared -> "Personal"
-        else -> "Shared"
+        record.ownerUid == memberUid -> "Shared"
+        else -> "Spouse"
     }
     val accessColor = if (dark) Color(0xFF83D7A1) else Color(0xFF08785C)
     val accessContainer = if (dark) Color(0xFF1D3A2C) else Color(0xFFE4F7EE)
