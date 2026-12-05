@@ -388,7 +388,7 @@ fun PasswordManagerV2Screen(
                 } else {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         recentRecords.forEach { record ->
                             Surface(
@@ -640,7 +640,7 @@ private fun PasswordDashboardSummaryPanel(
                 val selected = selectedFilter == label
                 val tileShape = RoundedCornerShape(23.dp)
                 Surface(
-                    modifier = Modifier.weight(1f).height(116.dp)
+                    modifier = Modifier.weight(1f).height(92.dp)
                         .clip(tileShape)
                         .clickable(
                             indication = ripple(bounded = true, color = tile.foreground),
@@ -650,59 +650,23 @@ private fun PasswordDashboardSummaryPanel(
                     color = tile.background,
                     border = androidx.compose.foundation.BorderStroke(
                         if (selected) 2.dp else 1.dp,
-                        if (selected) tile.foreground else tile.foreground.copy(alpha = 0.38f)
+                        if (selected) tile.foreground else tile.foreground.copy(alpha = 0.24f)
                     ),
                     shadowElevation = if (selected) 3.dp else 0.dp
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 5.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically)
                     ) {
-                        Icon(
-                            icon,
-                            contentDescription = null,
-                            tint = tile.foreground,
-                            modifier = Modifier.size(27.dp)
-                        )
-                        Text(
-                            label,
-                            color = Color.White,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(0.94f),
-                            shape = RoundedCornerShape(16.dp),
-                            color = tile.foreground.copy(alpha = if (dark) 0.20f else 0.14f),
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp, tile.foreground.copy(alpha = 0.52f)
-                            )
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 3.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    count.toString(),
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    maxLines = 1
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    if (index == 0) "Total" else "Items",
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Medium,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1
-                                )
-                            }
-                        }
+                        Icon(icon, contentDescription = null, tint = tile.foreground, modifier = Modifier.size(25.dp))
+                        Text(label, color = if (dark) Color(0xFFF4EFFA) else Color(0xFF211536),
+                            style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium,
+                            maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Text(count.toString() + if (index == 0) " Total" else " Items",
+                            color = if (dark) Color(0xFFF4EFFA).copy(alpha = 0.82f) else Color(0xFF211536).copy(alpha = 0.78f),
+                            style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
             }
