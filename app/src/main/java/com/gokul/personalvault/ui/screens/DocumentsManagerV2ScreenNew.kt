@@ -1431,6 +1431,40 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     DropdownMenuItem(
                                         text = {
                                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                Text("Recycle Bin", fontSize = 14.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = if (isDarkUi) Color(0xFFF7F0FF) else Color(0xFF281638))
+                                                Text("View and restore deleted documents", fontSize = 11.sp,
+                                                    color = if (isDarkUi) Color(0xFFC6B5D8) else Color(0xFF756780),
+                                                    maxLines = 1)
+                                            }
+                                        },
+                                        leadingIcon = {
+                                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                                                .background(if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF)),
+                                                contentAlignment = Alignment.Center) {
+                                                Icon(Icons.Outlined.Delete, null,
+                                                    tint = if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0),
+                                                    modifier = Modifier.size(22.dp))
+                                            }
+                                        },
+                                        trailingIcon = {
+                                            Icon(Icons.Outlined.ChevronRight, null,
+                                                tint = if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0))
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                        onClick = {
+                                            menuExpanded = false
+                                            recycleBin = true
+                                            category = "all"
+                                            currentFolderId = null
+                                            showAllDocuments = false
+                                            visibility = "ALL"
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = {
+                                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                                 Text(
                                                     "Create Folder",
                                                     fontSize = 14.sp,
@@ -1739,16 +1773,14 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 Triple("ALL", "All", Icons.Outlined.SelectAll),
                                 Triple("ONLY_ME", "Only Me", Icons.Outlined.Person),
                                 Triple("SHARED", "Shared", Icons.Outlined.People),
-                                Triple("SPOUSE", "Spouse", Icons.Outlined.FavoriteBorder),
-                                Triple("RECYCLE_BIN", "Recycle Bin", Icons.Outlined.Delete)
+                                Triple("SPOUSE", "Spouse", Icons.Outlined.FavoriteBorder)
                             )
                             Row(
                                 Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
                                 filters.forEach { (value, label, icon) ->
-                                    val selected = if (value == "RECYCLE_BIN") recycleBin
-                                        else !recycleBin && dashboardFilter == value
+                                    val selected = !recycleBin && dashboardFilter == value
                                     val tileBackground = when (value) {
                                         "ALL" -> if (isDarkUi) Color(0xFF302344) else Color(0xFFF0E5FF)
                                         "ONLY_ME" -> if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9)
@@ -1767,8 +1799,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         "ALL" -> activeDashboardDocs.size
                                         "ONLY_ME" -> personalCount
                                         "SHARED" -> sharedCount
-                                        "SPOUSE" -> spouseCount
-                                        else -> deleted.size
+                                        else -> spouseCount
                                     }
                                     val countCaption = when (value) {
                                         "ALL" -> if (count == 1) "Document" else "Documents"
@@ -1782,20 +1813,12 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                 indication = ripple(bounded = true, color = tileAccent),
                                                 interactionSource = remember { MutableInteractionSource() }
                                             ) {
-                                                if (value == "RECYCLE_BIN") {
-                                                    recycleBin = true
-                                                    category = "all"
-                                                    currentFolderId = null
-                                                    showAllDocuments = false
-                                                    visibility = "ALL"
-                                                } else {
-                                                    recycleBin = false
-                                                    dashboardFilter = value
-                                                    visibility = "ALL"
-                                                    category = "all"
-                                                    currentFolderId = null
-                                                    showAllDocuments = false
-                                                }
+                                                recycleBin = false
+                                                dashboardFilter = value
+                                                visibility = "ALL"
+                                                category = "all"
+                                                currentFolderId = null
+                                                showAllDocuments = false
                                             },
                                         shape = RoundedCornerShape(16.dp),
                                         color = tileBackground,
