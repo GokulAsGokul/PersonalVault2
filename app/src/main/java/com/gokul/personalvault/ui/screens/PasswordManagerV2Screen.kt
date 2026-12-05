@@ -787,14 +787,15 @@ private fun PasswordDashboardRecentRow(
         record.ownerUid == memberUid -> "Shared"
         else -> "Spouse"
     }
+    val sharedTile = passwordDashboardTile(2, dark)
     val accessColor = when (accessText) {
         "Personal" -> if (dark) Color(0xFF8FE0A7) else Color(0xFF21834A)
-        "Shared" -> if (dark) Color(0xFFD2A8FF) else Color(0xFF7136B8)
+        "Shared" -> sharedTile.foreground
         else -> if (dark) Color(0xFFF19BC4) else Color(0xFFD63384)
     }
     val accessContainer = when (accessText) {
         "Personal" -> if (dark) Color(0xFF1D3A2C) else Color(0xFFE4F5E9)
-        "Shared" -> if (dark) Color(0xFF352347) else Color(0xFFF0E5FF)
+        "Shared" -> sharedTile.background
         else -> if (dark) Color(0xFF402033) else Color(0xFFFCE8F5)
     }
     val categoryColor = if (dark) Color(0xFFD2A8FF) else Color(0xFF7136B8)
@@ -807,8 +808,8 @@ private fun PasswordDashboardRecentRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 0.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -857,7 +858,7 @@ private fun PasswordDashboardRecentRow(
                         Icon(
                             Icons.Outlined.ContentCopy,
                             contentDescription = "Copy username",
-                            tint = palette.muted,
+                            tint = categoryColor,
                             modifier = Modifier.size(17.dp)
                         )
                     }
@@ -868,7 +869,7 @@ private fun PasswordDashboardRecentRow(
                 Icon(
                     Icons.Outlined.Lock,
                     contentDescription = "Password",
-                    tint = palette.text,
+                    tint = categoryColor,
                     modifier = Modifier.width(valueStartWidth).size(19.dp)
                 )
                 Text(
@@ -885,7 +886,7 @@ private fun PasswordDashboardRecentRow(
                     Icon(
                         if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                         contentDescription = if (showPassword) "Hide password" else "Show password",
-                        tint = palette.text,
+                        tint = categoryColor,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -898,7 +899,7 @@ private fun PasswordDashboardRecentRow(
                     Icon(
                         Icons.Outlined.ContentCopy,
                         contentDescription = "Copy password",
-                        tint = palette.muted,
+                        tint = categoryColor,
                         modifier = Modifier.size(19.dp)
                     )
                 }
@@ -915,7 +916,7 @@ private fun PasswordDashboardRecentRow(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            when (accessText) { "Personal" -> Icons.Outlined.Person; "Shared" -> Icons.Outlined.Groups; else -> Icons.Outlined.FavoriteBorder },
+                            when (accessText) { "Personal" -> Icons.Outlined.Person; "Shared" -> Icons.Outlined.People; else -> Icons.Outlined.FavoriteBorder },
                             contentDescription = null,
                             tint = accessColor,
                             modifier = Modifier.size(15.dp)
