@@ -175,6 +175,14 @@ fun PasswordManagerV2Screen(
     val spouseRecords = records.filter {
         it.scope == PasswordRecordV2.SCOPE_SHARED && it.ownerUid != memberUid
     }
+    val dashboardScopedRecords = records.filter { record ->
+        when (dashboardFilter) {
+            "Only Me" -> record.scope == PasswordRecordV2.SCOPE_PERSONAL
+            "Shared" -> record.scope == PasswordRecordV2.SCOPE_SHARED && record.ownerUid == memberUid
+            "Spouse" -> record.scope == PasswordRecordV2.SCOPE_SHARED && record.ownerUid != memberUid
+            else -> true
+        }
+    }
     val categoryDefinitions = listOf(
         "Web" to listOf("Web", "Email"),
         "Banking & Finance" to listOf("Banking", "Banking & Finance"),
@@ -195,19 +203,11 @@ fun PasswordManagerV2Screen(
         PasswordDashboardCategory(
             label = label,
             storedCategory = records.firstOrNull { it.category in aliases }?.category ?: aliases.first(),
-            count = records.count { it.category in aliases },
+            count = dashboardScopedRecords.count { it.category in aliases },
             icon = passwordCategoryIcon(label)
         )
     }
-    val visibleRecords = records
-        .filter { record ->
-            when (dashboardFilter) {
-                "Only Me" -> record.scope == PasswordRecordV2.SCOPE_PERSONAL
-                "Shared" -> record.scope == PasswordRecordV2.SCOPE_SHARED && record.ownerUid == memberUid
-                "Spouse" -> record.scope == PasswordRecordV2.SCOPE_SHARED && record.ownerUid != memberUid
-                else -> true
-            }
-        }
+    val visibleRecords = dashboardScopedRecords
         .filter { selectedCategory == "All" || it.category == selectedCategory }
         .filter {
             search.isBlank() ||
@@ -302,10 +302,10 @@ fun PasswordManagerV2Screen(
                         selectedCategory = "All"
                         showAllPasswords = false
                     },
-                    totalCount = records.size,
-                    onlyMeCount = onlyMeRecords.size,
-                    sharedCount = sharedRecords.size,
-                    spouseCount = spouseRecords.size,
+                    totalCount = dashboardScopedRecords.size,
+                    onlyMeCount = if (dashboardFilter == "All" || dashboardFilter == "Only Me") onlyMeRecords.size else 0,
+                    sharedCount = if (dashboardFilter == "All" || dashboardFilter == "Shared") sharedRecords.size else 0,
+                    spouseCount = if (dashboardFilter == "All" || dashboardFilter == "Spouse") spouseRecords.size else 0,
                     palette = dashboardPalette
                 )
                 Spacer(Modifier.height(24.dp))
