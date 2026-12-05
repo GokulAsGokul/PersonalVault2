@@ -1855,7 +1855,11 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     color = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold)
-                            } else if (!recycleBin) {
+                            }
+                        }
+                    }
+                }
+            } else if (!recycleBin) {
 
                 item(key = "ownership_filters") {
                     val filters = listOf(
