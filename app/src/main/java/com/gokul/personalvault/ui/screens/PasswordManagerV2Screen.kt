@@ -608,16 +608,10 @@ private fun PasswordDashboardSummaryPanel(
 ) {
     val dark = palette.background.luminance() < 0.5f
     val filters = listOf(
-        Triple("All", Icons.Outlined.SelectAll, 0),
-        Triple("Only Me", Icons.Outlined.Person, 1),
-        Triple("Shared", Icons.Outlined.People, 2),
-        Triple("Spouse", Icons.Outlined.FavoriteBorder, 3)
-    )
-    val metrics = listOf(
-        Triple("Total", totalCount, 0),
-        Triple("Only Me", onlyMeCount, 1),
-        Triple("Shared", sharedCount, 2),
-        Triple("Spouse", spouseCount, 3)
+        Triple("All", Icons.Outlined.SelectAll, totalCount),
+        Triple("Only Me", Icons.Outlined.Person, onlyMeCount),
+        Triple("Shared", Icons.Outlined.People, sharedCount),
+        Triple("Spouse", Icons.Outlined.FavoriteBorder, spouseCount)
     )
     Surface(
         modifier = Modifier.fillMaxWidth().border(
@@ -628,67 +622,74 @@ private fun PasswordDashboardSummaryPanel(
         shape = RoundedCornerShape(28.dp),
         color = palette.panel
     ) {
-        Column(
-            modifier = Modifier.padding(11.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(9.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                filters.forEach { (label, icon, index) ->
-                    val tile = passwordDashboardTile(index, dark)
-                    val selected = selectedFilter == label
-                    Surface(
-                        modifier = Modifier.weight(1f).height(68.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .clickable(
-                                indication = ripple(bounded = true, color = tile.foreground),
-                                interactionSource = remember { MutableInteractionSource() }
-                            ) { onFilterSelected(label) },
-                        shape = RoundedCornerShape(20.dp),
-                        color = tile.background,
-                        border = androidx.compose.foundation.BorderStroke(
-                            if (selected) 2.dp else 1.dp,
-                            if (selected) tile.foreground else tile.foreground.copy(alpha = 0.18f)
-                        ),
-                        shadowElevation = if (selected) 3.dp else 0.dp
+            filters.forEachIndexed { index, (label, icon, count) ->
+                val tile = passwordDashboardTile(index, dark)
+                val selected = selectedFilter == label
+                val shape = RoundedCornerShape(20.dp)
+                Surface(
+                    modifier = Modifier.weight(1f).height(132.dp)
+                        .clip(shape)
+                        .clickable(
+                            indication = ripple(bounded = true, color = tile.foreground),
+                            interactionSource = remember { MutableInteractionSource() }
+                        ) { onFilterSelected(label) },
+                    shape = shape,
+                    color = tile.background,
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (selected) 2.dp else 1.dp,
+                        if (selected) tile.foreground else tile.foreground.copy(alpha = 0.32f)
+                    ),
+                    shadowElevation = if (selected) 3.dp else 0.dp
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                        Icon(
+                            icon,
+                            contentDescription = null,
+                            tint = tile.foreground,
+                            modifier = Modifier.size(25.dp)
+                        )
+                        Text(
+                            label,
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(50),
+                            color = tile.foreground.copy(alpha = if (dark) 0.18f else 0.14f),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp, tile.foreground.copy(alpha = 0.55f)
+                            )
                         ) {
-                            Icon(icon, contentDescription = null, tint = tile.foreground,
-                                modifier = Modifier.size(22.dp))
-                            Spacer(Modifier.height(4.dp))
-                            Text(label, color = if (selected) tile.foreground else palette.text,
-                                style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                        }
-                    }
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                metrics.forEach { (label, count, index) ->
-                    val tile = passwordDashboardTile(if (index == 1) 4 else index, dark)
-                    Surface(
-                        modifier = Modifier.weight(1f).height(88.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        color = tile.background
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            val metricIcon = when (index) {
-                                0 -> Icons.Outlined.Key
-                                1 -> Icons.Outlined.Person
-                                2 -> Icons.Outlined.People
-                                else -> Icons.Outlined.FavoriteBorder
+                            Column(
+                                modifier = Modifier.padding(vertical = 5.dp, horizontal = 2.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(1.dp)
+                            ) {
+                                Text(
+                                    count.toString(),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    if (index == 0) "Total" else "Items",
+                                    color = Color.White.copy(alpha = 0.92f),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1
+                                )
                             }
-                            Icon(metricIcon, contentDescription = null, tint = tile.foreground,
-                                modifier = Modifier.size(21.dp))
-                            Text(count.toString(), color = palette.text,
-                                fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.titleMedium)
-                            Text(label, color = palette.muted,
-                                style = MaterialTheme.typography.labelSmall, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         }
                     }
                 }
