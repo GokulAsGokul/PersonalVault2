@@ -987,7 +987,6 @@ private fun PasswordDashboardRecentRow(
                         )
                     }
                 }
-                Spacer(Modifier.weight(1f))
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = strengthColors.first
