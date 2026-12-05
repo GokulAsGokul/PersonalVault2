@@ -826,12 +826,17 @@ private fun PasswordDashboardRecentRow(
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
                 )
-                Icon(
-                    Icons.Outlined.Favorite,
-                    contentDescription = "Favourite",
-                    tint = favoriteColor,
-                    modifier = Modifier.size(22.dp)
-                )
+                Box(
+                    modifier = Modifier.size(30.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Outlined.Favorite,
+                        contentDescription = "Favourite",
+                        tint = favoriteColor,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
