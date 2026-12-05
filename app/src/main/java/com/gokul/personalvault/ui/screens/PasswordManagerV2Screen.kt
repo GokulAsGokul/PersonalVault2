@@ -1116,6 +1116,7 @@ private fun PasswordAddDialog(
                     value = password,
                     onValueChange = { password = it.take(25); passwordError = "" },
                     label = { Text("Password *") },
+                    shape = RoundedCornerShape(16.dp),
                     supportingText = { Text("${password.length}/25") },
                     isError = passwordError.isNotBlank(),
                     singleLine = true,
@@ -1152,6 +1153,7 @@ private fun PasswordAddDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Category") },
+                    shape = RoundedCornerShape(16.dp),
                         trailingIcon = {
                             ExposedDropdownMenuDefaults.TrailingIcon(
                                 categoryExpanded
@@ -1203,6 +1205,7 @@ private fun PasswordAddDialog(
                                 customCategoryError = ""
                             },
                             label = { Text("New category") },
+                    shape = RoundedCornerShape(16.dp),
                             singleLine = true,
                             isError = customCategoryError.isNotBlank(),
                             supportingText = {
@@ -1230,6 +1233,7 @@ private fun PasswordAddDialog(
                     value = notes,
                     onValueChange = { notes = it.take(30) },
                     label = { Text("Notes") },
+                    shape = RoundedCornerShape(16.dp),
                     supportingText = { Text("${notes.length}/30") },
                     minLines = 2,
                     maxLines = 3,
