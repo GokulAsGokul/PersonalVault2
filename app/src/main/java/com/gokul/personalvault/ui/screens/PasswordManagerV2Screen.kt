@@ -400,7 +400,7 @@ fun PasswordManagerV2Screen(
                                         shape = RoundedCornerShape(20.dp)
                                     ),
                                 shape = RoundedCornerShape(20.dp),
-                                color = if (dark) dashboardPalette.surface else Color(0xFFFBF7FF)
+                                color = dashboardPalette.surface
                             ) {
                                 PasswordDashboardRecentRow(
                                     record = record,
