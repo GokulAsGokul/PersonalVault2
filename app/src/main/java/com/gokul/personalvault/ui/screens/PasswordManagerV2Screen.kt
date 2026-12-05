@@ -742,18 +742,15 @@ private fun PasswordDashboardCategoryCard(
     }
     val tile = passwordDashboardTile(index, dark)
     Surface(
-        modifier = modifier.heightIn(min = 64.dp)
-            .border(
-                width = if (selected) 1.5.dp else 1.dp,
-                color = if (selected) palette.accent else palette.line,
-                shape = RoundedCornerShape(18.dp)
-            )
+        modifier = modifier
+            .heightIn(min = 64.dp)
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         color = palette.surface
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(Modifier.size(36.dp), shape = RoundedCornerShape(11.dp), color = tile.background) {
