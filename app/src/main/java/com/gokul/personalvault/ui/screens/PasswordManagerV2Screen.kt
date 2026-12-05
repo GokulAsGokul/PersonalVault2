@@ -595,11 +595,11 @@ private fun passwordDashboardTile(index: Int, dark: Boolean): PasswordDashboardT
         PasswordDashboardTile(Color(0xFF402033), Color(0xFFF19BC4)),
         PasswordDashboardTile(Color(0xFF1D304B), Color(0xFF8EBEFF))
     ) else listOf(
-        PasswordDashboardTile(Color(0xFFF0E8FD), Color(0xFF6F35D5)),
-        PasswordDashboardTile(Color(0xFFE3F5E8), Color(0xFF27844C)),
-        PasswordDashboardTile(Color(0xFFFFF0E5), Color(0xFFC56A2A)),
-        PasswordDashboardTile(Color(0xFFFBE8F2), Color(0xFFC04485)),
-        PasswordDashboardTile(Color(0xFFE5F0FF), Color(0xFF2E6FBA))
+        PasswordDashboardTile(Color(0xFFF0E5FF), Color(0xFF7136B8)),
+        PasswordDashboardTile(Color(0xFFE7F7E9), Color(0xFF269B52)),
+        PasswordDashboardTile(Color(0xFFFFEEE5), Color(0xFFEF7B35)),
+        PasswordDashboardTile(Color(0xFFFCE8F5), Color(0xFFD63384)),
+        PasswordDashboardTile(Color(0xFFE3F0FF), Color(0xFF2875D0))
     )
     return colors[index.coerceIn(0, colors.lastIndex)]
 }
