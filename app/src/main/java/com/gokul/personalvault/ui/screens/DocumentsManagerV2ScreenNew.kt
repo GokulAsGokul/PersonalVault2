@@ -1450,7 +1450,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         },
                                         trailingIcon = {
                                             Icon(Icons.Outlined.ChevronRight, null,
-                                                tint = if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0))
+                                                tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
                                         },
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                         onClick = {
@@ -1482,17 +1482,17 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         leadingIcon = {
                                             Box(
                                                 Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
-                                                    .background(if (isDarkUi) Color(0xFF49315F) else Color(0xFFEDE1FA)),
+                                                    .background(if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9)),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(Icons.Outlined.FolderOpen, null,
-                                                    tint = if (isDarkUi) Color(0xFFD8B7FF) else Color(0xFF7542A5),
+                                                    tint = if (isDarkUi) Color(0xFF83D7A1) else Color(0xFF269B52),
                                                     modifier = Modifier.size(22.dp))
                                             }
                                         },
                                         trailingIcon = {
                                             Icon(Icons.Outlined.ChevronRight, null,
-                                                tint = if (isDarkUi) Color(0xFFD8B7FF) else Color(0xFF7542A5))
+                                                tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
                                         },
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                         onClick = {
@@ -1520,17 +1520,17 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         leadingIcon = {
                                             Box(
                                                 Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
-                                                    .background(if (isDarkUi) Color(0xFF49315F) else Color(0xFFEDE1FA)),
+                                                    .background(if (isDarkUi) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(Icons.Outlined.GridView, null,
-                                                    tint = if (isDarkUi) Color(0xFFD8B7FF) else Color(0xFF7542A5),
+                                                    tint = if (isDarkUi) Color(0xFFF2A36B) else Color(0xFFEF7B35),
                                                     modifier = Modifier.size(22.dp))
                                             }
                                         },
                                         trailingIcon = {
                                             Icon(Icons.Outlined.ChevronRight, null,
-                                                tint = if (isDarkUi) Color(0xFFD8B7FF) else Color(0xFF7542A5))
+                                                tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
                                         },
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                         onClick = {
