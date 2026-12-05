@@ -744,6 +744,7 @@ private fun PasswordDashboardCategoryCard(
     Surface(
         modifier = modifier
             .heightIn(min = 64.dp)
+            .border(1.dp, palette.line, RoundedCornerShape(18.dp))
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
