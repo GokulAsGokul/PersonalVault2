@@ -1252,7 +1252,7 @@ private fun PasswordAddDialog(
                             supportingText = {
                                 Text(customCategoryError.ifBlank { customCategory.length.toString() + "/24" })
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                         )
                         TextButton(onClick = {
                             val clean = customCategory.trim()
