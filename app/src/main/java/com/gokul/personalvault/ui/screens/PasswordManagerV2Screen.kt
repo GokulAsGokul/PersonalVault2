@@ -282,7 +282,7 @@ fun PasswordManagerV2Screen(
                 .padding(padding)
                 .background(dashboardPalette.background)
                 .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 14.dp, bottom = 112.dp),
+            contentPadding = PaddingValues(top = 14.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             if (searchExpanded) {
