@@ -859,7 +859,7 @@ private fun PasswordDashboardRecentRow(
                             Icons.Outlined.ContentCopy,
                             contentDescription = "Copy username",
                             tint = categoryColor,
-                            modifier = Modifier.size(17.dp)
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 }
