@@ -392,7 +392,13 @@ fun PasswordManagerV2Screen(
                     ) {
                         recentRecords.forEach { record ->
                             Surface(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(
+                                        width = 1.dp,
+                                        color = dashboardPalette.line,
+                                        shape = RoundedCornerShape(20.dp)
+                                    ),
                                 shape = RoundedCornerShape(20.dp),
                                 color = dashboardPalette.surface
                             ) {
