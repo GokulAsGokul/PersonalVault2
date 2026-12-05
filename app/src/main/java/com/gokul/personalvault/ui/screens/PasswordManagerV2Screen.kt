@@ -848,19 +848,29 @@ private fun PasswordDashboardRecentRow(
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
                 )
-                if (record.username.isNotBlank()) {
-                    IconButton(
-                        onClick = {
-                            clipboard.setPrimaryClip(ClipData.newPlainText("Username", record.username))
-                        },
-                        modifier = Modifier.size(30.dp)
-                    ) {
-                        Icon(
-                            Icons.Outlined.ContentCopy,
-                            contentDescription = "Copy username",
-                            tint = categoryColor,
-                            modifier = Modifier.size(19.dp)
-                        )
+                // Reserve the same two action slots as the password row so the
+                // username copy icon aligns exactly with the password copy icon.
+                Row(
+                    modifier = Modifier.width(60.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (record.username.isNotBlank()) {
+                        IconButton(
+                            onClick = {
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Username", record.username))
+                            },
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                Icons.Outlined.ContentCopy,
+                                contentDescription = "Copy username",
+                                tint = categoryColor,
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
+                    } else {
+                        Spacer(Modifier.size(30.dp))
                     }
                 }
             }
