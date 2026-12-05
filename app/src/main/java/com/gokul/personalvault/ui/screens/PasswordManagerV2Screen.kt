@@ -783,19 +783,27 @@ private fun PasswordDashboardRecentRow(
         record.ownerUid == memberUid -> "Shared"
         else -> "Spouse"
     }
-    val accessColor = if (dark) Color(0xFF83D7A1) else Color(0xFF08785C)
-    val accessContainer = if (dark) Color(0xFF1D3A2C) else Color(0xFFE4F7EE)
-    val categoryColor = if (dark) Color(0xFFCBA6FF) else Color(0xFF6841B8)
-    val categoryContainer = if (dark) Color(0xFF302344) else Color(0xFFF1E9FF)
-    val favoriteColor = if (dark) Color(0xFFF19BC4) else Color(0xFFB83280)
+    val accessColor = when (accessText) {
+        "Personal" -> if (dark) Color(0xFF8FE0A7) else Color(0xFF21834A)
+        "Shared" -> if (dark) Color(0xFFD2A8FF) else Color(0xFF7136B8)
+        else -> if (dark) Color(0xFFF19BC4) else Color(0xFFD63384)
+    }
+    val accessContainer = when (accessText) {
+        "Personal" -> if (dark) Color(0xFF1D3A2C) else Color(0xFFE4F5E9)
+        "Shared" -> if (dark) Color(0xFF352347) else Color(0xFFF0E5FF)
+        else -> if (dark) Color(0xFF402033) else Color(0xFFFCE8F5)
+    }
+    val categoryColor = if (dark) Color(0xFFD2A8FF) else Color(0xFF7136B8)
+    val categoryContainer = if (dark) Color(0xFF352347) else Color(0xFFF0E5FF)
+    val favoriteColor = Color(0xFFB45BCE)
     val strength = remember(record.password) { evaluatePasswordStrength(record.password) }
-    val valueStartWidth = 24.dp
+    val valueStartWidth = 32.dp
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 0.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -814,7 +822,7 @@ private fun PasswordDashboardRecentRow(
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    Icons.Filled.Favorite,
+                    Icons.Outlined.Favorite,
                     contentDescription = "Favourite",
                     tint = favoriteColor,
                     modifier = Modifier.size(22.dp)
@@ -886,7 +894,7 @@ private fun PasswordDashboardRecentRow(
                     Icon(
                         Icons.Outlined.ContentCopy,
                         contentDescription = "Copy password",
-                        tint = palette.text,
+                        tint = palette.muted,
                         modifier = Modifier.size(19.dp)
                     )
                 }
@@ -897,13 +905,13 @@ private fun PasswordDashboardRecentRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                Surface(shape = RoundedCornerShape(50), color = accessContainer) {
+                Surface(shape = RoundedCornerShape(10.dp), color = accessContainer) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            if (accessText == "Personal") Icons.Outlined.Person else Icons.Outlined.People,
+                            when (accessText) { "Personal" -> Icons.Outlined.Person; "Shared" -> Icons.Outlined.Groups; else -> Icons.Outlined.FavoriteBorder },
                             contentDescription = null,
                             tint = accessColor,
                             modifier = Modifier.size(15.dp)
@@ -912,12 +920,12 @@ private fun PasswordDashboardRecentRow(
                         Text(
                             accessText,
                             color = accessColor,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
-                Surface(shape = RoundedCornerShape(50), color = categoryContainer) {
+                Surface(shape = RoundedCornerShape(10.dp), color = categoryContainer) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
