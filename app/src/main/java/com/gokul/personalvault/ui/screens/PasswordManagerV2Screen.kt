@@ -802,6 +802,13 @@ private fun PasswordDashboardRecentRow(
     val categoryContainer = if (dark) Color(0xFF352347) else Color(0xFFF0E5FF)
     val favoriteColor = Color(0xFFB45BCE)
     val strength = remember(record.password) { evaluatePasswordStrength(record.password) }
+    val strengthColors = when (strength) {
+        PasswordStrengthLevel.VERY_WEAK -> if (dark) Color(0xFF4A2028) to Color(0xFFFF8A9A) else Color(0xFFFCE8EB) to Color(0xFFC52F45)
+        PasswordStrengthLevel.WEAK -> if (dark) Color(0xFF4A3020) to Color(0xFFFFB36B) else Color(0xFFFFF0E1) to Color(0xFFB96516)
+        PasswordStrengthLevel.FAIR -> if (dark) Color(0xFF493D1C) to Color(0xFFFFD76A) else Color(0xFFFFF6D9) to Color(0xFF94700A)
+        PasswordStrengthLevel.STRONG -> if (dark) Color(0xFF1D3A2C) to Color(0xFF83D7A1) else Color(0xFFE3F5E8) to Color(0xFF27844C)
+        PasswordStrengthLevel.VERY_STRONG -> if (dark) Color(0xFF1D304B) to Color(0xFF8EBEFF) else Color(0xFFE7F0FF) to Color(0xFF3269B2)
+    }
     val valueStartWidth = 32.dp
 
     Column(
@@ -812,12 +819,17 @@ private fun PasswordDashboardRecentRow(
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    passwordCategoryIcon(record.category),
-                    contentDescription = "Website or app",
-                    tint = categoryColor,
-                    modifier = Modifier.width(valueStartWidth).size(21.dp)
-                )
+                Box(
+                    modifier = Modifier.width(valueStartWidth).height(24.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Icon(
+                        passwordCategoryIcon(record.category),
+                        contentDescription = "Website or app",
+                        tint = categoryColor,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
                 Text(
                     record.websiteApp,
                     color = palette.text,
@@ -840,12 +852,17 @@ private fun PasswordDashboardRecentRow(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Person,
-                    contentDescription = "Username",
-                    tint = categoryColor,
-                    modifier = Modifier.width(valueStartWidth).size(20.dp)
-                )
+                Box(
+                    modifier = Modifier.width(valueStartWidth).height(24.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Icon(
+                        Icons.Outlined.Person,
+                        contentDescription = "Username",
+                        tint = categoryColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
                 Text(
                     record.username.ifBlank { "No username" },
                     color = palette.muted,
@@ -881,12 +898,17 @@ private fun PasswordDashboardRecentRow(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Lock,
-                    contentDescription = "Password",
-                    tint = categoryColor,
-                    modifier = Modifier.width(valueStartWidth).size(19.dp)
-                )
+                Box(
+                    modifier = Modifier.width(valueStartWidth).height(24.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Icon(
+                        Icons.Outlined.Lock,
+                        contentDescription = "Password",
+                        tint = categoryColor,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
                 Text(
                     if (showPassword) record.password else "**********",
                     color = palette.text,
@@ -966,13 +988,25 @@ private fun PasswordDashboardRecentRow(
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.size(8.dp).background(strength.color, CircleShape))
-                Text(
-                    strength.label,
-                    color = palette.muted,
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1
-                )
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = strengthColors.first
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Box(Modifier.size(7.dp).background(strengthColors.second, CircleShape))
+                        Text(
+                            strength.label,
+                            color = strengthColors.second,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
     }
 }
