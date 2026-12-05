@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Groups
@@ -122,6 +123,7 @@ fun PasswordManagerV2Screen(
     var showAddDialog by remember {
         mutableStateOf(false)
     }
+    var showAddOptions by remember { mutableStateOf(false) }
     var recordToEdit by remember { mutableStateOf<PasswordRecordV2?>(null) }
     var recordToDelete by remember { mutableStateOf<PasswordRecordV2?>(null) }
 
@@ -254,13 +256,57 @@ fun PasswordManagerV2Screen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { showAddDialog = true },
-                containerColor = dashboardPalette.accent,
-                contentColor = dashboardPalette.onAccent,
-                shape = RoundedCornerShape(22.dp)
-            ) {
-                Icon(Icons.Outlined.Add, contentDescription = "Add password")
+            if (showAddOptions) {
+                Row(
+                    modifier = Modifier.padding(end = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            showAddOptions = false
+                            showAddDialog = true
+                        },
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (dashboardPalette.background.luminance() < 0.5f)
+                            Color(0xFF2B2135) else Color.White,
+                        shadowElevation = 4.dp
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                "Add Password",
+                                color = dashboardPalette.text,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Icon(Icons.Outlined.Key, null, tint = dashboardPalette.accent)
+                        }
+                    }
+                    FloatingActionButton(
+                        onClick = { showAddOptions = false },
+                        containerColor = dashboardPalette.accent,
+                        contentColor = dashboardPalette.onAccent,
+                        shape = CircleShape
+                    ) {
+                        Icon(Icons.Outlined.Close, contentDescription = "Close add actions")
+                    }
+                }
+            } else {
+                ExtendedFloatingActionButton(
+                    onClick = { showAddOptions = true },
+                    expanded = true,
+                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                    text = { Text("Add") },
+                    containerColor = dashboardPalette.accent,
+                    contentColor = dashboardPalette.onAccent,
+                    shape = RoundedCornerShape(18.dp)
+                )
             }
         }
     ) { padding ->
@@ -598,7 +644,7 @@ private fun PasswordDashboardSummaryPanel(
 ) {
     val dark = palette.background.luminance() < 0.5f
     val filters = listOf(
-        Triple("All", Icons.Outlined.Apps, 0),
+        Triple("All", Icons.Outlined.SelectAll, 0),
         Triple("Only Me", Icons.Outlined.Person, 1),
         Triple("Shared", Icons.Outlined.People, 2),
         Triple("Spouse", Icons.Outlined.FavoriteBorder, 3)
