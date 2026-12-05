@@ -1071,11 +1071,6 @@ private fun PasswordAddDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                 if (initialRecord == null) {
-                    Text(
-                        "Access",
-                        color = if (dialogDark) Color(0xFFD8C3EC) else Color(0xFF665477),
-                        style = MaterialTheme.typography.labelMedium
-                    )
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1138,6 +1133,11 @@ private fun PasswordAddDialog(
                     onValueChange = { website = it.take(30); websiteError = "" },
                     label = { Text("Website / App *") },
                     supportingText = { Text("${website.length}/30") },
+                    trailingIcon = {
+                        if (website.isNotEmpty()) IconButton(onClick = { website = ""; websiteError = "" }) {
+                            Icon(Icons.Outlined.Close, contentDescription = "Clear website")
+                        }
+                    },
                     isError = websiteError.isNotBlank(),
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
@@ -1149,6 +1149,11 @@ private fun PasswordAddDialog(
                     onValueChange = { username = it.take(35) },
                     label = { Text("Username / Email") },
                     supportingText = { Text("${username.length}/35") },
+                    trailingIcon = {
+                        if (username.isNotEmpty()) IconButton(onClick = { username = "" }) {
+                            Icon(Icons.Outlined.Close, contentDescription = "Clear username")
+                        }
+                    },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
@@ -1167,16 +1172,16 @@ private fun PasswordAddDialog(
                     else
                         PasswordVisualTransformation(),
                     trailingIcon = {
-                        IconButton(
-                            onClick = { showPassword = !showPassword }
-                        ) {
-                            Icon(
-                                if (showPassword)
-                                    Icons.Outlined.VisibilityOff
-                                else
-                                    Icons.Outlined.Visibility,
-                                null
-                            )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (password.isNotEmpty()) IconButton(onClick = { password = ""; passwordError = "" }) {
+                                Icon(Icons.Outlined.Close, contentDescription = "Clear password")
+                            }
+                            IconButton(onClick = { showPassword = !showPassword }) {
+                                Icon(
+                                    if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    contentDescription = if (showPassword) "Hide password" else "Show password"
+                                )
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
@@ -1204,6 +1209,7 @@ private fun PasswordAddDialog(
                         modifier = Modifier
                             .menuAnchor()
                             .fillMaxWidth()
+                            .heightIn(min = 56.dp)
                     )
 
                     ExposedDropdownMenu(
@@ -1277,8 +1283,13 @@ private fun PasswordAddDialog(
                     label = { Text("Notes") },
                     shape = RoundedCornerShape(16.dp),
                     supportingText = { Text("${notes.length}/50") },
-                    minLines = 2,
-                    maxLines = 3,
+                    minLines = 1,
+                    maxLines = 1,
+                    trailingIcon = {
+                        if (notes.isNotEmpty()) IconButton(onClick = { notes = "" }) {
+                            Icon(Icons.Outlined.Close, contentDescription = "Clear notes")
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 )
 
@@ -1311,7 +1322,7 @@ private fun PasswordAddDialog(
                     Text("Cancel", fontWeight = FontWeight.Medium)
                 }
                 Button(
-                    enabled = !saving,
+                    enabled = !saving && website.isNotBlank() && password.isNotBlank(),
                     onClick = {
                         websiteError = if (website.isBlank()) "Enter a website or app name." else ""
                         passwordError = if (password.isBlank()) "Enter the password." else ""
