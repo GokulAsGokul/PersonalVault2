@@ -617,37 +617,39 @@ private fun PasswordDashboardSummaryPanel(
     Surface(
         modifier = Modifier.fillMaxWidth().border(
             width = 1.5.dp,
-            color = if (dark) Color(0xFF40334F) else Color(0xFFE4D9F0),
-            shape = RoundedCornerShape(28.dp)
+            color = if (dark) Color(0xFF59436F) else Color(0xFFD8C5EA),
+            shape = RoundedCornerShape(30.dp)
         ),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(30.dp),
         color = palette.panel
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(9.dp),
-            horizontalArrangement = Arrangement.spacedBy(7.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             filters.forEachIndexed { index, (label, icon, count) ->
                 val tile = passwordDashboardTile(index, dark)
                 val selected = selectedFilter == label
-                val shape = RoundedCornerShape(20.dp)
+                val tileShape = RoundedCornerShape(25.dp)
                 Surface(
-                    modifier = Modifier.weight(1f).height(132.dp)
-                        .clip(shape)
+                    modifier = Modifier.weight(1f).height(126.dp)
+                        .clip(tileShape)
                         .clickable(
                             indication = ripple(bounded = true, color = tile.foreground),
                             interactionSource = remember { MutableInteractionSource() }
                         ) { onFilterSelected(label) },
-                    shape = shape,
+                    shape = tileShape,
                     color = tile.background,
                     border = androidx.compose.foundation.BorderStroke(
                         if (selected) 2.dp else 1.dp,
-                        if (selected) tile.foreground else tile.foreground.copy(alpha = 0.32f)
+                        if (selected) {
+                            if (dark) Color(0xFFE2B9FF) else tile.foreground
+                        } else tile.foreground.copy(alpha = 0.38f)
                     ),
-                    shadowElevation = if (selected) 3.dp else 0.dp
+                    shadowElevation = if (selected) 2.dp else 0.dp
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 10.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -655,39 +657,42 @@ private fun PasswordDashboardSummaryPanel(
                             icon,
                             contentDescription = null,
                             tint = tile.foreground,
-                            modifier = Modifier.size(25.dp)
+                            modifier = Modifier.size(31.dp)
                         )
                         Text(
                             label,
                             color = Color.White,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(50),
-                            color = tile.foreground.copy(alpha = if (dark) 0.18f else 0.14f),
+                            color = tile.foreground.copy(alpha = if (dark) 0.22f else 0.16f),
                             border = androidx.compose.foundation.BorderStroke(
-                                1.dp, tile.foreground.copy(alpha = 0.55f)
+                                1.dp, tile.foreground.copy(alpha = 0.58f)
                             )
                         ) {
-                            Column(
-                                modifier = Modifier.padding(vertical = 5.dp, horizontal = 2.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(1.dp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 5.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     count.toString(),
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleMedium
+                                    style = MaterialTheme.typography.titleLarge,
+                                    maxLines = 1
                                 )
+                                Spacer(Modifier.width(6.dp))
                                 Text(
                                     if (index == 0) "Total" else "Items",
-                                    color = Color.White.copy(alpha = 0.92f),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.labelLarge,
                                     maxLines = 1
                                 )
                             }
