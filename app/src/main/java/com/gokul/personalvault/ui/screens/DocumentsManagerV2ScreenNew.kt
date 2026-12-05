@@ -1730,6 +1730,11 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             modifier = Modifier.fillMaxWidth().padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
+                            val activeDashboardDocs = active.filter(dashboardScoped)
+                            val personalCount = activeDashboardDocs.count { it.scope != "SHARED" && it.ownerUid == memberUid }
+                            val sharedCount = activeDashboardDocs.count { it.scope == "SHARED" && it.ownerUid == memberUid }
+                            val spouseCount = activeDashboardDocs.count { it.scope == "SHARED" && it.ownerUid != memberUid }
+                            val storageLabel = formatDashboardStorageV2New(activeDashboardDocs.sumOf { it.sizeBytes })
                             val filters = listOf(
                                 Triple("ALL", "All", Icons.Outlined.SelectAll),
                                 Triple("ONLY_ME", "Only Me", Icons.Outlined.Person),
@@ -1758,87 +1763,99 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         "SPOUSE" -> if (isDarkUi) Color(0xFFF19BC4) else Color(0xFFD63384)
                                         else -> if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0)
                                     }
+                                    val count = when (value) {
+                                        "ALL" -> activeDashboardDocs.size
+                                        "ONLY_ME" -> personalCount
+                                        "SHARED" -> sharedCount
+                                        "SPOUSE" -> spouseCount
+                                        else -> deleted.size
+                                    }
+                                    val countCaption = when (value) {
+                                        "ALL" -> if (count == 1) "Document" else "Documents"
+                                        else -> if (count == 1) "File" else "Files"
+                                    }
                                     Surface(
                                         modifier = Modifier.weight(1f)
-                                            .height(72.dp)
+                                            .height(122.dp)
                                             .clip(RoundedCornerShape(16.dp))
                                             .clickable(
                                                 indication = ripple(bounded = true, color = tileAccent),
                                                 interactionSource = remember { MutableInteractionSource() }
                                             ) {
-                                            if (value == "RECYCLE_BIN") {
-                                                recycleBin = true
-                                                category = "all"
-                                                currentFolderId = null
-                                                showAllDocuments = false
-                                                visibility = "ALL"
-                                            } else {
-                                                recycleBin = false
-                                                dashboardFilter = value
-                                                visibility = "ALL"
-                                                category = "all"
-                                                currentFolderId = null
-                                                showAllDocuments = false
-                                            }
-                                        },
+                                                if (value == "RECYCLE_BIN") {
+                                                    recycleBin = true
+                                                    category = "all"
+                                                    currentFolderId = null
+                                                    showAllDocuments = false
+                                                    visibility = "ALL"
+                                                } else {
+                                                    recycleBin = false
+                                                    dashboardFilter = value
+                                                    visibility = "ALL"
+                                                    category = "all"
+                                                    currentFolderId = null
+                                                    showAllDocuments = false
+                                                }
+                                            },
                                         shape = RoundedCornerShape(16.dp),
                                         color = tileBackground,
                                         border = androidx.compose.foundation.BorderStroke(
                                             if (selected) 2.dp else 1.dp,
-                                            if (selected) tileAccent else tileAccent.copy(alpha = 0.18f)
+                                            if (selected) tileAccent else tileAccent.copy(alpha = 0.24f)
                                         ),
                                         shadowElevation = if (selected) 3.dp else 0.dp
                                     ) {
                                         Column(
-                                            modifier = Modifier.fillMaxSize().padding(horizontal = 1.dp),
+                                            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.Center
                                         ) {
-                                            Icon(icon, contentDescription = null,
-                                                tint = tileAccent,
+                                            Icon(icon, contentDescription = null, tint = tileAccent,
                                                 modifier = Modifier.size(23.dp))
                                             Text(label,
                                                 color = if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1, softWrap = false)
+                                            Text(count.toString(),
+                                                color = if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536),
+                                                style = MaterialTheme.typography.titleLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1)
+                                            Text(countCaption,
+                                                color = if (isDarkUi) Color(0xFFF4EFFA).copy(alpha = 0.78f)
+                                                    else Color(0xFF211536).copy(alpha = 0.72f),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1, softWrap = false)
                                         }
                                     }
                                 }
                             }
-                            val personalCount = dashboardOverviewDocs.count { it.scope != "SHARED" && it.ownerUid == memberUid }
-                            val sharedCount = dashboardOverviewDocs.count { it.scope == "SHARED" && it.ownerUid == memberUid }
-                            val spouseCount = dashboardOverviewDocs.count { it.scope == "SHARED" && it.ownerUid != memberUid }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                DocumentDashboardStatCardV2New("Document", dashboardOverviewDocs.size.toString(),
-                                    Icons.Outlined.Description, Modifier.weight(1f),
-                                    if (isDarkUi) Color(0xFF302344) else Color(0xFFF0E5FF),
-                                    if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8),
-                                    if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536))
-                                DocumentDashboardStatCardV2New("Storage", formatDashboardStorageV2New(dashboardOverviewDocs.sumOf { it.sizeBytes }),
-                                    Icons.Outlined.Storage, Modifier.weight(1f),
-                                    if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF),
-                                    if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0),
-                                    if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536))
-                                DocumentDashboardStatCardV2New("Only Me", personalCount.toString(),
-                                    Icons.Outlined.Person, Modifier.weight(1f),
-                                    if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9),
-                                    if (isDarkUi) Color(0xFF83D7A1) else Color(0xFF269B52),
-                                    if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536))
-                                DocumentDashboardStatCardV2New("Shared", sharedCount.toString(),
-                                    Icons.Outlined.People, Modifier.weight(1f),
-                                    if (isDarkUi) Color(0xFF3D2A1F) else Color(0xFFFFEEE5),
-                                    if (isDarkUi) Color(0xFFF2A36B) else Color(0xFFEF7B35),
-                                    if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536))
-                                DocumentDashboardStatCardV2New("Spouse", spouseCount.toString(),
-                                    Icons.Outlined.FavoriteBorder, Modifier.weight(1f),
-                                    if (isDarkUi) Color(0xFF402033) else Color(0xFFFCE8F5),
-                                    if (isDarkUi) Color(0xFFF19BC4) else Color(0xFFD63384),
-                                    if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536))
-                            }
-                        }
-                    }
-                }
-            } else if (!recycleBin) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(if (isDarkUi) Color(0xFF292033) else Color(0xFFF0E9FA))
+                                    .border(
+                                        1.dp,
+                                        if (isDarkUi) Color(0xFF51415F) else Color(0xFFDCCEF0),
+                                        RoundedCornerShape(14.dp)
+                                    )
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Outlined.Storage, contentDescription = null,
+                                    tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8),
+                                    modifier = Modifier.size(21.dp))
+                                Spacer(Modifier.width(12.dp))
+                                Text("Storage Used",
+                                    modifier = Modifier.weight(1f),
+                                    color = if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Medium)
+                                Text(storageLabel,
+                                    color = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold)
+                            } else if (!recycleBin) {
 
                 item(key = "ownership_filters") {
                     val filters = listOf(
