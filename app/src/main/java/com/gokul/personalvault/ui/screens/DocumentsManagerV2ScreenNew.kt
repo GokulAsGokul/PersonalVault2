@@ -7560,9 +7560,9 @@ private fun FullScreenDocumentForm(
         }
     } else {
     Dialog(onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = compactDialog, decorFitsSystemWindows = false)) {
+        properties = DialogProperties(usePlatformDefaultWidth = !compactDialog, decorFitsSystemWindows = false)) {
         Surface(
-            modifier = (if (compactDialog) Modifier.fillMaxWidth().heightIn(max = 760.dp) else Modifier.fillMaxSize())
+            modifier = (if (compactDialog) Modifier.fillMaxWidth(0.92f).widthIn(max = 440.dp).heightIn(max = 760.dp) else Modifier.fillMaxSize())
                 .documentDialogWaveBackground(dark, doubleWaveFooter),
             color = Color.Transparent,
             shape = if (compactDialog) RoundedCornerShape(28.dp) else androidx.compose.ui.graphics.RectangleShape
