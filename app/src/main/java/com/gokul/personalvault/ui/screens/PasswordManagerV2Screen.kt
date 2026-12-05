@@ -1011,22 +1011,61 @@ private fun PasswordAddDialog(
         }
     }
 
-    AlertDialog(
-        onDismissRequest = {
-            if (!saving) onDismiss()
-        },
-        shape = RoundedCornerShape(28.dp),
-        containerColor = Color(0xFFFCFCFF),
-        title = { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(if (initialRecord == null) "Add Password" else "Edit Password", color = PvText, fontWeight = FontWeight.Bold); Text("Securely store your login details", color = PvMuted, style = MaterialTheme.typography.bodySmall) } },
-        text = {
+    val dialogDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Dialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.92f)
+                .widthIn(max = 440.dp)
+                .heightIn(max = 300.dp, max = 760.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .drawBehind {
+                    drawRect(if (dialogDark) Color(0xFF241B30) else Color(0xFFF8F3FF))
+                    val backWave = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(0f, size.height - 15.dp.toPx())
+                        cubicTo(size.width * 0.20f, size.height - 20.dp.toPx(), size.width * 0.39f, size.height - 11.dp.toPx(), size.width * 0.57f, size.height - 13.dp.toPx())
+                        cubicTo(size.width * 0.76f, size.height - 18.dp.toPx(), size.width * 0.90f, size.height - 19.dp.toPx(), size.width, size.height - 14.dp.toPx())
+                        lineTo(size.width, size.height); lineTo(0f, size.height); close()
+                    }
+                    val frontWave = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(0f, size.height - 7.dp.toPx())
+                        cubicTo(size.width * 0.20f, size.height - 12.dp.toPx(), size.width * 0.39f, size.height - 5.dp.toPx(), size.width * 0.57f, size.height - 6.dp.toPx())
+                        cubicTo(size.width * 0.76f, size.height - 10.dp.toPx(), size.width * 0.90f, size.height - 11.dp.toPx(), size.width, size.height - 6.dp.toPx())
+                        lineTo(size.width, size.height); lineTo(0f, size.height); close()
+                    }
+                    drawPath(backWave, if (dialogDark) Color(0xFF633184) else Color(0xFFD9B9F0))
+                    drawPath(frontWave, if (dialogDark) Color(0xFF9A49C5) else Color(0xFFE9D2FA))
+                },
+            color = Color.Transparent,
+            shape = RoundedCornerShape(28.dp)
+        ) {
             Column(
-                Modifier
-                    .fillMaxWidth()
-                    .offset(x = shake.value.dp)
-                    .heightIn(max = 560.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                Modifier.fillMaxWidth().imePadding()
+                    .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 32.dp)
             ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        if (initialRecord == null) "Add Password" else "Edit Password",
+                        color = if (dialogDark) Color(0xFFF7F0FF) else Color(0xFF281638),
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                    Text(
+                        "Securely store your login details",
+                        color = if (dialogDark) Color(0xFFC6B5D8) else Color(0xFF756780),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+                Column(
+                    Modifier.fillMaxWidth().offset(x = shake.value.dp)
+                        .heightIn(max = 560.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                 if (initialRecord == null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
@@ -1203,10 +1242,8 @@ private fun PasswordAddDialog(
                     )
                 }
             }
-        },
-        confirmButton = {
-            val dialogDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-            Row(
+                Spacer(Modifier.height(12.dp))
+                Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -1259,9 +1296,9 @@ private fun PasswordAddDialog(
                     }
                 }
             }
-        },
-        dismissButton = null
-    )
+            }
+        }
+    }
 }
 
 private enum class PasswordStrengthLevel(val label: String, val color: Color, val segments: Int) {
