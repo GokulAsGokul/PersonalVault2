@@ -7820,6 +7820,7 @@ private fun DocumentDashboardStatCardV2New(
         modifier = modifier.height(88.dp),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = cardColor),
+        border = androidx.compose.foundation.BorderStroke(1.dp, iconTint.copy(alpha = 0.28f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
@@ -7862,33 +7863,33 @@ private fun documentDisplayNameV2New(document: DocumentRecordV2): String {
 }
 
 @Composable
-private fun ScopeLabelV2New(scope: String, palette: DocPaletteV2New) {
-    val shared = scope == "SHARED"
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val background = if (shared) {
-        if (isDark) Color(0xFF352347) else Color(0xFFF0E5FF)
-    } else {
-        if (isDark) Color(0xFF1D3A2C) else Color(0xFFE4F5E9)
+private fun ScopeLabelV2New(scope: String, mine: Boolean, palette: DocPaletteV2New) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val accessText = when {
+        scope != "SHARED" -> "Personal"
+        mine -> "Shared"
+        else -> "Spouse"
     }
-    val foreground = if (shared) {
-        if (isDark) Color(0xFFD2A8FF) else Color(0xFF7136B8)
-    } else {
-        if (isDark) Color(0xFF8FE0A7) else Color(0xFF21834A)
+    val background = when (accessText) {
+        "Personal" -> if (dark) Color(0xFF1D3A2C) else Color(0xFFE4F5E9)
+        "Shared" -> if (dark) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)
+        else -> if (dark) Color(0xFF402033) else Color(0xFFFCE8F5)
+    }
+    val foreground = when (accessText) {
+        "Personal" -> if (dark) Color(0xFF8FE0A7) else Color(0xFF21834A)
+        "Shared" -> if (dark) Color(0xFFF2A36B) else Color(0xFFEF7B35)
+        else -> if (dark) Color(0xFFF19BC4) else Color(0xFFD63384)
     }
     Surface(shape = RoundedCornerShape(10.dp), color = background) {
-        Row(
-            Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Icon(
-                if (shared) Icons.Outlined.Groups else Icons.Outlined.Person,
-                contentDescription = null,
-                tint = foreground,
-                modifier = Modifier.size(14.dp)
-            )
-            Text(if (shared) "Shared" else "Personal",
-                style = MaterialTheme.typography.labelSmall,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(when (accessText) {
+                "Personal" -> Icons.Outlined.Person
+                "Shared" -> Icons.Outlined.People
+                else -> Icons.Outlined.FavoriteBorder
+            }, contentDescription = null, tint = foreground, modifier = Modifier.size(14.dp))
+            Text(accessText, style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold, color = foreground, maxLines = 1)
         }
     }
@@ -7936,7 +7937,7 @@ private fun DocumentDetailRowV2New(
 
 @Composable
 private fun ScopePillV2New(document: DocumentRecordV2, mine: Boolean, palette: DocPaletteV2New) {
-    ScopeLabelV2New(document.scope, palette)
+    ScopeLabelV2New(document.scope, mine, palette)
 }
 
 @Composable
@@ -8054,7 +8055,7 @@ private fun DocumentRowV2New(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(
-                                Icons.Outlined.FolderOpen,
+                                Icons.Outlined.LocalOffer,
                                 contentDescription = null,
                                 tint = if (dark) Color(0xFFD2A8FF) else Color(0xFF7136B8),
                                 modifier = Modifier.size(14.dp)
