@@ -1418,15 +1418,15 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             DropdownMenu(
                                 expanded = menuExpanded,
                                 onDismissRequest = { menuExpanded = false },
-                                modifier = Modifier.width(292.dp),
+                                modifier = Modifier.width(276.dp),
                                 shape = RoundedCornerShape(22.dp),
                                 containerColor = if (isDarkUi) Color(0xFF211B2B) else Color(0xFFFCF9FF),
                                 tonalElevation = 8.dp,
                                 shadowElevation = 12.dp
                             ) {
                                 Column(
-                                    Modifier.fillMaxWidth().padding(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    Modifier.fillMaxWidth().padding(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
                                     DropdownMenuItem(
                                         text = {
@@ -1440,7 +1440,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             }
                                         },
                                         leadingIcon = {
-                                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                                            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
                                                 .background(if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF)),
                                                 contentAlignment = Alignment.Center) {
                                                 Icon(Icons.Outlined.Delete, null,
@@ -1452,7 +1452,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             Icon(Icons.Outlined.ChevronRight, null,
                                                 tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
                                         },
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                         onClick = {
                                             menuExpanded = false
                                             recycleBin = true
@@ -1481,7 +1481,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         },
                                         leadingIcon = {
                                             Box(
-                                                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                                                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
                                                     .background(if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9)),
                                                 contentAlignment = Alignment.Center
                                             ) {
@@ -1494,7 +1494,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             Icon(Icons.Outlined.ChevronRight, null,
                                                 tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
                                         },
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                         onClick = {
                                             menuExpanded = false
                                             startCreateFolder()
@@ -1519,7 +1519,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         },
                                         leadingIcon = {
                                             Box(
-                                                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                                                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
                                                     .background(if (isDarkUi) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)),
                                                 contentAlignment = Alignment.Center
                                             ) {
@@ -1532,7 +1532,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             Icon(Icons.Outlined.ChevronRight, null,
                                                 tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
                                         },
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                         onClick = {
                                             menuExpanded = false
                                             manageCategories = true
