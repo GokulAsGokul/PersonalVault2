@@ -18,6 +18,8 @@ import androidx.compose.material.icons.outlined.Work
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.ripple.ripple
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
@@ -626,14 +628,18 @@ private fun PasswordDashboardSummaryPanel(
                     val selected = selectedFilter == label
                     Surface(
                         modifier = Modifier.weight(1f).height(68.dp)
-                            .then(
-                                if (selected) Modifier.border(
-                                    2.dp, palette.accent, RoundedCornerShape(20.dp)
-                                ) else Modifier
-                            )
-                            .clickable { onFilterSelected(label) },
+                            .clip(RoundedCornerShape(20.dp))
+                            .clickable(
+                                indication = ripple(bounded = true, color = tile.foreground),
+                                interactionSource = remember { MutableInteractionSource() }
+                            ) { onFilterSelected(label) },
                         shape = RoundedCornerShape(20.dp),
-                        color = tile.background
+                        color = tile.background,
+                        border = androidx.compose.foundation.BorderStroke(
+                            if (selected) 2.dp else 1.dp,
+                            if (selected) tile.foreground else tile.foreground.copy(alpha = 0.18f)
+                        ),
+                        shadowElevation = if (selected) 3.dp else 0.dp
                     ) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
