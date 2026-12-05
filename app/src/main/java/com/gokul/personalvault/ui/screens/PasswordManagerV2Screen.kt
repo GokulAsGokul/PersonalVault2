@@ -312,10 +312,11 @@ fun PasswordManagerV2Screen(
                         selectedCategory = "All"
                         showAllPasswords = false
                     },
-                    totalCount = dashboardScopedRecords.size,
-                    onlyMeCount = if (dashboardFilter == "All" || dashboardFilter == "Only Me") onlyMeRecords.size else 0,
-                    sharedCount = if (dashboardFilter == "All" || dashboardFilter == "Shared") sharedRecords.size else 0,
-                    spouseCount = if (dashboardFilter == "All" || dashboardFilter == "Spouse") spouseRecords.size else 0,
+                    // Summary counts always represent the full vault and do not change with the active filter.
+                    totalCount = records.size,
+                    onlyMeCount = onlyMeRecords.size,
+                    sharedCount = sharedRecords.size,
+                    spouseCount = spouseRecords.size,
                     palette = dashboardPalette
                 )
                 Spacer(Modifier.height(24.dp))
