@@ -770,26 +770,210 @@ private fun PasswordDashboardRecentRow(
     palette: PasswordDashboardPalette,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically
+    var showPassword by rememberSaveable(record.id) { mutableStateOf(false) }
+    LaunchedEffect(showPassword) {
+        if (showPassword) {
+            kotlinx.coroutines.delay(15_000L)
+            showPassword = false
+        }
+    }
+    val context = LocalContext.current
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    val dark = palette.background.luminance() < 0.5f
+    val accessLabel = when {
+        !record.isShared -> "Personal"
+        record.ownerUid == record.id && record.ownerUid.isBlank() -> "Shared"
+        else -> if (record.ownerUid == "___") "Shared" else "Shared"
+    }
+    val accessText = when {
+        !record.isShared -> "Personal"
+        else -> "Shared"
+    }
+    val accessColor = if (dark) Color(0xFF83D7A1) else Color(0xFF08785C)
+    val accessContainer = if (dark) Color(0xFF1D3A2C) else Color(0xFFE4F7EE)
+    val categoryColor = if (dark) Color(0xFFCBA6FF) else Color(0xFF6841B8)
+    val categoryContainer = if (dark) Color(0xFF302344) else Color(0xFFF1E9FF)
+    val strength = remember(record.password) { evaluatePasswordStrength(record.password) }
+    val shape = RoundedCornerShape(18.dp)
+
+    Surface(
+        modifier = Modifier.fillMaxWidth().border(1.dp, palette.line, shape),
+        shape = shape,
+        color = palette.surface,
+        shadowElevation = if (dark) 0.dp else 1.dp
     ) {
-        Surface(Modifier.size(42.dp), shape = RoundedCornerShape(13.dp), color = palette.panel) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Key, contentDescription = null, tint = palette.accent,
-                    modifier = Modifier.size(23.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    modifier = Modifier.size(42.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (dark) Color(0xFF302344) else Color(0xFFEDE5FF)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            passwordCategoryIcon(record.category),
+                            contentDescription = record.category,
+                            tint = categoryColor,
+                            modifier = Modifier.size(23.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.width(1.dp).height(38.dp).background(palette.line))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        record.websiteApp,
+                        color = palette.text,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            record.username.ifBlank { "No username" },
+                            color = palette.muted,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (record.username.isNotBlank()) {
+                            IconButton(
+                                onClick = {
+                                    clipboard.setPrimaryClip(ClipData.newPlainText("Username", record.username))
+                                },
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Icon(
+                                    Icons.Outlined.ContentCopy,
+                                    contentDescription = "Copy username",
+                                    tint = palette.muted,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                Icon(
+                    Icons.Outlined.FavoriteBorder,
+                    contentDescription = "Favourite",
+                    tint = if (dark) Color(0xFFF19BC4) else Color(0xFFB83280),
+                    modifier = Modifier.size(25.dp)
+                )
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Outlined.Lock,
+                    contentDescription = null,
+                    tint = palette.muted,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (showPassword) record.password else "••••••••••••",
+                    color = palette.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(
+                    onClick = { showPassword = !showPassword },
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Icon(
+                        if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = if (showPassword) "Hide password" else "Show password",
+                        tint = palette.text,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+                Spacer(Modifier.width(5.dp))
+                Surface(
+                    modifier = Modifier.size(42.dp).clickable {
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Password", record.password))
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (dark) palette.panel else Color(0xFFF4F1FA),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.line)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Outlined.ContentCopy,
+                            contentDescription = "Copy password",
+                            tint = palette.text,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = accessContainer
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            if (accessText == "Personal") Icons.Outlined.Person else Icons.Outlined.People,
+                            contentDescription = null,
+                            tint = accessColor,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            accessText,
+                            color = accessColor,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = categoryContainer
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Outlined.ShoppingCart,
+                            contentDescription = null,
+                            tint = categoryColor,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            record.category,
+                            color = categoryColor,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier.size(8.dp).background(strength.color, CircleShape)
+                )
+                Text(
+                    strength.label,
+                    color = palette.muted,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1
+                )
             }
         }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(record.websiteApp, color = palette.text, fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-            Text(record.username.ifBlank { "No username" }, color = palette.muted,
-                style = MaterialTheme.typography.bodySmall, maxLines = 1)
-        }
-        Icon(Icons.Outlined.MoreVert, contentDescription = "Password details",
-            tint = palette.muted, modifier = Modifier.size(20.dp))
     }
 }
 
