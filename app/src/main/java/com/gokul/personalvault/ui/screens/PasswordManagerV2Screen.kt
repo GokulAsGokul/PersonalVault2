@@ -1070,24 +1070,63 @@ private fun PasswordAddDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                 if (initialRecord == null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = recordScope ==
-                                PasswordRecordV2.SCOPE_PERSONAL,
-                        onClick = {
-                            recordScope = PasswordRecordV2.SCOPE_PERSONAL
-                        },
-                        label = { Text("Personal") }
+                    Text(
+                        "Access",
+                        color = if (dialogDark) Color(0xFFD8C3EC) else Color(0xFF665477),
+                        style = MaterialTheme.typography.labelMedium
                     )
-
-                    FilterChip(
-                        selected = recordScope ==
-                                PasswordRecordV2.SCOPE_SHARED,
-                        onClick = {
-                            recordScope = PasswordRecordV2.SCOPE_SHARED
-                        },
-                        label = { Text("Shared") }
-                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        listOf(
+                            PasswordRecordV2.SCOPE_PERSONAL to "Personal",
+                            PasswordRecordV2.SCOPE_SHARED to "Shared"
+                        ).forEach { (value, label) ->
+                            val selected = recordScope == value
+                            val selectorShape = RoundedCornerShape(16.dp)
+                            Row(
+                                Modifier.weight(1f).height(56.dp)
+                                    .clip(selectorShape)
+                                    .background(
+                                        if (selected) {
+                                            if (dialogDark) Color(0xFF302344) else Color(0xFFF0E5FA)
+                                        } else {
+                                            if (dialogDark) Color(0xFF241B30) else Color(0xFFFBF8FE)
+                                        }
+                                    )
+                                    .border(
+                                        1.dp,
+                                        if (selected) {
+                                            if (dialogDark) Color(0xFFCBA6FF) else Color(0xFF9137D7)
+                                        } else {
+                                            if (dialogDark) Color(0xFF51445F) else Color(0xFFD8C9E5)
+                                        },
+                                        selectorShape
+                                    )
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = ripple(color = Color(0xFFD9B5FF))
+                                    ) { recordScope = value }
+                                    .padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    if (value == PasswordRecordV2.SCOPE_PERSONAL) Icons.Outlined.Person else Icons.Outlined.People,
+                                    contentDescription = null,
+                                    tint = if (dialogDark) Color(0xFFCBA6FF) else Color(0xFF9137D7),
+                                    modifier = Modifier.size(19.dp)
+                                )
+                                Spacer(Modifier.width(7.dp))
+                                Text(
+                                    label,
+                                    color = if (dialogDark) Color(0xFFF7F1FF) else Color(0xFF281638),
+                                    fontSize = 14.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                                )
+                            }
+                        }
                     }
                 } else {
                     ScopeTagV2(recordScope)
@@ -1101,7 +1140,7 @@ private fun PasswordAddDialog(
                     isError = websiteError.isNotBlank(),
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 )
 
                 OutlinedTextField(
@@ -1111,7 +1150,7 @@ private fun PasswordAddDialog(
                     supportingText = { Text("${username.length}/35") },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 )
 
                 OutlinedTextField(
@@ -1139,7 +1178,7 @@ private fun PasswordAddDialog(
                             )
                         }
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 )
 
                 if (password.isNotBlank()) PasswordStrengthIndicator(password)
@@ -1196,7 +1235,7 @@ private fun PasswordAddDialog(
 
                 if (addingCustomCategory) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -1233,13 +1272,13 @@ private fun PasswordAddDialog(
 
                 OutlinedTextField(
                     value = notes,
-                    onValueChange = { notes = it.take(30) },
+                    onValueChange = { notes = it.take(50) },
                     label = { Text("Notes") },
                     shape = RoundedCornerShape(16.dp),
-                    supportingText = { Text("${notes.length}/30") },
+                    supportingText = { Text("${notes.length}/50") },
                     minLines = 2,
                     maxLines = 3,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 )
 
                 if (error.isNotBlank()) {
@@ -1251,7 +1290,7 @@ private fun PasswordAddDialog(
             }
                 Spacer(Modifier.height(12.dp))
                 Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
