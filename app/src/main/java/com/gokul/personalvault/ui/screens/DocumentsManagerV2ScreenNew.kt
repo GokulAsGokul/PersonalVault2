@@ -1770,8 +1770,8 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     }
                                     Surface(
                                         modifier = Modifier.weight(1f)
-                                            .height(122.dp)
-                                            .clip(RoundedCornerShape(16.dp))
+                                            .height(92.dp)
+                                            .clip(RoundedCornerShape(23.dp))
                                             .clickable(
                                                 indication = ripple(bounded = true, color = tileAccent),
                                                 interactionSource = remember { MutableInteractionSource() }
@@ -1783,7 +1783,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                 currentFolderId = null
                                                 showAllDocuments = false
                                             },
-                                        shape = RoundedCornerShape(16.dp),
+                                        shape = RoundedCornerShape(23.dp),
                                         color = tileBackground,
                                         border = androidx.compose.foundation.BorderStroke(
                                             if (selected) 2.dp else 1.dp,
@@ -1792,12 +1792,12 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         shadowElevation = if (selected) 3.dp else 0.dp
                                     ) {
                                         Column(
-                                            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 8.dp),
+                                            modifier = Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 6.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center
+                                            verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically)
                                         ) {
                                             Icon(icon, contentDescription = null, tint = tileAccent,
-                                                modifier = Modifier.size(23.dp))
+                                                modifier = Modifier.size(25.dp))
                                             Text(label,
                                                 color = if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536),
                                                 style = MaterialTheme.typography.labelSmall,
