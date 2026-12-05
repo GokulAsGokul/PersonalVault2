@@ -614,25 +614,26 @@ private fun PasswordDashboardSummaryPanel(
         Triple("Shared", Icons.Outlined.People, sharedCount),
         Triple("Spouse", Icons.Outlined.FavoriteBorder, spouseCount)
     )
+    val outerShape = RoundedCornerShape(28.dp)
     Surface(
         modifier = Modifier.fillMaxWidth().border(
             width = 1.5.dp,
-            color = if (dark) Color(0xFF59436F) else Color(0xFFD8C5EA),
-            shape = RoundedCornerShape(30.dp)
+            color = if (dark) Color(0xFF674B82) else Color(0xFFD8C5EA),
+            shape = outerShape
         ),
-        shape = RoundedCornerShape(30.dp),
-        color = palette.panel
+        shape = outerShape,
+        color = if (dark) Color(0xFF17121D) else palette.panel
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(9.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             filters.forEachIndexed { index, (label, icon, count) ->
                 val tile = passwordDashboardTile(index, dark)
                 val selected = selectedFilter == label
-                val tileShape = RoundedCornerShape(25.dp)
+                val tileShape = RoundedCornerShape(23.dp)
                 Surface(
-                    modifier = Modifier.weight(1f).height(126.dp)
+                    modifier = Modifier.weight(1f).height(116.dp)
                         .clip(tileShape)
                         .clickable(
                             indication = ripple(bounded = true, color = tile.foreground),
@@ -641,15 +642,17 @@ private fun PasswordDashboardSummaryPanel(
                     shape = tileShape,
                     color = tile.background,
                     border = androidx.compose.foundation.BorderStroke(
-                        if (selected) 2.dp else 1.dp,
-                        if (selected) {
-                            if (dark) Color(0xFFE2B9FF) else tile.foreground
-                        } else tile.foreground.copy(alpha = 0.38f)
+                        if (selected) 2.5.dp else 1.dp,
+                        when {
+                            selected && dark -> Color(0xFFE5BFFF)
+                            selected -> tile.foreground
+                            else -> tile.foreground.copy(alpha = 0.42f)
+                        }
                     ),
-                    shadowElevation = if (selected) 2.dp else 0.dp
+                    shadowElevation = if (selected) 4.dp else 0.dp
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 10.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -657,26 +660,26 @@ private fun PasswordDashboardSummaryPanel(
                             icon,
                             contentDescription = null,
                             tint = tile.foreground,
-                            modifier = Modifier.size(31.dp)
+                            modifier = Modifier.size(27.dp)
                         )
                         Text(
                             label,
                             color = Color.White,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                         Surface(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth(0.94f),
                             shape = RoundedCornerShape(50),
-                            color = tile.foreground.copy(alpha = if (dark) 0.22f else 0.16f),
+                            color = tile.foreground.copy(alpha = if (dark) 0.20f else 0.14f),
                             border = androidx.compose.foundation.BorderStroke(
-                                1.dp, tile.foreground.copy(alpha = 0.58f)
+                                1.dp, tile.foreground.copy(alpha = 0.52f)
                             )
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 5.dp),
+                                modifier = Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 3.dp),
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -684,15 +687,15 @@ private fun PasswordDashboardSummaryPanel(
                                     count.toString(),
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = MaterialTheme.typography.titleMedium,
                                     maxLines = 1
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(4.dp))
                                 Text(
                                     if (index == 0) "Total" else "Items",
                                     color = Color.White,
-                                    fontWeight = FontWeight.SemiBold,
-                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1
                                 )
                             }
