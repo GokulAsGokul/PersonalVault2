@@ -25,6 +25,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -123,7 +124,8 @@ fun PasswordManagerV2Screen(
     var showAddDialog by remember {
         mutableStateOf(false)
     }
-    var showAddOptions by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
     var recordToEdit by remember { mutableStateOf<PasswordRecordV2?>(null) }
     var recordToDelete by remember { mutableStateOf<PasswordRecordV2?>(null) }
 
@@ -256,61 +258,19 @@ fun PasswordManagerV2Screen(
             )
         },
         floatingActionButton = {
-            if (showAddOptions) {
-                Row(
-                    modifier = Modifier.padding(end = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(
-                        modifier = Modifier.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) {
-                            showAddOptions = false
-                            showAddDialog = true
-                        },
-                        shape = RoundedCornerShape(18.dp),
-                        color = if (dashboardPalette.background.luminance() < 0.5f)
-                            Color(0xFF2B2135) else Color.White,
-                        shadowElevation = 4.dp
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                "Add Password",
-                                color = dashboardPalette.text,
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                            Icon(Icons.Outlined.Key, null, tint = dashboardPalette.accent)
-                        }
-                    }
-                    FloatingActionButton(
-                        onClick = { showAddOptions = false },
-                        containerColor = dashboardPalette.accent,
-                        contentColor = dashboardPalette.onAccent,
-                        shape = CircleShape
-                    ) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Close add actions")
-                    }
-                }
-            } else {
-                ExtendedFloatingActionButton(
-                    onClick = { showAddOptions = true },
-                    expanded = true,
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                    text = { Text("Add") },
-                    containerColor = dashboardPalette.accent,
-                    contentColor = dashboardPalette.onAccent,
-                    shape = RoundedCornerShape(18.dp)
-                )
-            }
+            ExtendedFloatingActionButton(
+                onClick = { showAddDialog = true },
+                expanded = fabExpanded,
+                icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                text = { Text("Add") },
+                containerColor = dashboardPalette.accent,
+                contentColor = dashboardPalette.onAccent,
+                shape = RoundedCornerShape(18.dp)
+            )
         }
     ) { padding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize()
                 .padding(padding)
                 .background(dashboardPalette.background)
