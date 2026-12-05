@@ -1466,44 +1466,6 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         text = {
                                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                                 Text(
-                                                    "Create Folder",
-                                                    fontSize = 14.sp,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = if (isDarkUi) Color(0xFFF7F0FF) else Color(0xFF281638)
-                                                )
-                                                Text(
-                                                    "Organize your documents",
-                                                    fontSize = 11.sp,
-                                                    color = if (isDarkUi) Color(0xFFC6B5D8) else Color(0xFF756780),
-                                                    maxLines = 1
-                                                )
-                                            }
-                                        },
-                                        leadingIcon = {
-                                            Box(
-                                                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
-                                                    .background(if (isDarkUi) Color(0xFF1D3A2C) else Color(0xFFE7F7E9)),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(Icons.Outlined.FolderOpen, null,
-                                                    tint = if (isDarkUi) Color(0xFF83D7A1) else Color(0xFF269B52),
-                                                    modifier = Modifier.size(22.dp))
-                                            }
-                                        },
-                                        trailingIcon = {
-                                            Icon(Icons.Outlined.ChevronRight, null,
-                                                tint = if (isDarkUi) Color(0xFFCBA6FF) else Color(0xFF7136B8))
-                                        },
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                        onClick = {
-                                            menuExpanded = false
-                                            startCreateFolder()
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                                Text(
                                                     "Manage Categories",
                                                     fontSize = 14.sp,
                                                     fontWeight = FontWeight.SemiBold,
@@ -1761,7 +1723,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             // Keep dashboard totals stable while the selected card filters the document list.
