@@ -8199,11 +8199,14 @@ private fun CategoryCardV2New(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = modifier.clip(RoundedCornerShape(18.dp)).clickable(
-            interactionSource = null,
-            indication = ripple(color = palette.accent),
-            onClick = onClick
-        ),
+        modifier = modifier
+            .border(1.dp, palette.line, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(
+                interactionSource = null,
+                indication = ripple(color = palette.accent),
+                onClick = onClick
+            ),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = palette.surface)
     ) {
