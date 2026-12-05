@@ -386,13 +386,16 @@ fun PasswordManagerV2Screen(
                         onAdd = { showAddDialog = true }
                     )
                 } else {
-                    Surface(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        color = dashboardPalette.surface
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Column {
-                            recentRecords.forEachIndexed { index, record ->
+                        recentRecords.forEach { record ->
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                color = dashboardPalette.surface
+                            ) {
                                 PasswordDashboardRecentRow(
                                     record = record,
                                     memberUid = memberUid,
@@ -447,8 +450,7 @@ fun PasswordManagerV2Screen(
                         saving = false
                     }
                 }
-            }
-        )
+            }        )
     }
 
     selectedRecord?.let { record ->
@@ -897,8 +899,7 @@ private fun PasswordDashboardRecentRow(
                         contentDescription = "Copy password",
                         tint = palette.muted,
                         modifier = Modifier.size(19.dp)
-                    )
-                }
+                    )                }
             }
 
             Row(
@@ -1347,8 +1348,7 @@ private fun PasswordAddDialog(
                             if (password.isNotEmpty()) IconButton(onClick = { password = ""; passwordError = "" }) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Clear password")
                             }
-                            IconButton(onClick = { showPassword = !showPassword }) {
-                                Icon(
+                            IconButton(onClick = { showPassword = !showPassword }) {                                Icon(
                                     if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                                     contentDescription = if (showPassword) "Hide password" else "Show password"
                                 )
