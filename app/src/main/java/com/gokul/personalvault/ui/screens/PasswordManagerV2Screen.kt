@@ -236,7 +236,7 @@ fun PasswordManagerV2Screen(
     val recentRecords = if (showAllPasswords) {
         visibleRecords
     } else {
-        visibleRecords.sortedByDescending { it.createdAt }.take(3)
+        visibleRecords.sortedByDescending { it.createdAt }.take(5)
     }
 
     Scaffold(
@@ -398,12 +398,6 @@ fun PasswordManagerV2Screen(
                                     palette = dashboardPalette,
                                     onClick = { selectedRecord = record }
                                 )
-                                if (index != recentRecords.lastIndex) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(start = 58.dp, end = 12.dp),
-                                        color = dashboardPalette.line
-                                    )
-                                }
                             }
                         }
                     }
@@ -795,22 +789,15 @@ private fun PasswordDashboardRecentRow(
     val categoryContainer = if (dark) Color(0xFF302344) else Color(0xFFF1E9FF)
     val favoriteColor = if (dark) Color(0xFFF19BC4) else Color(0xFFB83280)
     val strength = remember(record.password) { evaluatePasswordStrength(record.password) }
-    val shape = RoundedCornerShape(18.dp)
     val valueStartWidth = 24.dp
 
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, palette.line, shape)
-            .clickable(onClick = onClick),
-        shape = shape,
-        color = palette.surface,
-        shadowElevation = if (dark) 0.dp else 1.dp
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
-        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     passwordCategoryIcon(record.category),
@@ -825,6 +812,12 @@ private fun PasswordDashboardRecentRow(
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    Icons.Filled.Favorite,
+                    contentDescription = "Favourite",
+                    tint = favoriteColor,
+                    modifier = Modifier.size(22.dp)
                 )
             }
 
@@ -944,12 +937,6 @@ private fun PasswordDashboardRecentRow(
                         )
                     }
                 }
-                Icon(
-                    Icons.Filled.Favorite,
-                    contentDescription = "Favourite",
-                    tint = favoriteColor,
-                    modifier = Modifier.size(21.dp)
-                )
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.size(8.dp).background(strength.color, CircleShape))
                 Text(
@@ -959,7 +946,6 @@ private fun PasswordDashboardRecentRow(
                     maxLines = 1
                 )
             }
-        }
     }
 }
 
