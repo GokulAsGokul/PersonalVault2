@@ -2825,7 +2825,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 onValueChange = { value ->
                                     pendingUploads[index] = pending.copy(title = value.take(50))
                                 },
-                                label = { Text("File Name (Max 50)") },
+                                label = { Text("File Name") },
                                 supportingText = { Text("${pending.title.length}/50") },
                                 trailingIcon = {
                                     if (pending.title.isNotEmpty()) IconButton(enabled = !uploading, onClick = {
@@ -2843,7 +2843,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                 onValueChange = { value ->
                                     pendingUploads[index] = pending.copy(notes = value.take(50))
                                 },
-                                label = { Text("Notes (Max 50)") },
+                                label = { Text("Notes") },
                                 supportingText = { Text("${pending.notes.length}/50") },
                                 shape = RoundedCornerShape(16.dp),
                                 singleLine = true,
@@ -7368,7 +7368,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     OutlinedTextField(value = editTitle, onValueChange = { editTitle = it.take(50) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                         textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                        label = { Text("File Name (Max 50)") }, singleLine = true,
+                        label = { Text("File Name") }, singleLine = true,
                         enabled = !isEditBusy,
                         trailingIcon = {
                             if (editTitle.isNotEmpty()) IconButton(enabled = !isEditBusy, onClick = { editTitle = "" }) {
@@ -7377,7 +7377,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         },
                         supportingText = { Text("${editTitle.length}/50") }, shape = RoundedCornerShape(16.dp))
                     OutlinedTextField(value = editDescription, onValueChange = { editDescription = it.take(50) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), label = { Text("Notes (Max 50)") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), label = { Text("Notes") }, singleLine = true,
                         enabled = !isEditBusy,
                         supportingText = { Text("${editDescription.length}/50") }, shape = RoundedCornerShape(16.dp))
                     Text("Category", style = MaterialTheme.typography.labelLarge)
