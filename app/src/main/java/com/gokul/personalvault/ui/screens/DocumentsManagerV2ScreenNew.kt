@@ -1764,10 +1764,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         "SHARED" -> sharedCount
                                         else -> spouseCount
                                     }
-                                    val countCaption = when (value) {
-                                        "ALL" -> if (count == 1) "Document" else "Documents"
-                                        else -> if (count == 1) "File" else "Files"
-                                    }
+                                    val countCaption = if (count == 1) "File" else "Files"
                                     Surface(
                                         modifier = Modifier.weight(1f)
                                             .height(92.dp)
