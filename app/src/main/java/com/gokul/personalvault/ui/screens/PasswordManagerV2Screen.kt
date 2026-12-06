@@ -1670,9 +1670,9 @@ private fun PasswordDetailsDialogV2(
     val isSpouse = record.scope.equals("SPOUSE", ignoreCase = true)
     val isShared = record.scope == PasswordRecordV2.SCOPE_SHARED
     val accessLabel = when {
-        isSpouse -> "SPOUSE"
-        isShared -> "SHARED"
-        else -> "PERSONAL"
+        isSpouse -> "Spouse"
+        isShared -> "Shared"
+        else -> "Personal"
     }
     val accessColor = when {
         isSpouse -> Color(0xFFFF6B9A)
@@ -1685,17 +1685,27 @@ private fun PasswordDetailsDialogV2(
         else -> Color(0xFF17352E)
     }
     val accessIcon = when {
-        isSpouse -> Icons.Outlined.Person
+        isSpouse -> Icons.Outlined.FavoriteBorder
         isShared -> Icons.Outlined.People
         else -> Icons.Outlined.Person
     }
-    val panel = Color(0xFF21172D)
-    val fieldBackground = Color(0xFF1B1425)
-    val outline = Color(0xFF705583)
+    val strength = remember(record.password) { evaluatePasswordStrength(record.password) }
+    val strengthBackground = when (strength) {
+        PasswordStrengthLevel.VERY_WEAK -> Color(0xFF3A1D2A)
+        PasswordStrengthLevel.WEAK -> Color(0xFF3A2A1C)
+        PasswordStrengthLevel.FAIR -> Color(0xFF39321B)
+        PasswordStrengthLevel.STRONG -> Color(0xFF17352E)
+        PasswordStrengthLevel.VERY_STRONG -> Color(0xFF172F3B)
+    }
+
+    val panel = Color(0xFF1D1428)
+    val cardBackground = Color(0xFF2B1C38)
+    val infoBackground = Color(0xFF281A35)
+    val outline = Color(0xFF9560B5)
     val accent = Color(0xFFD5A0FF)
     val primaryText = Color(0xFFF7F1FC)
-    val mutedText = Color(0xFFC2B5CD)
-    val danger = Color(0xFFFF527F)
+    val mutedText = Color(0xFFCDB6DD)
+    val danger = Color(0xFFFF5C91)
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -1704,216 +1714,227 @@ private fun PasswordDetailsDialogV2(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
-                .heightIn(max = 760.dp),
+                .heightIn(max = 780.dp),
             shape = RoundedCornerShape(30.dp),
             color = panel,
             border = androidx.compose.foundation.BorderStroke(1.dp, outline)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
-                        .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(13.dp)
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             "Password Details",
                             modifier = Modifier.weight(1f),
                             color = primaryText,
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Bold
                         )
-                        IconButton(onClick = onDismiss, modifier = Modifier.size(34.dp)) {
+                        IconButton(onClick = onDismiss, modifier = Modifier.size(38.dp)) {
                             Icon(Icons.Outlined.Close, contentDescription = "Close",
-                                tint = accent, modifier = Modifier.size(22.dp))
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Surface(
-                            color = accessBackground,
-                            shape = RoundedCornerShape(50),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, accessColor)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Icon(accessIcon, null, tint = accessColor, modifier = Modifier.size(15.dp))
-                                Text(accessLabel, color = accessColor, style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        val strength = remember(record.password) { evaluatePasswordStrength(record.password) }
-                        val strengthBackground = when (strength) {
-                            PasswordStrengthLevel.VERY_WEAK -> Color(0xFF3A1D2A)
-                            PasswordStrengthLevel.WEAK -> Color(0xFF3A2A1C)
-                            PasswordStrengthLevel.FAIR -> Color(0xFF39321B)
-                            PasswordStrengthLevel.STRONG -> Color(0xFF17352E)
-                            PasswordStrengthLevel.VERY_STRONG -> Color(0xFF172F3B)
-                        }
-                        Surface(
-                            color = strengthBackground,
-                            shape = RoundedCornerShape(50),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, strength.color)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Box(Modifier.size(7.dp).background(strength.color, CircleShape))
-                                Text(strength.label, color = strength.color,
-                                    style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                            }
+                                tint = accent, modifier = Modifier.size(24.dp))
                         }
                     }
 
-                    PasswordDetailValueV2(
-                        label = "Website / App",
-                        value = record.websiteApp,
-                        icon = Icons.Outlined.Public,
-                        accent = accent,
-                        outline = outline,
-                        background = fieldBackground,
-                        textColor = primaryText
-                    )
-                    PasswordDetailValueV2(
-                        label = "Username / Email",
-                        value = record.username.ifBlank { "—" },
-                        icon = Icons.Outlined.Person,
-                        action = {
-                            IconButton(onClick = onCopyUsername, modifier = Modifier.size(38.dp)) {
-                                Icon(Icons.Outlined.ContentCopy, "Copy username", tint = accent)
+                    // Compact summary card: website title with access and strength pills.
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(24.dp),
+                        color = cardBackground,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, outline.copy(alpha = 0.55f))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            Surface(
+                                modifier = Modifier.size(76.dp),
+                                shape = RoundedCornerShape(20.dp),
+                                color = panel,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, outline.copy(alpha = 0.7f))
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Outlined.Key, null, tint = accent, modifier = Modifier.size(38.dp))
+                                }
                             }
-                        },
-                        accent = accent,
-                        outline = outline,
-                        background = fieldBackground,
-                        textColor = primaryText
-                    )
-                    PasswordDetailValueV2(
-                        label = "Password",
-                        value = if (showPassword) record.password else "••••••••••",
-                        icon = Icons.Outlined.Lock,
-                        action = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = { showPassword = !showPassword }, modifier = Modifier.size(38.dp)) {
-                                    Icon(
-                                        if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                        "Toggle password visibility", tint = accent
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text(
+                                    record.websiteApp.ifBlank { "Password entry" },
+                                    color = primaryText,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    PasswordDetailPillV2(
+                                        text = accessLabel,
+                                        icon = accessIcon,
+                                        color = accessColor,
+                                        background = accessBackground
+                                    )
+                                    PasswordDetailPillV2(
+                                        text = strength.label,
+                                        icon = null,
+                                        color = strength.color,
+                                        background = strengthBackground,
+                                        showDot = true
                                     )
                                 }
-                                IconButton(onClick = onCopyPassword, modifier = Modifier.size(38.dp)) {
-                                    Icon(Icons.Outlined.ContentCopy, "Copy password", tint = accent)
-                                }
-                            }
-                        },
-                        accent = accent,
-                        outline = outline,
-                        background = fieldBackground,
-                        textColor = primaryText
-                    )
-
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Outlined.LocalOffer, null, tint = accent, modifier = Modifier.size(20.dp))
-                            Text("Category", color = mutedText, style = MaterialTheme.typography.labelLarge)
-                        }
-                        Surface(
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            color = fieldBackground,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, outline)
-                        ) {
-                            Box(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
-                                Text(record.category, color = primaryText, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
 
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Outlined.Edit, null, tint = accent, modifier = Modifier.size(20.dp))
-                            Text("Notes", color = mutedText, style = MaterialTheme.typography.labelLarge)
-                        }
-                        Surface(
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            color = fieldBackground,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, outline)
+                    // One unified information card, deliberately without divider lines.
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(24.dp),
+                        color = infoBackground,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, outline)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(18.dp)
                         ) {
-                            Box(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
-                                Text(record.notes.ifBlank { "—" }, color = primaryText, maxLines = 2,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                            }
+                            PasswordDetailInfoRowV2(
+                                label = "Website / App",
+                                value = record.websiteApp,
+                                icon = Icons.Outlined.Public,
+                                accent = accent,
+                                textColor = primaryText
+                            )
+                            PasswordDetailInfoRowV2(
+                                label = "Username / Email",
+                                value = record.username.ifBlank { "—" },
+                                icon = Icons.Outlined.Person,
+                                accent = accent,
+                                textColor = primaryText,
+                                action = {
+                                    IconButton(onClick = onCopyUsername, modifier = Modifier.size(42.dp)) {
+                                        Icon(Icons.Outlined.ContentCopy, "Copy username", tint = accent,
+                                            modifier = Modifier.size(24.dp))
+                                    }
+                                }
+                            )
+                            PasswordDetailInfoRowV2(
+                                label = "Password",
+                                value = if (showPassword) record.password else "••••••••",
+                                icon = Icons.Outlined.Lock,
+                                accent = accent,
+                                textColor = primaryText,
+                                action = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        IconButton(
+                                            onClick = { showPassword = !showPassword },
+                                            modifier = Modifier.size(42.dp)
+                                        ) {
+                                            Icon(
+                                                if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                                "Toggle password visibility",
+                                                tint = accent,
+                                                modifier = Modifier.size(24.dp)
+                                            )
+                                        }
+                                        IconButton(onClick = onCopyPassword, modifier = Modifier.size(42.dp)) {
+                                            Icon(Icons.Outlined.ContentCopy, "Copy password", tint = accent,
+                                                modifier = Modifier.size(24.dp))
+                                        }
+                                    }
+                                }
+                            )
+                            PasswordDetailInfoRowV2(
+                                label = "Category",
+                                value = record.category,
+                                icon = Icons.Outlined.LocalOffer,
+                                accent = accent,
+                                textColor = primaryText
+                            )
+                            PasswordDetailInfoRowV2(
+                                label = "Notes",
+                                value = record.notes.ifBlank { "—" },
+                                icon = Icons.Outlined.Edit,
+                                accent = accent,
+                                textColor = primaryText,
+                                multiline = true
+                            )
                         }
                     }
 
                     if (canManage) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             OutlinedButton(
                                 onClick = onEdit,
-                                modifier = Modifier.weight(1f).height(48.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, outline),
+                                modifier = Modifier.weight(1f).height(54.dp),
+                                shape = RoundedCornerShape(18.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.5.dp, accent),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = accent)
                             ) {
-                                Icon(Icons.Outlined.Edit, null)
-                                Spacer(Modifier.width(7.dp))
-                                Text("Edit")
+                                Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(22.dp))
+                                Spacer(Modifier.width(9.dp))
+                                Text("Edit", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             }
                             OutlinedButton(
                                 onClick = onDelete,
-                                modifier = Modifier.weight(1f).height(48.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, danger),
+                                modifier = Modifier.weight(1f).height(54.dp),
+                                shape = RoundedCornerShape(18.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.5.dp, danger),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = danger)
                             ) {
-                                Icon(Icons.Outlined.Delete, null)
-                                Spacer(Modifier.width(7.dp))
-                                Text("Delete")
+                                Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(22.dp))
+                                Spacer(Modifier.width(9.dp))
+                                Text("Delete", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
                 }
+
+                // Layered purple wave footer (Option G – Mini Wave).
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(24.dp)
+                        .height(30.dp)
                         .drawWithCache {
-                            val wave = androidx.compose.ui.graphics.Path().apply {
-                                moveTo(0f, size.height * 0.48f)
-                                cubicTo(size.width * 0.22f, size.height * 0.05f, size.width * 0.34f, size.height * 0.9f, size.width * 0.52f, size.height * 0.55f)
-                                cubicTo(size.width * 0.72f, size.height * 0.18f, size.width * 0.84f, size.height * 0.18f, size.width, size.height * 0.5f)
+                            val upperWave = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(0f, size.height * 0.42f)
+                                cubicTo(size.width * 0.22f, size.height * 0.02f, size.width * 0.35f, size.height * 0.95f, size.width * 0.53f, size.height * 0.55f)
+                                cubicTo(size.width * 0.72f, size.height * 0.18f, size.width * 0.86f, size.height * 0.2f, size.width, size.height * 0.48f)
+                                lineTo(size.width, size.height)
+                                lineTo(0f, size.height)
+                                close()
+                            }
+                            val lowerWave = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(0f, size.height * 0.68f)
+                                cubicTo(size.width * 0.24f, size.height * 0.35f, size.width * 0.38f, size.height, size.width * 0.57f, size.height * 0.72f)
+                                cubicTo(size.width * 0.76f, size.height * 0.42f, size.width * 0.87f, size.height * 0.48f, size.width, size.height * 0.68f)
                                 lineTo(size.width, size.height)
                                 lineTo(0f, size.height)
                                 close()
                             }
                             onDrawBehind {
-                                drawPath(
-                                    wave,
-                                    brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                                        listOf(Color(0xFF7B20B8), Color(0xFFBD32EF), Color(0xFF7B20B8))
-                                    )
-                                )
+                                drawPath(upperWave, androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                    listOf(Color(0xFF6413A2), Color(0xFF8E20C7), Color(0xFF6413A2))
+                                ))
+                                drawPath(lowerWave, androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                    listOf(Color(0xFF9D22E8), Color(0xFFD14AFF), Color(0xFF9D22E8))
+                                ))
                             }
                         }
                 )
@@ -1923,58 +1944,72 @@ private fun PasswordDetailsDialogV2(
 }
 
 @Composable
-private fun PasswordDetailValueV2(
+private fun PasswordDetailPillV2(
+    text: String,
+    icon: ImageVector?,
+    color: Color,
+    background: Color,
+    showDot: Boolean = false
+) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = background,
+        border = androidx.compose.foundation.BorderStroke(1.dp, color)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            if (showDot) {
+                Box(Modifier.size(7.dp).background(color, CircleShape))
+            } else if (icon != null) {
+                Icon(icon, null, tint = color, modifier = Modifier.size(15.dp))
+            }
+            Text(text, color = color, style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun PasswordDetailInfoRowV2(
     label: String,
     value: String,
     icon: ImageVector,
     accent: Color,
-    outline: Color,
-    background: Color,
     textColor: Color,
+    multiline: Boolean = false,
     action: (@Composable () -> Unit)? = null
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().height(56.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = background,
-        border = androidx.compose.foundation.BorderStroke(1.dp, outline)
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(start = 12.dp, end = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = label,
-                color = Color(0xFFC2B5CD),
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                softWrap = false
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = value,
-                modifier = Modifier.widthIn(max = if (action == null) 130.dp else 92.dp),
-                color = textColor,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                textAlign = androidx.compose.ui.text.style.TextAlign.End
-            )
-            if (action != null) {
-                Spacer(Modifier.width(6.dp))
-                action()
-            }
+        Icon(icon, null, tint = accent, modifier = Modifier.padding(top = if (multiline) 3.dp else 0.dp).size(26.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(
+            label,
+            modifier = Modifier.widthIn(min = 112.dp, max = 142.dp),
+            color = accent,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            maxLines = 2
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            value,
+            modifier = Modifier.weight(1f),
+            color = textColor,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            maxLines = if (multiline) 5 else 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End
+        )
+        if (action != null) {
+            Spacer(Modifier.width(4.dp))
+            action()
         }
     }
 }
