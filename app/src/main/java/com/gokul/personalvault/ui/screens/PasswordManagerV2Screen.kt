@@ -1730,24 +1730,53 @@ private fun PasswordDetailsDialogV2(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold
                         )
+                        IconButton(onClick = onDismiss, modifier = Modifier.size(34.dp)) {
+                            Icon(Icons.Outlined.Close, contentDescription = "Close",
+                                tint = accent, modifier = Modifier.size(22.dp))
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         Surface(
                             color = accessBackground,
                             shape = RoundedCornerShape(50),
                             border = androidx.compose.foundation.BorderStroke(1.dp, accessColor)
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
-                                Icon(accessIcon, null, tint = accessColor, modifier = Modifier.size(16.dp))
+                                Icon(accessIcon, null, tint = accessColor, modifier = Modifier.size(15.dp))
                                 Text(accessLabel, color = accessColor, style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold)
                             }
                         }
-                        IconButton(onClick = onDismiss, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Close",
-                                tint = accent, modifier = Modifier.size(22.dp))
+                        val strength = remember(record.password) { evaluatePasswordStrength(record.password) }
+                        val strengthBackground = when (strength) {
+                            PasswordStrengthLevel.VERY_WEAK -> Color(0xFF3A1D2A)
+                            PasswordStrengthLevel.WEAK -> Color(0xFF3A2A1C)
+                            PasswordStrengthLevel.FAIR -> Color(0xFF39321B)
+                            PasswordStrengthLevel.STRONG -> Color(0xFF17352E)
+                            PasswordStrengthLevel.VERY_STRONG -> Color(0xFF172F3B)
+                        }
+                        Surface(
+                            color = strengthBackground,
+                            shape = RoundedCornerShape(50),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, strength.color)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Box(Modifier.size(7.dp).background(strength.color, CircleShape))
+                                Text(strength.label, color = strength.color,
+                                    style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
 
@@ -1797,10 +1826,6 @@ private fun PasswordDetailsDialogV2(
                         textColor = primaryText
                     )
 
-                    if (record.password.isNotBlank()) {
-                        PasswordStrengthIndicator(record.password)
-                    }
-
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1808,13 +1833,14 @@ private fun PasswordDetailsDialogV2(
                             Text("Category", color = mutedText, style = MaterialTheme.typography.labelLarge)
                         }
                         Surface(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().height(56.dp),
                             shape = RoundedCornerShape(16.dp),
                             color = fieldBackground,
                             border = androidx.compose.foundation.BorderStroke(1.dp, outline)
                         ) {
-                            Text(record.category, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                color = primaryText, fontWeight = FontWeight.SemiBold)
+                            Box(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
+                                Text(record.category, color = primaryText, fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
 
@@ -1825,14 +1851,15 @@ private fun PasswordDetailsDialogV2(
                             Text("Notes", color = mutedText, style = MaterialTheme.typography.labelLarge)
                         }
                         Surface(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().height(56.dp),
                             shape = RoundedCornerShape(16.dp),
                             color = fieldBackground,
                             border = androidx.compose.foundation.BorderStroke(1.dp, outline)
                         ) {
-                            Text(record.notes.ifBlank { "—" },
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                color = primaryText)
+                            Box(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
+                                Text(record.notes.ifBlank { "—" }, color = primaryText, maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }
                         }
                     }
 
@@ -1869,12 +1896,25 @@ private fun PasswordDetailsDialogV2(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(15.dp)
-                        .background(
-                            brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                                listOf(Color(0xFF7B20B8), Color(0xFFBD32EF), Color(0xFF7B20B8))
-                            )
-                        )
+                        .height(24.dp)
+                        .drawWithCache {
+                            val wave = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(0f, size.height * 0.48f)
+                                cubicTo(size.width * 0.22f, size.height * 0.05f, size.width * 0.34f, size.height * 0.9f, size.width * 0.52f, size.height * 0.55f)
+                                cubicTo(size.width * 0.72f, size.height * 0.18f, size.width * 0.84f, size.height * 0.18f, size.width, size.height * 0.5f)
+                                lineTo(size.width, size.height)
+                                lineTo(0f, size.height)
+                                close()
+                            }
+                            onDrawBehind {
+                                drawPath(
+                                    wave,
+                                    brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                        listOf(Color(0xFF7B20B8), Color(0xFFBD32EF), Color(0xFF7B20B8))
+                                    )
+                                )
+                            }
+                        }
                 )
             }
         }
@@ -1899,13 +1939,13 @@ private fun PasswordDetailValueV2(
             Text(label, color = Color(0xFFC2B5CD), style = MaterialTheme.typography.labelLarge)
         }
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(16.dp),
             color = background,
             border = androidx.compose.foundation.BorderStroke(1.dp, outline)
         ) {
             Row(
-                modifier = Modifier.padding(start = 14.dp, end = 7.dp, top = 5.dp, bottom = 5.dp),
+                modifier = Modifier.fillMaxSize().padding(start = 14.dp, end = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(value, modifier = Modifier.weight(1f), color = textColor,
