@@ -1649,7 +1649,6 @@ private fun ScopeTagV2(scope: String) {
 }
 
 @Composable
-@Composable
 private fun PasswordDetailsDialogV2(
     record: PasswordRecordV2,
     canManage: Boolean,
