@@ -1933,25 +1933,47 @@ private fun PasswordDetailValueV2(
     textColor: Color,
     action: (@Composable () -> Unit)? = null
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, null, tint = accent, modifier = Modifier.size(20.dp))
-            Text(label, color = Color(0xFFC2B5CD), style = MaterialTheme.typography.labelLarge)
-        }
-        Surface(
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(16.dp),
-            color = background,
-            border = androidx.compose.foundation.BorderStroke(1.dp, outline)
+    Surface(
+        modifier = Modifier.fillMaxWidth().height(56.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = background,
+        border = androidx.compose.foundation.BorderStroke(1.dp, outline)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = 12.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxSize().padding(start = 14.dp, end = 7.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(value, modifier = Modifier.weight(1f), color = textColor,
-                    style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                action?.invoke()
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = label,
+                color = Color(0xFFC2B5CD),
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                softWrap = false
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = value,
+                modifier = Modifier.widthIn(max = if (action == null) 130.dp else 92.dp),
+                color = textColor,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End
+            )
+            if (action != null) {
+                Spacer(Modifier.width(6.dp))
+                action()
             }
         }
     }
