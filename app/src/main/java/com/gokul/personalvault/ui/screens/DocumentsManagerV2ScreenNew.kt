@@ -1764,7 +1764,6 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         "SHARED" -> sharedCount
                                         else -> spouseCount
                                     }
-                                    val countCaption = if (count == 1) "File" else "Files"
                                     Surface(
                                         modifier = Modifier.weight(1f)
                                             .height(92.dp)
@@ -1799,16 +1798,14 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                 color = if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1, softWrap = false)
-                                            Text(count.toString(),
-                                                color = if (isDarkUi) Color(0xFFF4EFFA) else Color(0xFF211536),
-                                                style = MaterialTheme.typography.titleLarge,
-                                                fontWeight = FontWeight.Bold,
-                                                maxLines = 1)
-                                            Text(countCaption,
-                                                color = if (isDarkUi) Color(0xFFF4EFFA).copy(alpha = 0.78f)
-                                                    else Color(0xFF211536).copy(alpha = 0.72f),
+                                            Text(
+                                                "$count ${if (count == 1) "File" else "Files"}",
+                                                color = if (isDarkUi) Color(0xFFF4EFFA).copy(alpha = 0.82f)
+                                                    else Color(0xFF211536).copy(alpha = 0.78f),
                                                 style = MaterialTheme.typography.labelSmall,
-                                                maxLines = 1, softWrap = false)
+                                                maxLines = 1,
+                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                            )
                                         }
                                     }
                                 }
