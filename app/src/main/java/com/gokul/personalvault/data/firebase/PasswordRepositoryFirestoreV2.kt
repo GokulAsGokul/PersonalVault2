@@ -180,8 +180,7 @@ object PasswordRepositoryFirestoreV2 {
         username: String,
         password: String,
         category: String,
-        notes: String,
-        expiryAt: Long? = null
+        notes: String
     ): PasswordRecordV2 {
 
         validateSignedInMember(memberUid)
@@ -213,8 +212,7 @@ object PasswordRepositoryFirestoreV2 {
             category = category,
             notes = notes.trim(),
             createdAt = now,
-            editedAt = now,
-            expiryAt = expiryAt
+            editedAt = now
         )
 
         val keySource =
@@ -266,7 +264,6 @@ object PasswordRepositoryFirestoreV2 {
         vaultId: String, memberUid: String, original: PasswordRecordV2,
         websiteApp: String, username: String, password: String,
         category: String, notes: String,
-        expiryAt: Long? = original.expiryAt
     ): PasswordRecordV2 {
         validateSignedInMember(memberUid)
         require(original.ownerUid == memberUid) {
@@ -278,7 +275,7 @@ object PasswordRepositoryFirestoreV2 {
         val updated = original.copy(
             websiteApp = websiteApp.trim(), username = username.trim(),
             password = password, category = category, notes = notes.trim(),
-            editedAt = System.currentTimeMillis(), expiryAt = expiryAt
+            editedAt = System.currentTimeMillis()
         )
         val key = if (original.scope == PasswordRecordV2.SCOPE_PERSONAL) {
             requireVaultKey(vaultId, memberUid)
