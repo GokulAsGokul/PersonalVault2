@@ -1698,13 +1698,16 @@ private fun PasswordDetailsDialogV2(
         PasswordStrengthLevel.VERY_STRONG -> Color(0xFF172F3B)
     }
 
-    val panel = Color(0xFF1D1428)
-    val cardBackground = Color(0xFF2B1C38)
-    val infoBackground = Color(0xFF281A35)
-    val outline = Color(0xFF9560B5)
-    val accent = Color(0xFFD5A0FF)
-    val primaryText = Color(0xFFF7F1FC)
-    val mutedText = Color(0xFFCDB6DD)
+    val detailPalette = passwordDashboardPalette(
+        MaterialTheme.colorScheme.background.luminance() < 0.5f
+    )
+    val panel = detailPalette.panel
+    val cardBackground = detailPalette.surface
+    val infoBackground = detailPalette.surface
+    val outline = detailPalette.line
+    val accent = detailPalette.accent
+    val primaryText = detailPalette.text
+    val mutedText = detailPalette.muted
     val danger = Color(0xFFFF5C91)
 
     Dialog(
@@ -1749,7 +1752,7 @@ private fun PasswordDetailsDialogV2(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(22.dp),
                         color = cardBackground,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, outline.copy(alpha = 0.55f))
+                        border = androidx.compose.foundation.BorderStroke(1.dp, outline)
                     ) {
                         Row(
                             modifier = Modifier.padding(14.dp),
@@ -1999,7 +2002,7 @@ private fun PasswordDetailInfoRowV2(
         Text(
             label,
             modifier = Modifier.widthIn(min = 112.dp, max = 142.dp),
-            color = accent,
+            color = mutedText,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             maxLines = 2
@@ -2010,7 +2013,7 @@ private fun PasswordDetailInfoRowV2(
             modifier = Modifier.weight(1f),
             color = textColor,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
             maxLines = if (multiline) 3 else 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             textAlign = androidx.compose.ui.text.style.TextAlign.End
