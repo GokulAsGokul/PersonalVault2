@@ -7152,7 +7152,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     Surface(
                                         modifier = Modifier.wrapContentWidth(),
                                         shape = RoundedCornerShape(12.dp),
-                                        color = if (isDarkUi) Color(0xFF352347) else Color(0xFFF0E5FF)
+                                        color = if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF)
                                     ) {
                                         Row(
                                             modifier = Modifier.wrapContentWidth()
@@ -7163,12 +7163,12 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             Icon(
                                                 Icons.Outlined.FolderOpen,
                                                 contentDescription = null,
-                                                tint = if (isDarkUi) Color(0xFFD2A8FF) else Color(0xFF7136B8),
+                                                tint = if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0),
                                                 modifier = Modifier.size(13.dp)
                                             )
                                             Text(
                                                 categoryLabel,
-                                                color = if (isDarkUi) Color(0xFFD2A8FF) else Color(0xFF7136B8),
+                                                color = if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0),
                                                 style = MaterialTheme.typography.labelSmall.copy(
                                                     fontSize = categoryFontSize
                                                 ),
@@ -7220,21 +7220,17 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     maxLines = 1
                                 )
                                 if (label == "Location") {
-                                    Box(
-                                        Modifier.weight(1.6f).horizontalScroll(rememberScrollState()),
-                                        contentAlignment = Alignment.CenterEnd
-                                    ) {
-                                        Text(
-                                            value,
-                                            modifier = Modifier.wrapContentWidth(),
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = TextOverflow.Clip
-                                        )
-                                    }
+                                    Text(
+                                        value,
+                                        modifier = Modifier.weight(1.6f)
+                                            .basicMarquee(iterations = Int.MAX_VALUE),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Clip
+                                    )
                                 } else {
                                     Text(
                                         value,
