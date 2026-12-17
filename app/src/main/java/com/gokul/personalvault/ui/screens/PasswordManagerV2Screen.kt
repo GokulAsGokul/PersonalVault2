@@ -1819,6 +1819,7 @@ private fun PasswordDetailsDialogV2(
                                 value = record.websiteApp,
                                 icon = Icons.Outlined.Public,
                                 accent = accent,
+                                labelColor = mutedText,
                                 textColor = primaryText
                             )
 
@@ -1828,6 +1829,7 @@ private fun PasswordDetailsDialogV2(
                                 value = record.username.ifBlank { "—" },
                                 icon = Icons.Outlined.Person,
                                 accent = accent,
+                                labelColor = mutedText,
                                 textColor = primaryText,
                                 action = {
                                     IconButton(onClick = onCopyUsername, modifier = Modifier.size(42.dp)) {
@@ -1843,6 +1845,7 @@ private fun PasswordDetailsDialogV2(
                                 value = if (showPassword) record.password else "••••••••",
                                 icon = Icons.Outlined.Lock,
                                 accent = accent,
+                                labelColor = mutedText,
                                 textColor = primaryText,
                                 action = {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1871,6 +1874,7 @@ private fun PasswordDetailsDialogV2(
                                 value = record.category,
                                 icon = Icons.Outlined.LocalOffer,
                                 accent = accent,
+                                labelColor = mutedText,
                                 textColor = primaryText
                             )
 
@@ -1880,6 +1884,7 @@ private fun PasswordDetailsDialogV2(
                                 value = record.notes.ifBlank { "—" },
                                 icon = Icons.Outlined.Edit,
                                 accent = accent,
+                                labelColor = mutedText,
                                 textColor = primaryText,
                                 multiline = true
                             )
@@ -1989,6 +1994,7 @@ private fun PasswordDetailInfoRowV2(
     value: String,
     icon: ImageVector,
     accent: Color,
+    labelColor: Color,
     textColor: Color,
     multiline: Boolean = false,
     action: (@Composable () -> Unit)? = null
@@ -2002,7 +2008,7 @@ private fun PasswordDetailInfoRowV2(
         Text(
             label,
             modifier = Modifier.widthIn(min = 112.dp, max = 142.dp),
-            color = mutedText,
+            color = labelColor,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             maxLines = 2
