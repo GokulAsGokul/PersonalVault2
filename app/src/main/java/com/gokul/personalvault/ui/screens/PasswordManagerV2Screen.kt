@@ -1819,7 +1819,8 @@ private fun PasswordDetailsDialogV2(
                                 textColor = primaryText
                             )
 
-                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)                            PasswordDetailInfoRowV2(
+                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                            PasswordDetailInfoRowV2(
                                 label = "Username / Email",
                                 value = record.username.ifBlank { "—" },
                                 icon = Icons.Outlined.Person,
@@ -1833,7 +1834,8 @@ private fun PasswordDetailsDialogV2(
                                 }
                             )
 
-                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)                            PasswordDetailInfoRowV2(
+                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                            PasswordDetailInfoRowV2(
                                 label = "Password",
                                 value = if (showPassword) record.password else "••••••••",
                                 icon = Icons.Outlined.Lock,
@@ -1860,7 +1862,8 @@ private fun PasswordDetailsDialogV2(
                                 }
                             )
 
-                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)                            PasswordDetailInfoRowV2(
+                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                            PasswordDetailInfoRowV2(
                                 label = "Category",
                                 value = record.category,
                                 icon = Icons.Outlined.LocalOffer,
@@ -1868,7 +1871,8 @@ private fun PasswordDetailsDialogV2(
                                 textColor = primaryText
                             )
 
-                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)                            PasswordDetailInfoRowV2(
+                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                            PasswordDetailInfoRowV2(
                                 label = "Notes",
                                 value = record.notes.ifBlank { "—" },
                                 icon = Icons.Outlined.Edit,
