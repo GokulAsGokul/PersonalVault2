@@ -1724,8 +1724,8 @@ private fun PasswordDetailsDialogV2(
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .padding(horizontal = 18.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1747,18 +1747,18 @@ private fun PasswordDetailsDialogV2(
                     // Compact summary card: website title with access and strength pills.
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(22.dp),
                         color = cardBackground,
                         border = androidx.compose.foundation.BorderStroke(1.dp, outline.copy(alpha = 0.55f))
                     ) {
                         Row(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Surface(
-                                modifier = Modifier.size(76.dp),
-                                shape = RoundedCornerShape(20.dp),
+                                modifier = Modifier.size(72.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 color = panel,
                                 border = androidx.compose.foundation.BorderStroke(1.dp, outline.copy(alpha = 0.7f))
                             ) {
@@ -1768,7 +1768,7 @@ private fun PasswordDetailsDialogV2(
                             }
                             Column(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
                                     record.websiteApp.ifBlank { "Password entry" },
@@ -1803,13 +1803,13 @@ private fun PasswordDetailsDialogV2(
                     // One unified information card, deliberately without divider lines.
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(22.dp),
                         color = infoBackground,
                         border = androidx.compose.foundation.BorderStroke(1.dp, outline)
                     ) {
                         Column(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(18.dp)
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(0.dp)
                         ) {
                             PasswordDetailInfoRowV2(
                                 label = "Website / App",
@@ -1818,7 +1818,8 @@ private fun PasswordDetailsDialogV2(
                                 accent = accent,
                                 textColor = primaryText
                             )
-                            PasswordDetailInfoRowV2(
+
+                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)                            PasswordDetailInfoRowV2(
                                 label = "Username / Email",
                                 value = record.username.ifBlank { "—" },
                                 icon = Icons.Outlined.Person,
@@ -1831,7 +1832,8 @@ private fun PasswordDetailsDialogV2(
                                     }
                                 }
                             )
-                            PasswordDetailInfoRowV2(
+
+                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)                            PasswordDetailInfoRowV2(
                                 label = "Password",
                                 value = if (showPassword) record.password else "••••••••",
                                 icon = Icons.Outlined.Lock,
@@ -1857,14 +1859,16 @@ private fun PasswordDetailsDialogV2(
                                     }
                                 }
                             )
-                            PasswordDetailInfoRowV2(
+
+                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)                            PasswordDetailInfoRowV2(
                                 label = "Category",
                                 value = record.category,
                                 icon = Icons.Outlined.LocalOffer,
                                 accent = accent,
                                 textColor = primaryText
                             )
-                            PasswordDetailInfoRowV2(
+
+                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)                            PasswordDetailInfoRowV2(
                                 label = "Notes",
                                 value = record.notes.ifBlank { "—" },
                                 icon = Icons.Outlined.Edit,
@@ -1983,7 +1987,7 @@ private fun PasswordDetailInfoRowV2(
     action: (@Composable () -> Unit)? = null
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = if (multiline) 58.dp else 50.dp).padding(vertical = 5.dp),
         verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically
     ) {
         Icon(icon, null, tint = accent, modifier = Modifier.padding(top = if (multiline) 3.dp else 0.dp).size(26.dp))
@@ -2003,7 +2007,7 @@ private fun PasswordDetailInfoRowV2(
             color = textColor,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            maxLines = if (multiline) 5 else 1,
+            maxLines = if (multiline) 3 else 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             textAlign = androidx.compose.ui.text.style.TextAlign.End
         )
