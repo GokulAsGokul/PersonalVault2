@@ -7227,6 +7227,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                         color = MaterialTheme.colorScheme.onSurface,
                                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                                         fontWeight = FontWeight.Medium,
+                                        textAlign = TextAlign.End,
                                         maxLines = 1,
                                         softWrap = false,
                                         overflow = TextOverflow.Clip
