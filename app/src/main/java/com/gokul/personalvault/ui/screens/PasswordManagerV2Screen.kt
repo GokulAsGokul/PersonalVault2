@@ -972,7 +972,7 @@ private fun PasswordDashboardRecentRow(
                     ) {
                         Box(Modifier.size(7.dp).background(strengthColors.second, CircleShape))
                         Text(
-                            strength.label,
+                            strength.label.split(" ").joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } },
                             color = strengthColors.second,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
@@ -1604,7 +1604,7 @@ private fun PasswordStrengthIndicator(password: String) {
             Text("Password strength", style = MaterialTheme.typography.labelMedium, color = PvMuted)
             Spacer(Modifier.weight(1f))
             Text(
-                strength.label,
+                strength.label.split(" ").joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } },
                 style = MaterialTheme.typography.labelMedium,
                 color = strength.color,
                 fontWeight = FontWeight.SemiBold
@@ -1799,7 +1799,7 @@ private fun PasswordDetailsDialogV2(
                                         background = accessBackground
                                     )
                                     PasswordDetailPillV2(
-                                        text = strength.label,
+                                        text = strength.label.split(" ").joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } },
                                         icon = null,
                                         color = strengthColor,
                                         background = strengthBackground,
