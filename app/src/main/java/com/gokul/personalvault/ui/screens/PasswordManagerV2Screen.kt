@@ -1692,12 +1692,19 @@ private fun PasswordDetailsDialogV2(
         else -> Icons.Outlined.Person
     }
     val strength = remember(record.password) { evaluatePasswordStrength(record.password) }
+    val strengthColor = when (strength) {
+        PasswordStrengthLevel.VERY_WEAK -> if (isDarkDetails) Color(0xFFFF8A9B) else Color(0xFFB4233A)
+        PasswordStrengthLevel.WEAK -> if (isDarkDetails) Color(0xFFFFB36B) else Color(0xFFB85A12)
+        PasswordStrengthLevel.FAIR -> if (isDarkDetails) Color(0xFFFFD66B) else Color(0xFF947000)
+        PasswordStrengthLevel.STRONG -> if (isDarkDetails) Color(0xFF8FE0A7) else Color(0xFF21834A)
+        PasswordStrengthLevel.VERY_STRONG -> if (isDarkDetails) Color(0xFF8BCBFF) else Color(0xFF1769AA)
+    }
     val strengthBackground = when (strength) {
-        PasswordStrengthLevel.VERY_WEAK -> Color(0xFF3A1D2A)
-        PasswordStrengthLevel.WEAK -> Color(0xFF3A2A1C)
-        PasswordStrengthLevel.FAIR -> Color(0xFF39321B)
-        PasswordStrengthLevel.STRONG -> Color(0xFF17352E)
-        PasswordStrengthLevel.VERY_STRONG -> Color(0xFF172F3B)
+        PasswordStrengthLevel.VERY_WEAK -> if (isDarkDetails) Color(0xFF402033) else Color(0xFFFCE8ED)
+        PasswordStrengthLevel.WEAK -> if (isDarkDetails) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)
+        PasswordStrengthLevel.FAIR -> if (isDarkDetails) Color(0xFF40371D) else Color(0xFFFFF5D8)
+        PasswordStrengthLevel.STRONG -> if (isDarkDetails) Color(0xFF1D3A2C) else Color(0xFFE4F5E9)
+        PasswordStrengthLevel.VERY_STRONG -> if (isDarkDetails) Color(0xFF1D3045) else Color(0xFFE3F0FF)
     }
 
     // Match the Documents Manager File Information dialog palette.
@@ -1719,8 +1726,7 @@ private fun PasswordDetailsDialogV2(
                 .fillMaxWidth(0.92f)
                 .heightIn(max = 780.dp),
             shape = RoundedCornerShape(30.dp),
-            color = panel,
-            border = androidx.compose.foundation.BorderStroke(1.dp, outline)
+            color = panel
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Column(
@@ -1793,7 +1799,7 @@ private fun PasswordDetailsDialogV2(
                                     PasswordDetailPillV2(
                                         text = strength.label,
                                         icon = null,
-                                        color = strength.color,
+                                        color = strengthColor,
                                         background = strengthBackground,
                                         showDot = true
                                     )
@@ -1892,29 +1898,36 @@ private fun PasswordDetailsDialogV2(
 
                     if (canManage) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(top = 4.dp, bottom = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            OutlinedButton(
+                            Button(
                                 onClick = onEdit,
                                 modifier = Modifier.weight(1f).height(56.dp),
                                 shape = RoundedCornerShape(16.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.5.dp, accent),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = accent)
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (isDarkDetails) Color(0xFF9B28D5) else Color(0xFF7B1FC2),
+                                    contentColor = Color.White
+                                ),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
                             ) {
-                                Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(22.dp))
-                                Spacer(Modifier.width(9.dp))
+                                Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(8.dp))
                                 Text("Edit", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             }
-                            OutlinedButton(
+                            Button(
                                 onClick = onDelete,
                                 modifier = Modifier.weight(1f).height(56.dp),
                                 shape = RoundedCornerShape(16.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.5.dp, danger),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = danger)
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (isDarkDetails) Color(0xFFB82D62) else Color(0xFFD93670),
+                                    contentColor = Color.White
+                                ),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
                             ) {
-                                Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(22.dp))
-                                Spacer(Modifier.width(9.dp))
+                                Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(8.dp))
                                 Text("Delete", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             }
                         }
