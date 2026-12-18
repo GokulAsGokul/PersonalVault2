@@ -1674,15 +1674,17 @@ private fun PasswordDetailsDialogV2(
         isShared -> "Shared"
         else -> "Personal"
     }
+    val isDarkDetails = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    // Match Documents Manager ScopeLabelV2New colors and pill treatment.
     val accessColor = when {
-        isSpouse -> Color(0xFFFF6B9A)
-        isShared -> Color(0xFFFFB36B)
-        else -> Color(0xFF83DDBB)
+        isSpouse -> if (isDarkDetails) Color(0xFFF19BC4) else Color(0xFFD63384)
+        isShared -> if (isDarkDetails) Color(0xFFF2A36B) else Color(0xFFEF7B35)
+        else -> if (isDarkDetails) Color(0xFF8FE0A7) else Color(0xFF21834A)
     }
     val accessBackground = when {
-        isSpouse -> Color(0xFF3A1D31)
-        isShared -> Color(0xFF392719)
-        else -> Color(0xFF17352E)
+        isSpouse -> if (isDarkDetails) Color(0xFF402033) else Color(0xFFFCE8F5)
+        isShared -> if (isDarkDetails) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)
+        else -> if (isDarkDetails) Color(0xFF1D3A2C) else Color(0xFFE4F5E9)
     }
     val accessIcon = when {
         isSpouse -> Icons.Outlined.FavoriteBorder
@@ -1698,7 +1700,6 @@ private fun PasswordDetailsDialogV2(
         PasswordStrengthLevel.VERY_STRONG -> Color(0xFF172F3B)
     }
 
-    val isDarkDetails = MaterialTheme.colorScheme.background.luminance() < 0.5f
     // Match the Documents Manager File Information dialog palette.
     val panel = if (isDarkDetails) Color(0xFF21182B) else Color(0xFFF8F3FF)
     val cardBackground = if (isDarkDetails) Color(0xFF30243D) else Color(0xFFEFE6F8)
@@ -1751,7 +1752,6 @@ private fun PasswordDetailsDialogV2(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(22.dp),
                         color = cardBackground,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, outline)
                     ) {
                         Row(
                             modifier = Modifier.padding(14.dp),
@@ -1897,8 +1897,8 @@ private fun PasswordDetailsDialogV2(
                         ) {
                             OutlinedButton(
                                 onClick = onEdit,
-                                modifier = Modifier.weight(1f).height(54.dp),
-                                shape = RoundedCornerShape(18.dp),
+                                modifier = Modifier.weight(1f).height(56.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 border = androidx.compose.foundation.BorderStroke(1.5.dp, accent),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = accent)
                             ) {
@@ -1908,8 +1908,8 @@ private fun PasswordDetailsDialogV2(
                             }
                             OutlinedButton(
                                 onClick = onDelete,
-                                modifier = Modifier.weight(1f).height(54.dp),
-                                shape = RoundedCornerShape(18.dp),
+                                modifier = Modifier.weight(1f).height(56.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 border = androidx.compose.foundation.BorderStroke(1.5.dp, danger),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = danger)
                             ) {
@@ -1973,22 +1973,21 @@ private fun PasswordDetailPillV2(
     showDot: Boolean = false
 ) {
     Surface(
-        shape = RoundedCornerShape(50),
-        color = background,
-        border = androidx.compose.foundation.BorderStroke(1.dp, color)
+        shape = RoundedCornerShape(10.dp),
+        color = background
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (showDot) {
                 Box(Modifier.size(7.dp).background(color, CircleShape))
             } else if (icon != null) {
-                Icon(icon, null, tint = color, modifier = Modifier.size(15.dp))
+                Icon(icon, null, tint = color, modifier = Modifier.size(14.dp))
             }
-            Text(text, color = color, style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(text, color = color, style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
