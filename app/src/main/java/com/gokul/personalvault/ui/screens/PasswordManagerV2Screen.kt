@@ -1827,7 +1827,8 @@ private fun PasswordDetailsDialogV2(
                                 icon = Icons.Outlined.Public,
                                 accent = accent,
                                 labelColor = accent,
-                                textColor = primaryText
+                                textColor = primaryText,
+                                multiline = true
                             )
 
                             HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
@@ -1838,6 +1839,7 @@ private fun PasswordDetailsDialogV2(
                                 accent = accent,
                                 labelColor = accent,
                                 textColor = primaryText,
+                                multiline = true,
                                 action = {
                                     IconButton(onClick = onCopyUsername, modifier = Modifier.size(42.dp)) {
                                         Icon(Icons.Outlined.ContentCopy, "Copy username", tint = accent,
@@ -1882,19 +1884,23 @@ private fun PasswordDetailsDialogV2(
                                 icon = Icons.Outlined.LocalOffer,
                                 accent = accent,
                                 labelColor = accent,
-                                textColor = primaryText
-                            )
-
-                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
-                            PasswordDetailInfoRowV2(
-                                label = "Notes",
-                                value = record.notes.ifBlank { "—" },
-                                icon = Icons.Outlined.Edit,
-                                accent = accent,
-                                labelColor = accent,
                                 textColor = primaryText,
                                 multiline = true
                             )
+
+                            if (record.notes.isNotBlank()) {
+                                HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                                PasswordDetailInfoRowV2(
+                                    label = "Notes",
+                                    value = record.notes,
+                                    icon = Icons.Outlined.Edit,
+                                    accent = accent,
+                                    labelColor = accent,
+                                    textColor = primaryText,
+                                    multiline = true,
+                                    centerIconVertically = true
+                                )
+                            }
                         }
                     }
 
@@ -2016,36 +2022,45 @@ private fun PasswordDetailInfoRowV2(
     labelColor: Color,
     textColor: Color,
     multiline: Boolean = false,
+    centerIconVertically: Boolean = false,
     action: (@Composable () -> Unit)? = null
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = if (multiline) 58.dp else 52.dp)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically
+        modifier = Modifier.fillMaxWidth()
+            .heightIn(min = if (multiline) 68.dp else 60.dp)
+            .padding(horizontal = 8.dp, vertical = 9.dp),
+        verticalAlignment = if (centerIconVertically || !multiline) Alignment.CenterVertically else Alignment.Top
     ) {
-        Icon(icon, null, tint = accent, modifier = Modifier.padding(top = if (multiline) 3.dp else 0.dp).size(24.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(
-            label,
-            modifier = Modifier.weight(1f),
-            color = labelColor,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.padding(top = if (multiline && !centerIconVertically) 19.dp else 0.dp)
+                .size(24.dp)
         )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            value,
-            modifier = Modifier.weight(if (action == null) 1.6f else 1f),
-            color = textColor,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = if (multiline) 3 else 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            textAlign = androidx.compose.ui.text.style.TextAlign.End
-        )
+        Spacer(Modifier.width(14.dp))
+        Column(
+            modifier = Modifier.weight(1f).padding(top = 1.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text(
+                label,
+                color = labelColor,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1
+            )
+            Text(
+                value,
+                color = textColor,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = if (multiline) 2 else 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+        }
         if (action != null) {
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(6.dp))
             action()
         }
     }
