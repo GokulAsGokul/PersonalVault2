@@ -1698,16 +1698,15 @@ private fun PasswordDetailsDialogV2(
         PasswordStrengthLevel.VERY_STRONG -> Color(0xFF172F3B)
     }
 
-    val detailPalette = passwordDashboardPalette(
-        MaterialTheme.colorScheme.background.luminance() < 0.5f
-    )
-    val panel = detailPalette.panel
-    val cardBackground = detailPalette.surface
-    val infoBackground = detailPalette.surface
-    val outline = detailPalette.line
-    val accent = detailPalette.accent
-    val primaryText = detailPalette.text
-    val mutedText = detailPalette.muted
+    val isDarkDetails = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    // Match the Documents Manager File Information dialog palette.
+    val panel = if (isDarkDetails) Color(0xFF21182B) else Color(0xFFF8F3FF)
+    val cardBackground = if (isDarkDetails) Color(0xFF30243D) else Color(0xFFEFE6F8)
+    val infoBackground = cardBackground
+    val outline = if (isDarkDetails) Color(0xFFD3A0FF).copy(alpha = 0.65f) else Color(0xFF7136B8).copy(alpha = 0.45f)
+    val accent = if (isDarkDetails) Color(0xFFD3A0FF) else Color(0xFF7136B8)
+    val primaryText = if (isDarkDetails) Color(0xFFF7F1FC) else Color(0xFF21182D)
+    val mutedText = if (isDarkDetails) Color(0xFFCDB6DD) else Color(0xFF625B75)
     val danger = Color(0xFFFF5C91)
 
     Dialog(
@@ -1811,7 +1810,7 @@ private fun PasswordDetailsDialogV2(
                         border = androidx.compose.foundation.BorderStroke(1.dp, outline)
                     ) {
                         Column(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp),
                             verticalArrangement = Arrangement.spacedBy(0.dp)
                         ) {
                             PasswordDetailInfoRowV2(
@@ -2000,23 +1999,24 @@ private fun PasswordDetailInfoRowV2(
     action: (@Composable () -> Unit)? = null
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = if (multiline) 58.dp else 50.dp).padding(vertical = 5.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = if (multiline) 58.dp else 52.dp)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = accent, modifier = Modifier.padding(top = if (multiline) 3.dp else 0.dp).size(26.dp))
-        Spacer(Modifier.width(14.dp))
+        Icon(icon, null, tint = accent, modifier = Modifier.padding(top = if (multiline) 3.dp else 0.dp).size(24.dp))
+        Spacer(Modifier.width(10.dp))
         Text(
             label,
-            modifier = Modifier.widthIn(min = 112.dp, max = 142.dp),
+            modifier = Modifier.weight(1f),
             color = labelColor,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            maxLines = 2
+            maxLines = 1
         )
         Spacer(Modifier.width(8.dp))
         Text(
             value,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(if (action == null) 1.6f else 1f),
             color = textColor,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
