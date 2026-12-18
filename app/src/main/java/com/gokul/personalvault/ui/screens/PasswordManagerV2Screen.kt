@@ -774,7 +774,7 @@ private fun PasswordDashboardRecentRow(
     }
     val categoryColor = if (dark) Color(0xFFD2A8FF) else Color(0xFF7136B8)
     val categoryContainer = if (dark) Color(0xFF352347) else Color(0xFFF0E5FF)
-    val favoriteColor = Color(0xFFB45BCE)
+    val favoriteColor = categoryColor
     val strength = remember(record.password) { evaluatePasswordStrength(record.password) }
     val strengthColors = when (strength) {
         PasswordStrengthLevel.VERY_WEAK -> if (dark) Color(0xFF4A2028) to Color(0xFFFF8A9A) else Color(0xFFFCE8EB) to Color(0xFFC52F45)
@@ -838,7 +838,7 @@ private fun PasswordDashboardRecentRow(
                     )
                 }
                 Text(
-                    record.username.ifBlank { "No username" },
+                    record.username.ifBlank { "No Username" },
                     color = palette.text,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
@@ -1557,7 +1557,7 @@ private fun PasswordAddDialog(
 }
 
 private enum class PasswordStrengthLevel(val label: String, val color: Color, val segments: Int) {
-    VERY_WEAK("Very weak", Color(0xFFD14343), 1),
+    VERY_WEAK("Very Weak", Color(0xFFD14343), 1),
     WEAK("Weak", Color(0xFFE58A32), 2),
     FAIR("Fair", Color(0xFFD2A52A), 2),
     STRONG("Strong", Color(0xFF159B70), 3),
