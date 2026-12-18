@@ -7080,23 +7080,86 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         .padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 34.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "File Information",
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        IconButton(onClick = { showDocumentDetails = false }) {
-                            Icon(
-                                Icons.Outlined.Close,
-                                contentDescription = "Close file details",
-                                tint = detailsAccent
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(78.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(
+                                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                    if (isDarkUi) listOf(Color(0xFF241331), Color(0xFF321844), Color(0xFF241331))
+                                    else listOf(Color(0xFFF0E3FA), Color(0xFFE5D1F5), Color(0xFFF0E3FA))
+                                )
                             )
+                            .drawBehind {
+                                val wave = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(0f, size.height - 12.dp.toPx())
+                                    cubicTo(size.width * 0.22f, size.height - 24.dp.toPx(),
+                                        size.width * 0.42f, size.height - 2.dp.toPx(),
+                                        size.width * 0.62f, size.height - 12.dp.toPx())
+                                    cubicTo(size.width * 0.8f, size.height - 21.dp.toPx(),
+                                        size.width * 0.9f, size.height - 16.dp.toPx(),
+                                        size.width, size.height - 10.dp.toPx())
+                                    lineTo(size.width, size.height)
+                                    lineTo(0f, size.height)
+                                    close()
+                                }
+                                drawPath(
+                                    wave,
+                                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                        if (isDarkUi) listOf(Color(0xFF7025A4), Color(0xFFB02BE0), Color(0xFF7025A4))
+                                        else listOf(Color(0xFFD8B1F1), Color(0xFFB978E5), Color(0xFFD8B1F1))
+                                    )
+                                )
+                            }
+                            .padding(horizontal = 14.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier.size(48.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(if (isDarkUi) Color(0xFF3B2450) else Color(0xFFE4D0F4)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Description,
+                                    contentDescription = null,
+                                    tint = detailsAccent,
+                                    modifier = Modifier.size(27.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Box(
+                                Modifier.width(1.dp).height(38.dp)
+                                    .background(detailsAccent.copy(alpha = 0.65f))
+                            )
+                            Spacer(Modifier.width(14.dp))
+                            Text(
+                                "File Information",
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Surface(
+                                modifier = Modifier.size(42.dp),
+                                shape = CircleShape,
+                                color = if (isDarkUi) Color(0xFF3B2450) else Color(0xFFE4D0F4),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, detailsAccent.copy(alpha = 0.7f))
+                            ) {
+                                IconButton(onClick = { showDocumentDetails = false }) {
+                                    Icon(
+                                        Icons.Outlined.Close,
+                                        contentDescription = "Close file details",
+                                        tint = detailsAccent,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -7138,25 +7201,19 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     softWrap = true,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Row(
+                                Column(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(7.dp),
+                                    horizontalAlignment = Alignment.Start
                                 ) {
                                     ScopePillV2New(doc, doc.ownerUid == memberUid, palette)
-                                    val categoryFontSize = when {
-                                        categoryLabel.length > 22 -> 9.sp
-                                        categoryLabel.length > 16 -> 10.sp
-                                        else -> MaterialTheme.typography.labelSmall.fontSize
-                                    }
                                     Surface(
-                                        modifier = Modifier.wrapContentWidth(),
+                                        modifier = Modifier.widthIn(max = 220.dp),
                                         shape = RoundedCornerShape(12.dp),
                                         color = if (isDarkUi) Color(0xFF1D304B) else Color(0xFFE3F0FF)
                                     ) {
                                         Row(
-                                            modifier = Modifier.wrapContentWidth()
-                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
@@ -7168,10 +7225,9 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             )
                                             Text(
                                                 categoryLabel,
+                                                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                                                 color = if (isDarkUi) Color(0xFF8EBEFF) else Color(0xFF2875D0),
-                                                style = MaterialTheme.typography.labelSmall.copy(
-                                                    fontSize = categoryFontSize
-                                                ),
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.SemiBold,
                                                 maxLines = 1,
                                                 softWrap = false,
