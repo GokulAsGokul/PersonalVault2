@@ -4,6 +4,7 @@ package com.gokul.personalvault
 import android.os.Bundle
 import android.os.Build
 import android.view.Window
+import android.view.WindowManager
 import androidx.core.view.WindowCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -95,6 +96,13 @@ private fun VaultSystemBars(window: Window) {
 }
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        // Temporarily allow screenshots and screen recordings throughout the app.
+        // This does not change vault encryption, authentication, or biometric protection.
+        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
     override fun onDestroy() {
         if (isFinishing) {
             DocumentUploadForegroundService.cancelAndStop(this)
@@ -104,6 +112,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Ensure FLAG_SECURE is disabled when the activity is first created.
+        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
         setContent {
             VaultTheme {
