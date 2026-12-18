@@ -746,6 +746,7 @@ private fun PasswordDashboardRecentRow(
     onClick: () -> Unit
 ) {
     var showPassword by rememberSaveable(record.id) { mutableStateOf(false) }
+    var isFavorite by rememberSaveable(record.id) { mutableStateOf(false) }
     LaunchedEffect(showPassword) {
         if (showPassword) {
             kotlinx.coroutines.delay(15_000L)
@@ -811,13 +812,13 @@ private fun PasswordDashboardRecentRow(
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
                 )
-                Box(
-                    modifier = Modifier.size(30.dp),
-                    contentAlignment = Alignment.Center
+                IconButton(
+                    onClick = { isFavorite = !isFavorite },
+                    modifier = Modifier.size(30.dp)
                 ) {
                     Icon(
-                        Icons.Outlined.Favorite,
-                        contentDescription = "Favourite",
+                        if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                        contentDescription = if (isFavorite) "Remove favourite" else "Add favourite",
                         tint = favoriteColor,
                         modifier = Modifier.size(22.dp)
                     )
@@ -838,7 +839,7 @@ private fun PasswordDashboardRecentRow(
                 }
                 Text(
                     record.username.ifBlank { "No username" },
-                    color = palette.muted,
+                    color = palette.text,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
