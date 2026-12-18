@@ -1703,8 +1703,8 @@ private fun PasswordDetailsDialogV2(
     val panel = if (isDarkDetails) Color(0xFF21182B) else Color(0xFFF8F3FF)
     val cardBackground = if (isDarkDetails) Color(0xFF30243D) else Color(0xFFEFE6F8)
     val infoBackground = cardBackground
-    val outline = if (isDarkDetails) Color(0xFFD3A0FF).copy(alpha = 0.65f) else Color(0xFF7136B8).copy(alpha = 0.45f)
     val accent = if (isDarkDetails) Color(0xFFD3A0FF) else Color(0xFF7136B8)
+    val outline = accent.copy(alpha = 0.65f)
     val primaryText = if (isDarkDetails) Color(0xFFF7F1FC) else Color(0xFF21182D)
     val mutedText = if (isDarkDetails) Color(0xFFCDB6DD) else Color(0xFF625B75)
     val danger = Color(0xFFFF5C91)
@@ -1818,7 +1818,7 @@ private fun PasswordDetailsDialogV2(
                                 value = record.websiteApp,
                                 icon = Icons.Outlined.Public,
                                 accent = accent,
-                                labelColor = mutedText,
+                                labelColor = accent,
                                 textColor = primaryText
                             )
 
@@ -1828,7 +1828,7 @@ private fun PasswordDetailsDialogV2(
                                 value = record.username.ifBlank { "—" },
                                 icon = Icons.Outlined.Person,
                                 accent = accent,
-                                labelColor = mutedText,
+                                labelColor = accent,
                                 textColor = primaryText,
                                 action = {
                                     IconButton(onClick = onCopyUsername, modifier = Modifier.size(42.dp)) {
@@ -1844,7 +1844,7 @@ private fun PasswordDetailsDialogV2(
                                 value = if (showPassword) record.password else "••••••••",
                                 icon = Icons.Outlined.Lock,
                                 accent = accent,
-                                labelColor = mutedText,
+                                labelColor = accent,
                                 textColor = primaryText,
                                 action = {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1873,7 +1873,7 @@ private fun PasswordDetailsDialogV2(
                                 value = record.category,
                                 icon = Icons.Outlined.LocalOffer,
                                 accent = accent,
-                                labelColor = mutedText,
+                                labelColor = accent,
                                 textColor = primaryText
                             )
 
@@ -1883,7 +1883,7 @@ private fun PasswordDetailsDialogV2(
                                 value = record.notes.ifBlank { "—" },
                                 icon = Icons.Outlined.Edit,
                                 accent = accent,
-                                labelColor = mutedText,
+                                labelColor = accent,
                                 textColor = primaryText,
                                 multiline = true
                             )
@@ -1945,10 +1945,16 @@ private fun PasswordDetailsDialogV2(
                             }
                             onDrawBehind {
                                 drawPath(upperWave, androidx.compose.ui.graphics.Brush.horizontalGradient(
-                                    listOf(Color(0xFF6413A2), Color(0xFF8E20C7), Color(0xFF6413A2))
+                                    listOf(
+                                        if (isDarkDetails) Color(0xFF542A73) else Color(0xFFD7B8EF),
+                                        if (isDarkDetails) Color(0xFF542A73) else Color(0xFFD7B8EF)
+                                    )
                                 ))
                                 drawPath(lowerWave, androidx.compose.ui.graphics.Brush.horizontalGradient(
-                                    listOf(Color(0xFF9D22E8), Color(0xFFD14AFF), Color(0xFF9D22E8))
+                                    listOf(
+                                        if (isDarkDetails) Color(0xFF8846AC) else Color(0xFFE8D1F8),
+                                        if (isDarkDetails) Color(0xFF8846AC) else Color(0xFFE8D1F8)
+                                    )
                                 ))
                             }
                         }
