@@ -1711,7 +1711,9 @@ private fun PasswordDetailsDialogV2(
     // Match the Documents Manager File Information dialog palette.
     // Palette sampled from the approved Edit Document screen.
     val panel = if (isDarkDetails) Color(0xFF201828) else Color(0xFFF8F3FF)
-    val cardBackground = if (isDarkDetails) Color(0xFF281830) else Color(0xFFF1EEF7)
+    // Match the Documents Manager document-card surface and icon-tile treatment.
+    val cardBackground = if (isDarkDetails) Color(0xFF211E29) else Color(0xFFF1EEF7)
+    val summaryIconBackground = if (isDarkDetails) Color(0xFF302447) else Color(0xFFEBE2FF)
     val infoBackground = if (isDarkDetails) Color(0xFF201828) else Color(0xFFF1EEF7)
     val accent = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFF6F35D5)
     val outline = if (isDarkDetails) Color(0xFF584D65) else Color(0xFFE8E2F3)
@@ -1775,8 +1777,7 @@ private fun PasswordDetailsDialogV2(
                                                 Surface(
                                                     modifier = Modifier.size(72.dp),
                                                     shape = RoundedCornerShape(18.dp),
-                                                    color = panel,
-                                                    border = androidx.compose.foundation.BorderStroke(1.dp, outline.copy(alpha = 0.7f))
+                                                    color = summaryIconBackground
                                                 ) {
                                                     Box(contentAlignment = Alignment.Center) {
                                                         Icon(Icons.Outlined.Key, null, tint = accent, modifier = Modifier.size(38.dp))
