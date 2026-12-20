@@ -120,7 +120,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -346,6 +348,9 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     var downloadingFileType by remember { mutableStateOf("DOCUMENT") }
     var downloadTransferredBytes by remember { mutableLongStateOf(0L) }
     var downloadTotalBytes by remember { mutableLongStateOf(0L) }
+    var downloadSpeedBytesPerSecond by remember { mutableLongStateOf(0L) }
+    var downloadLastSampleBytes by remember { mutableLongStateOf(0L) }
+    var downloadLastSampleTimeMs by remember { mutableLongStateOf(0L) }
     var isSavingDownloadedFile by remember { mutableStateOf(false) }
     var activeDocumentTransferJob by remember { mutableStateOf<Job?>(null) }
     var showDocumentPreview by remember { mutableStateOf(false) }
@@ -925,6 +930,26 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
 
     val allCategories = BuiltInDocumentCategoriesV2.all.map { it.id to it.name } + customCategories
 
+    fun resetDownloadSpeedTracking() {
+        downloadSpeedBytesPerSecond = 0L
+        downloadLastSampleBytes = 0L
+        downloadLastSampleTimeMs = System.currentTimeMillis()
+    }
+
+    fun updateDownloadProgress(transferred: Long, total: Long) {
+        val safeTransferred = transferred.coerceAtLeast(0L)
+        val now = System.currentTimeMillis()
+        val elapsed = now - downloadLastSampleTimeMs
+        if (downloadLastSampleTimeMs > 0L && elapsed >= 500L) {
+            val bytesDelta = (safeTransferred - downloadLastSampleBytes).coerceAtLeast(0L)
+            downloadSpeedBytesPerSecond = (bytesDelta * 1000L) / elapsed.coerceAtLeast(1L)
+            downloadLastSampleBytes = safeTransferred
+            downloadLastSampleTimeMs = now
+        }
+        downloadTransferredBytes = safeTransferred
+        if (total > 0L) downloadTotalBytes = total
+    }
+
     fun downloadDocument(doc: DocumentRecordV2) {
         activeDocumentTransferJob = scope.launch {
             busyDocument = true
@@ -943,10 +968,10 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 }
             downloadTransferredBytes = 0L
             downloadTotalBytes = doc.sizeBytes.coerceAtLeast(0L)
+            resetDownloadSpeedTracking()
             try {
                 val file = repository.downloadToCache(context.cacheDir, vaultId, doc) { transferred, total ->
-                    downloadTransferredBytes = transferred.coerceAtLeast(0L)
-                    if (total > 0L) downloadTotalBytes = total
+                    updateDownloadProgress(transferred, total)
                 }
                 isSavingDownloadedFile = true
                 withContext<Unit>(Dispatchers.IO) {
@@ -1037,10 +1062,10 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 }
             downloadTransferredBytes = 0L
             downloadTotalBytes = doc.sizeBytes.coerceAtLeast(0L)
+            resetDownloadSpeedTracking()
             try {
                 val file = repository.downloadToCache(context.cacheDir, vaultId, doc) { transferred, total ->
-                    downloadTransferredBytes = transferred.coerceAtLeast(0L)
-                    if (total > 0L) downloadTotalBytes = total
+                    updateDownloadProgress(transferred, total)
                 }
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                 val mimeType = doc.contentType.takeIf {
@@ -1114,11 +1139,11 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
             downloadingFileName = doc.originalFileName.ifBlank { doc.title }
             downloadTransferredBytes = 0L
             downloadTotalBytes = doc.sizeBytes.coerceAtLeast(0L)
+            resetDownloadSpeedTracking()
             try {
                 val file = cachedPreview
                     ?: repository.downloadToCache(context.cacheDir, vaultId, doc) { transferred, total ->
-                    downloadTransferredBytes = transferred.coerceAtLeast(0L)
-                    if (total > 0L) downloadTotalBytes = total
+                    updateDownloadProgress(transferred, total)
                 }
                 val (bitmap, count) = renderPreviewPage(file, doc, pageIndex)
                 previewFile = file
@@ -1152,10 +1177,10 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                 .takeIf { it.isNotBlank() } ?: "DOCUMENT"
             downloadTransferredBytes = 0L
             downloadTotalBytes = doc.sizeBytes.coerceAtLeast(0L)
+            resetDownloadSpeedTracking()
             try {
                 val file = repository.downloadToCache(context.cacheDir, vaultId, doc) { transferred, total ->
-                    downloadTransferredBytes = transferred.coerceAtLeast(0L)
-                    if (total > 0L) downloadTotalBytes = total
+                    updateDownloadProgress(transferred, total)
                 }
                 currentCoroutineContext().ensureActive()
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -6118,45 +6143,130 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
 
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        LinearProgressIndicator(
-                            progress = { progressValue },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(9.dp)
-                                .clip(RoundedCornerShape(50)),
-                            color = downloadAccent,
-                            trackColor = downloadTrack
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.weight(1f).height(12.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(downloadTrack)
+                            ) {
+                                if (progressValue > 0f) {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth(progressValue)
+                                            .fillMaxHeight()
+                                            .shadow(
+                                                elevation = 12.dp,
+                                                shape = RoundedCornerShape(50),
+                                                ambientColor = if (darkDownloadUi) Color(0xFFB84CFF) else Color(0xFF9A49C5),
+                                                spotColor = if (darkDownloadUi) Color(0xFFE5A2FF) else Color(0xFFB66AE8)
+                                            )
+                                            .clip(RoundedCornerShape(50))
+                                            .background(
+                                                Brush.horizontalGradient(
+                                                    colors = if (darkDownloadUi) listOf(
+                                                        Color(0xFF9A35D8), Color(0xFFD45BFF), Color(0xFFF0A6FF)
+                                                    ) else listOf(
+                                                        Color(0xFF8A35D1), Color(0xFFB65BE8), Color(0xFFD69BFF)
+                                                    )
+                                                )
+                                            )
+                                    )
+                                }
+                            }
+                            Text(
+                                "${(progressValue * 100).toInt()}%",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1
+                            )
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                when {
-                                    total <= 0L -> when (downloadingOperation) {
-                                        "PREVIEW" -> "Preparing preview…"
-                                        "OPEN" -> "Downloading to open…"
-                                        "SHARE" -> "Preparing to share…"
-                                        else -> "Downloading…"
-                                    }
-                                    downloadingOperation == "PREVIEW" -> "${(progressValue * 100).toInt()}% Downloading for preview"
-                                    downloadingOperation == "OPEN" -> "${(progressValue * 100).toInt()}% Downloading to open"
-                                    downloadingOperation == "SHARE" -> "${(progressValue * 100).toInt()}% Ready to share soon"
-                                    else -> "${(progressValue * 100).toInt()}% Downloaded"
-                                },
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = downloadAccent
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Outlined.Download, contentDescription = null,
+                                    tint = downloadAccent, modifier = Modifier.size(22.dp))
+                                Text(
+                                    when {
+                                        total <= 0L -> when (downloadingOperation) {
+                                            "PREVIEW" -> "Preparing preview…"
+                                            "OPEN" -> "Downloading to open…"
+                                            "SHARE" -> "Preparing to share…"
+                                            else -> "Downloading…"
+                                        }
+                                        downloadingOperation == "PREVIEW" -> "Downloading for preview"
+                                        downloadingOperation == "OPEN" -> "Downloading to open"
+                                        downloadingOperation == "SHARE" -> "Preparing to share"
+                                        else -> "Downloading"
+                                    },
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             Text(
                                 "${formatDocumentBytesNew(downloadTransferredBytes)} of ${if (total > 0L) formatDocumentBytesNew(total) else "—"}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1
                             )
+                        }
+                        HorizontalDivider(color = downloadTrack.copy(alpha = 0.75f), thickness = 1.dp)
+                        val etaSeconds = if (downloadSpeedBytesPerSecond > 0L && total > downloadTransferredBytes) {
+                            ((total - downloadTransferredBytes) / downloadSpeedBytesPerSecond).coerceAtLeast(0L)
+                        } else null
+                        val etaText = etaSeconds?.let {
+                            String.format(Locale.ROOT, "%02d:%02d", it / 60L, it % 60L)
+                        } ?: if (downloadTransferredBytes >= total && total > 0L) "00:00" else "Calculating…"
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(Icons.Outlined.Download, contentDescription = "Download speed",
+                                    tint = downloadAccent, modifier = Modifier.size(22.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    if (downloadSpeedBytesPerSecond > 0L) "${formatDocumentBytesNew(downloadSpeedBytesPerSecond)}/s"
+                                    else "Calculating speed…",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Box(Modifier.width(1.dp).height(30.dp).background(downloadTrack))
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(Icons.Outlined.Schedule, contentDescription = "Estimated time remaining",
+                                    tint = downloadAccent, modifier = Modifier.size(22.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    "ETA: $etaText",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
 
