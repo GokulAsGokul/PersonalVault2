@@ -1712,7 +1712,7 @@ private fun PasswordDetailsDialogV2(
     // Palette sampled from the approved Edit Document screen.
     val panel = if (isDarkDetails) Color(0xFF201828) else Color(0xFFF8F3FF)
     // Match the Documents Manager document-card surface and icon-tile treatment.
-    val cardBackground = if (isDarkDetails) Color(0xFF211E29) else Color(0xFFF1EEF7)
+    val cardBackground = if (isDarkDetails) Color(0xFF2F223D) else Color(0xFFF1EEF7)
     val summaryIconBackground = if (isDarkDetails) Color(0xFF302447) else Color(0xFFEBE2FF)
     val infoBackground = if (isDarkDetails) Color(0xFF201828) else Color(0xFFF1EEF7)
     val accent = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFF6F35D5)
