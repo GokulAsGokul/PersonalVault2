@@ -2,6 +2,7 @@
 package com.gokul.personalvault.ui.screens
 
 import com.gokul.personalvault.ui.components.VaultCompactHeader
+import com.gokul.personalvault.ui.components.VaultDialogCloseButton
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -1775,10 +1776,7 @@ private fun PasswordDetailsDialogV2(
                                             style = MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Bold
                                         )
-                                        IconButton(onClick = onDismiss, modifier = Modifier.size(38.dp)) {
-                                            Icon(Icons.Outlined.Close, contentDescription = "Close",
-                                                tint = accent, modifier = Modifier.size(24.dp))
-                                        }
+                                        VaultDialogCloseButton(onClick = onDismiss)
                                     }
                 Column(
                     modifier = Modifier.fillMaxWidth()
