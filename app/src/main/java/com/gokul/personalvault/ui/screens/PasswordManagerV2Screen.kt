@@ -1907,36 +1907,37 @@ private fun PasswordDetailsDialogV2(
                     if (canManage) {
                         Row(
                             modifier = Modifier.fillMaxWidth()
-                                .padding(top = 4.dp, bottom = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                .padding(top = 0.dp, bottom = 18.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Button(
                                 onClick = onEdit,
-                                modifier = Modifier.weight(1f).height(56.dp),
-                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.weight(1f).height(48.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isDarkDetails) Color(0xFF9B28D5) else Color(0xFF7B1FC2),
+                                    containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
                                     contentColor = Color.White
                                 ),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
                             ) {
-                                Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text("Edit", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(7.dp))
+                                Text("Edit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             }
                             Button(
                                 onClick = onDelete,
-                                modifier = Modifier.weight(1f).height(56.dp),
-                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.weight(1f).height(48.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isDarkDetails) Color(0xFFB82D62) else Color(0xFFD93670),
+                                    containerColor = if (isDarkDetails) Color(0xFFB51D62) else Color(0xFFD52A68),
                                     contentColor = Color.White
                                 ),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
                             ) {
-                                Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text("Delete", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(7.dp))
+                                Text("Delete", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
