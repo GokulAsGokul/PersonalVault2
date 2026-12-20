@@ -1736,7 +1736,7 @@ private fun PasswordDetailsDialogV2(
                         .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
                         .padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 0.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1906,8 +1906,7 @@ private fun PasswordDetailsDialogV2(
 
                     if (canManage) {
                         Row(
-                            modifier = Modifier.fillMaxWidth()
-                                .padding(top = 12.dp, bottom = 12.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
