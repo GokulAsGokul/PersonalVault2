@@ -1857,7 +1857,7 @@ private fun PasswordDetailsDialogV2(
                                                     icon = Icons.Outlined.Public,
                                                     accent = accent,
                                                     labelColor = accent,
-                                                    textColor = primaryText,
+                                                    textColor = MaterialTheme.colorScheme.onSurface,
                                                     multiline = true
                                                 )
                     
@@ -1868,7 +1868,7 @@ private fun PasswordDetailsDialogV2(
                                                     icon = Icons.Outlined.Person,
                                                     accent = accent,
                                                     labelColor = accent,
-                                                    textColor = primaryText,
+                                                    textColor = MaterialTheme.colorScheme.onSurface,
                                                     multiline = true,
                                                     action = {
                                                         IconButton(onClick = onCopyUsername, modifier = Modifier.size(42.dp)) {
@@ -1885,7 +1885,7 @@ private fun PasswordDetailsDialogV2(
                                                     icon = Icons.Outlined.Lock,
                                                     accent = accent,
                                                     labelColor = accent,
-                                                    textColor = primaryText,
+                                                    textColor = MaterialTheme.colorScheme.onSurface,
                                                     action = {
                                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                                             IconButton(
@@ -1914,7 +1914,7 @@ private fun PasswordDetailsDialogV2(
                                                     icon = Icons.Outlined.LocalOffer,
                                                     accent = accent,
                                                     labelColor = accent,
-                                                    textColor = primaryText,
+                                                    textColor = MaterialTheme.colorScheme.onSurface,
                                                     multiline = true
                                                 )
                     
@@ -1926,7 +1926,7 @@ private fun PasswordDetailsDialogV2(
                                                         icon = Icons.Outlined.Edit,
                                                         accent = accent,
                                                         labelColor = accent,
-                                                        textColor = primaryText,
+                                                        textColor = MaterialTheme.colorScheme.onSurface,
                                                         multiline = true,
                                                         centerIconVertically = true
                                                     )
