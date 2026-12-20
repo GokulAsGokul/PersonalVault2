@@ -1540,8 +1540,9 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             val folderTint = Color(0xFF3478D4)
                                             val scanTint = Color(0xFF269B62)
                                             val cameraTint = Color(0xFFD58A2B)
-                                            val pillColor = if (isDarkUi) Color(0xFF2B2135) else Color.White
-                                            val pillTextColor = if (isDarkUi) Color(0xFFF2ECF8) else Color(0xFF211536)
+                                            val pillColor = if (isDarkUi) Color(0xFF30243D) else Color(0xFFEFE6F8)
+                                            val pillBorder = if (isDarkUi) Color(0xFFD3A0FF) else Color(0xFF7136B8)
+                                            val pillTextColor = if (isDarkUi) Color(0xFFF7F0FF) else Color(0xFF3B2452)
                 
                                             // Fan geometry (dp), measured from the Close button centre.
                                             val fanRadius = 195f
@@ -1577,19 +1578,25 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                                     ) {
                                                         Surface(
-                                                            modifier = Modifier.height(24.dp),
-                                                            shape = RoundedCornerShape(12.dp),
+                                                            modifier = Modifier
+                                                                .height(30.dp)
+                                                                .border(
+                                                                    width = 1.dp,
+                                                                    color = pillBorder.copy(alpha = 0.85f),
+                                                                    shape = RoundedCornerShape(16.dp)
+                                                                ),
+                                                            shape = RoundedCornerShape(16.dp),
                                                             color = pillColor
                                                         ) {
                                                             Box(
-                                                                modifier = Modifier.padding(horizontal = 10.dp),
+                                                                modifier = Modifier.padding(horizontal = 12.dp),
                                                                 contentAlignment = Alignment.Center
                                                             ) {
                                                                 Text(
                                                                     title,
                                                                     color = pillTextColor,
-                                                                    fontSize = 12.sp,
-                                                                    fontWeight = FontWeight.Medium,
+                                                                    fontSize = 13.sp,
+                                                                    fontWeight = FontWeight.Bold,
                                                                     maxLines = 1,
                                                                     softWrap = false
                                                                 )
