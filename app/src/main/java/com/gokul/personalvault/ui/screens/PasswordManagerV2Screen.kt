@@ -1730,215 +1730,218 @@ private fun PasswordDetailsDialogV2(
             shape = RoundedCornerShape(30.dp),
             color = panel
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 32.dp)
+            ) {
+                Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            "Password Details",
+                                            modifier = Modifier.weight(1f),
+                                            color = primaryText,
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        IconButton(onClick = onDismiss, modifier = Modifier.size(38.dp)) {
+                                            Icon(Icons.Outlined.Close, contentDescription = "Close",
+                                                tint = accent, modifier = Modifier.size(24.dp))
+                                        }
+                                    }
+                Spacer(Modifier.height(18.dp))
                 Column(
-                    modifier = Modifier
+                    modifier = Modifier.fillMaxWidth()
                         .weight(1f, fill = false)
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 32.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "Password Details",
-                            modifier = Modifier.weight(1f),
-                            color = primaryText,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        IconButton(onClick = onDismiss, modifier = Modifier.size(38.dp)) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Close",
-                                tint = accent, modifier = Modifier.size(24.dp))
-                        }
-                    }
-
                     // Compact summary card: website title with access and strength pills.
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        color = cardBackground,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Surface(
-                                modifier = Modifier.size(72.dp),
-                                shape = RoundedCornerShape(18.dp),
-                                color = panel,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, outline.copy(alpha = 0.7f))
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Outlined.Key, null, tint = accent, modifier = Modifier.size(38.dp))
-                                }
-                            }
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    record.websiteApp.ifBlank { "Password entry" },
-                                    color = primaryText,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 2,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                )
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    PasswordDetailPillV2(
-                                        text = accessLabel,
-                                        icon = accessIcon,
-                                        color = accessColor,
-                                        background = accessBackground
-                                    )
-                                    PasswordDetailPillV2(
-                                        text = strength.label.split(" ").joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } },
-                                        icon = null,
-                                        color = strengthColor,
-                                        background = strengthBackground,
-                                        showDot = true
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // One unified information card, deliberately without divider lines.
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        color = infoBackground,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, outline)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp),
-                            verticalArrangement = Arrangement.spacedBy(0.dp)
-                        ) {
-                            PasswordDetailInfoRowV2(
-                                label = "Website / App",
-                                value = record.websiteApp,
-                                icon = Icons.Outlined.Public,
-                                accent = accent,
-                                labelColor = accent,
-                                textColor = primaryText,
-                                multiline = true
-                            )
-
-                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
-                            PasswordDetailInfoRowV2(
-                                label = "Username / Email",
-                                value = record.username.ifBlank { "—" },
-                                icon = Icons.Outlined.Person,
-                                accent = accent,
-                                labelColor = accent,
-                                textColor = primaryText,
-                                multiline = true,
-                                action = {
-                                    IconButton(onClick = onCopyUsername, modifier = Modifier.size(42.dp)) {
-                                        Icon(Icons.Outlined.ContentCopy, "Copy username", tint = accent,
-                                            modifier = Modifier.size(24.dp))
-                                    }
-                                }
-                            )
-
-                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
-                            PasswordDetailInfoRowV2(
-                                label = "Password",
-                                value = if (showPassword) record.password else "••••••••",
-                                icon = Icons.Outlined.Lock,
-                                accent = accent,
-                                labelColor = accent,
-                                textColor = primaryText,
-                                action = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        IconButton(
-                                            onClick = { showPassword = !showPassword },
-                                            modifier = Modifier.size(42.dp)
+                                        Surface(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(22.dp),
+                                            color = cardBackground,
                                         ) {
-                                            Icon(
-                                                if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                                "Toggle password visibility",
-                                                tint = accent,
-                                                modifier = Modifier.size(24.dp)
-                                            )
+                                            Row(
+                                                modifier = Modifier.padding(14.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                            ) {
+                                                Surface(
+                                                    modifier = Modifier.size(72.dp),
+                                                    shape = RoundedCornerShape(18.dp),
+                                                    color = panel,
+                                                    border = androidx.compose.foundation.BorderStroke(1.dp, outline.copy(alpha = 0.7f))
+                                                ) {
+                                                    Box(contentAlignment = Alignment.Center) {
+                                                        Icon(Icons.Outlined.Key, null, tint = accent, modifier = Modifier.size(38.dp))
+                                                    }
+                                                }
+                                                Column(
+                                                    modifier = Modifier.weight(1f),
+                                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                                ) {
+                                                    Text(
+                                                        record.websiteApp.ifBlank { "Password entry" },
+                                                        color = primaryText,
+                                                        style = MaterialTheme.typography.titleMedium,
+                                                        fontWeight = FontWeight.Bold,
+                                                        maxLines = 2,
+                                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                                    )
+                                                    Row(
+                                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        PasswordDetailPillV2(
+                                                            text = accessLabel,
+                                                            icon = accessIcon,
+                                                            color = accessColor,
+                                                            background = accessBackground
+                                                        )
+                                                        PasswordDetailPillV2(
+                                                            text = strength.label.split(" ").joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } },
+                                                            icon = null,
+                                                            color = strengthColor,
+                                                            background = strengthBackground,
+                                                            showDot = true
+                                                        )
+                                                    }
+                                                }
+                                            }
                                         }
-                                        IconButton(onClick = onCopyPassword, modifier = Modifier.size(42.dp)) {
-                                            Icon(Icons.Outlined.ContentCopy, "Copy password", tint = accent,
-                                                modifier = Modifier.size(24.dp))
+                    
+                                        // One unified information card, deliberately without divider lines.
+                                        Surface(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(22.dp),
+                                            color = infoBackground,
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, outline)
+                                        ) {
+                                            Column(
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp),
+                                                verticalArrangement = Arrangement.spacedBy(0.dp)
+                                            ) {
+                                                PasswordDetailInfoRowV2(
+                                                    label = "Website / App",
+                                                    value = record.websiteApp,
+                                                    icon = Icons.Outlined.Public,
+                                                    accent = accent,
+                                                    labelColor = accent,
+                                                    textColor = primaryText,
+                                                    multiline = true
+                                                )
+                    
+                                                HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                                                PasswordDetailInfoRowV2(
+                                                    label = "Username / Email",
+                                                    value = record.username.ifBlank { "—" },
+                                                    icon = Icons.Outlined.Person,
+                                                    accent = accent,
+                                                    labelColor = accent,
+                                                    textColor = primaryText,
+                                                    multiline = true,
+                                                    action = {
+                                                        IconButton(onClick = onCopyUsername, modifier = Modifier.size(42.dp)) {
+                                                            Icon(Icons.Outlined.ContentCopy, "Copy username", tint = accent,
+                                                                modifier = Modifier.size(24.dp))
+                                                        }
+                                                    }
+                                                )
+                    
+                                                HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                                                PasswordDetailInfoRowV2(
+                                                    label = "Password",
+                                                    value = if (showPassword) record.password else "••••••••",
+                                                    icon = Icons.Outlined.Lock,
+                                                    accent = accent,
+                                                    labelColor = accent,
+                                                    textColor = primaryText,
+                                                    action = {
+                                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                                            IconButton(
+                                                                onClick = { showPassword = !showPassword },
+                                                                modifier = Modifier.size(42.dp)
+                                                            ) {
+                                                                Icon(
+                                                                    if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                                                    "Toggle password visibility",
+                                                                    tint = accent,
+                                                                    modifier = Modifier.size(24.dp)
+                                                                )
+                                                            }
+                                                            IconButton(onClick = onCopyPassword, modifier = Modifier.size(42.dp)) {
+                                                                Icon(Icons.Outlined.ContentCopy, "Copy password", tint = accent,
+                                                                    modifier = Modifier.size(24.dp))
+                                                            }
+                                                        }
+                                                    }
+                                                )
+                    
+                                                HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                                                PasswordDetailInfoRowV2(
+                                                    label = "Category",
+                                                    value = record.category,
+                                                    icon = Icons.Outlined.LocalOffer,
+                                                    accent = accent,
+                                                    labelColor = accent,
+                                                    textColor = primaryText,
+                                                    multiline = true
+                                                )
+                    
+                                                if (record.notes.isNotBlank()) {
+                                                    HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                                                    PasswordDetailInfoRowV2(
+                                                        label = "Notes",
+                                                        value = record.notes,
+                                                        icon = Icons.Outlined.Edit,
+                                                        accent = accent,
+                                                        labelColor = accent,
+                                                        textColor = primaryText,
+                                                        multiline = true,
+                                                        centerIconVertically = true
+                                                    )
+                                                }
+                                            }
+                                        }
+                }
+                Spacer(Modifier.height(12.dp))
+                if (canManage) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Button(
+                                                onClick = onEdit,
+                                                shape = RoundedCornerShape(16.dp),
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFFE4C5F7),
+                                                    contentColor = Color(0xFF21182D)
+                                                ),
+                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                                            ) {
+                                                Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp))
+                                                Spacer(Modifier.width(6.dp))
+                                                Text("Edit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                            }
+                                            Button(
+                                                onClick = onDelete,
+                                                shape = RoundedCornerShape(16.dp),
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
+                                                    contentColor = Color.White
+                                                ),
+                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                                            ) {
+                                                Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
+                                                Spacer(Modifier.width(6.dp))
+                                                Text("Delete", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                            }
                                         }
                                     }
-                                }
-                            )
-
-                            HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
-                            PasswordDetailInfoRowV2(
-                                label = "Category",
-                                value = record.category,
-                                icon = Icons.Outlined.LocalOffer,
-                                accent = accent,
-                                labelColor = accent,
-                                textColor = primaryText,
-                                multiline = true
-                            )
-
-                            if (record.notes.isNotBlank()) {
-                                HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
-                                PasswordDetailInfoRowV2(
-                                    label = "Notes",
-                                    value = record.notes,
-                                    icon = Icons.Outlined.Edit,
-                                    accent = accent,
-                                    labelColor = accent,
-                                    textColor = primaryText,
-                                    multiline = true,
-                                    centerIconVertically = true
-                                )
-                            }
-                        }
-                    }
-
-                    if (canManage) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Button(
-                                onClick = onEdit,
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFFE4C5F7),
-                                    contentColor = Color(0xFF21182D)
-                                ),
-                                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp)
-                            ) {
-                                Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Edit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            }
-                            Button(
-                                onClick = onDelete,
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
-                                    contentColor = Color.White
-                                ),
-                                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp)
-                            ) {
-                                Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Delete", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                    }
-                }
+            }
 
                 // Layered purple wave footer (Option G – Mini Wave).
                 Box(
