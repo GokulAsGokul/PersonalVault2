@@ -1908,32 +1908,31 @@ private fun PasswordDetailsDialogV2(
                 }
                 Spacer(Modifier.height(12.dp))
                 if (canManage) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Button(
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
                                                 onClick = onEdit,
                                                 shape = RoundedCornerShape(16.dp),
                                                 colors = ButtonDefaults.buttonColors(
                                                     containerColor = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFFE4C5F7),
                                                     contentColor = Color(0xFF21182D)
                                                 ),
-                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                                             ) {
                                                 Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp))
                                                 Spacer(Modifier.width(6.dp))
                                                 Text("Edit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                            }
-                                            Button(
-                                                onClick = onDelete,
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Button(
+                            onClick = onDelete,
                                                 shape = RoundedCornerShape(16.dp),
                                                 colors = ButtonDefaults.buttonColors(
                                                     containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
                                                     contentColor = Color.White
                                                 ),
-                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                                             ) {
                                                 Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
                                                 Spacer(Modifier.width(6.dp))
