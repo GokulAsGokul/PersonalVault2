@@ -1732,7 +1732,7 @@ private fun PasswordDetailsDialogV2(
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
-                    .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 32.dp)
+                    .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 0.dp)
             ) {
                 Row(
                                         modifier = Modifier.fillMaxWidth(),
