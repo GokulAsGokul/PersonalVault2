@@ -2016,7 +2016,7 @@ private fun PasswordDetailInfoRowV2(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 14.dp),
+            .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -2025,10 +2025,10 @@ private fun PasswordDetailInfoRowV2(
             tint = accent,
             modifier = Modifier.size(24.dp)
         )
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(12.dp))
         Column(
             modifier = Modifier.weight(1f).padding(top = 1.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 label,
