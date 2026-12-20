@@ -1946,8 +1946,8 @@ private fun PasswordDetailsDialogV2(
                             onClick = onDelete,
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDarkDetails) Color(0xFFB3261E) else Color(0xFFBA1A1A),
-                                contentColor = Color.White
+                                containerColor = Color(0xFFD9A0C5),
+                                contentColor = Color(0xFF21182D)
                             )
                         ) {
                             Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
