@@ -1914,32 +1914,32 @@ private fun PasswordDetailsDialogV2(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Button(
-                                                onClick = onEdit,
-                                                shape = RoundedCornerShape(16.dp),
-                                                colors = ButtonDefaults.buttonColors(
-                                                    containerColor = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFFE4C5F7),
-                                                    contentColor = Color(0xFF21182D)
-                                                ),
-                                            ) {
-                                                Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp))
-                                                Spacer(Modifier.width(6.dp))
-                                                Text("Edit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            onClick = onEdit,
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFFE4C5F7),
+                                contentColor = Color(0xFF21182D)
+                            )
+                        ) {
+                            Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Edit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         }
                         Spacer(Modifier.width(12.dp))
                         Button(
                             onClick = onDelete,
-                                                shape = RoundedCornerShape(16.dp),
-                                                colors = ButtonDefaults.buttonColors(
-                                                    containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
-                                                    contentColor = Color.White
-                                                ),
-                                            ) {
-                                                Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
-                                                Spacer(Modifier.width(6.dp))
-                                                Text("Delete", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                            }
-                                        }
-                                    }
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Delete", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
             }
 
                 // Layered purple wave footer (Option G – Mini Wave).
