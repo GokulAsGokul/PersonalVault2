@@ -1710,13 +1710,13 @@ private fun PasswordDetailsDialogV2(
 
     // Match the Documents Manager File Information dialog palette.
     // Palette sampled from the approved Edit Document screen.
-    val panel = if (isDarkDetails) Color(0xFF201828) else Color(0xFFF8F3FF)
-    // Match the Documents Manager document-card surface and icon-tile treatment.
-    val cardBackground = if (isDarkDetails) Color(0xFF2F223D) else Color(0xFFF1EEF7)
-    val summaryIconBackground = if (isDarkDetails) Color(0xFF302447) else Color(0xFFEBE2FF)
-    val infoBackground = if (isDarkDetails) Color(0xFF201828) else Color(0xFFF1EEF7)
-    val accent = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFF6F35D5)
-    val outline = if (isDarkDetails) Color(0xFF584D65) else Color(0xFFE8E2F3)
+    // Exact palette and card surfaces from Documents Manager File Information.
+    val panel = if (isDarkDetails) Color(0xFF21182B) else Color(0xFFF8F3FF)
+    val cardBackground = if (isDarkDetails) Color(0xFF30243D) else Color(0xFFEFE6F8)
+    val summaryIconBackground = if (isDarkDetails) Color(0xFF1D304B) else Color(0xFFE3F0FF)
+    val infoBackground = if (isDarkDetails) Color(0xFF30243D) else Color(0xFFEFE6F8)
+    val accent = if (isDarkDetails) Color(0xFFD3A0FF) else Color(0xFF7136B8)
+    val outline = if (isDarkDetails) Color(0xFFD3A0FF) else Color(0xFF7136B8)
     val primaryText = if (isDarkDetails) Color(0xFFF4EDF8) else Color(0xFF21182D)
     val mutedText = if (isDarkDetails) Color(0xFFBFB3CC) else Color(0xFF625B75)
     val danger = if (isDarkDetails) Color(0xFFFF6B91) else Color(0xFFD93670)
@@ -1725,21 +1725,44 @@ private fun PasswordDetailsDialogV2(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        Column(
             modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .heightIn(max = 780.dp),
-            shape = RoundedCornerShape(30.dp),
-            color = panel
+                .fillMaxWidth(0.94f)
+                .heightIn(max = 780.dp)
+                .clip(RoundedCornerShape(30.dp))
+                .background(panel)
+                .drawBehind {
+                    val width = size.width
+                    val height = size.height
+                    val backWave = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(0f, height - 15.dp.toPx())
+                        cubicTo(width * 0.18f, height - 22.dp.toPx(),
+                            width * 0.34f, height - 1.dp.toPx(), width * 0.55f, height - 9.dp.toPx())
+                        cubicTo(width * 0.76f, height - 15.dp.toPx(),
+                            width * 0.88f, height - 23.dp.toPx(), width, height - 15.dp.toPx())
+                        lineTo(width, height)
+                        lineTo(0f, height)
+                        close()
+                    }
+                    drawPath(backWave, if (isDarkDetails) Color(0xFF542A73) else Color(0xFFD7B8EF))
+                    val frontWave = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(0f, height - 7.dp.toPx())
+                        cubicTo(width * 0.20f, height - 14.dp.toPx(),
+                            width * 0.38f, height - 1.dp.toPx(), width * 0.56f, height - 5.dp.toPx())
+                        cubicTo(width * 0.78f, height - 10.dp.toPx(),
+                            width * 0.90f, height - 13.dp.toPx(), width, height - 7.dp.toPx())
+                        lineTo(width, height)
+                        lineTo(0f, height)
+                        close()
+                    }
+                    drawPath(frontWave, if (isDarkDetails) Color(0xFF8846AC) else Color(0xFFE8D1F8))
+                }
+                .padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 34.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
-                    .padding(top = 20.dp)
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                ) {
                 Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically
@@ -1766,21 +1789,21 @@ private fun PasswordDetailsDialogV2(
                     // Compact summary card: website title with access and strength pills.
                                         Surface(
                                             modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(22.dp),
+                                            shape = RoundedCornerShape(24.dp),
                                             color = cardBackground,
                                         ) {
                                             Row(
-                                                modifier = Modifier.padding(14.dp),
+                                                modifier = Modifier.padding(18.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                                horizontalArrangement = Arrangement.spacedBy(14.dp)
                                             ) {
                                                 Surface(
-                                                    modifier = Modifier.size(72.dp),
-                                                    shape = RoundedCornerShape(18.dp),
+                                                    modifier = Modifier.size(76.dp),
+                                                    shape = RoundedCornerShape(14.dp),
                                                     color = summaryIconBackground
                                                 ) {
                                                     Box(contentAlignment = Alignment.Center) {
-                                                        Icon(Icons.Outlined.Key, null, tint = Color(0xFF9CC4FF), modifier = Modifier.size(38.dp))
+                                                        Icon(Icons.Outlined.Key, null, tint = Color(0xFF8EBEFF), modifier = Modifier.size(38.dp))
                                                     }
                                                 }
                                                 Column(
@@ -1820,9 +1843,9 @@ private fun PasswordDetailsDialogV2(
                                         // One unified information card, deliberately without divider lines.
                                         Surface(
                                             modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(22.dp),
+                                            shape = RoundedCornerShape(24.dp),
                                             color = infoBackground,
-                                            border = androidx.compose.foundation.BorderStroke(1.dp, outline)
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.65f))
                                         ) {
                                             Column(
                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp),
@@ -1948,46 +1971,6 @@ private fun PasswordDetailsDialogV2(
 
                 }
 
-                // Layered purple wave footer (Option G – Mini Wave).
-                // Keep the footer nearly edge-to-edge, matching the Documents dialog.
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp)
-                        .height(30.dp)
-                        .drawWithCache {
-                            val upperWave = androidx.compose.ui.graphics.Path().apply {
-                                moveTo(0f, size.height * 0.42f)
-                                cubicTo(size.width * 0.22f, size.height * 0.02f, size.width * 0.35f, size.height * 0.95f, size.width * 0.53f, size.height * 0.55f)
-                                cubicTo(size.width * 0.72f, size.height * 0.18f, size.width * 0.86f, size.height * 0.2f, size.width, size.height * 0.48f)
-                                lineTo(size.width, size.height)
-                                lineTo(0f, size.height)
-                                close()
-                            }
-                            val lowerWave = androidx.compose.ui.graphics.Path().apply {
-                                moveTo(0f, size.height * 0.68f)
-                                cubicTo(size.width * 0.24f, size.height * 0.35f, size.width * 0.38f, size.height, size.width * 0.57f, size.height * 0.72f)
-                                cubicTo(size.width * 0.76f, size.height * 0.42f, size.width * 0.87f, size.height * 0.48f, size.width, size.height * 0.68f)
-                                lineTo(size.width, size.height)
-                                lineTo(0f, size.height)
-                                close()
-                            }
-                            onDrawBehind {
-                                drawPath(upperWave, androidx.compose.ui.graphics.Brush.horizontalGradient(
-                                    listOf(
-                                        if (isDarkDetails) Color(0xFF682080) else Color(0xFFD7B8EF),
-                                        if (isDarkDetails) Color(0xFF682080) else Color(0xFFD7B8EF)
-                                    )
-                                ))
-                                drawPath(lowerWave, androidx.compose.ui.graphics.Brush.horizontalGradient(
-                                    listOf(
-                                        if (isDarkDetails) Color(0xFF9028C8) else Color(0xFFE8D1F8),
-                                        if (isDarkDetails) Color(0xFF9028C8) else Color(0xFFE8D1F8)
-                                    )
-                                ))
-                            }
-                        }
-                )
             }
         }
     }
@@ -2035,9 +2018,8 @@ private fun PasswordDetailInfoRowV2(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth()
-            .heightIn(min = if (multiline) 68.dp else 60.dp)
-            .padding(horizontal = 8.dp, vertical = 9.dp),
-        verticalAlignment = if (centerIconVertically || !multiline) Alignment.CenterVertically else Alignment.Top
+            .padding(horizontal = 8.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             icon,
@@ -2054,15 +2036,15 @@ private fun PasswordDetailInfoRowV2(
             Text(
                 label,
                 color = labelColor,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1
             )
             Text(
                 value,
                 color = textColor,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                fontWeight = FontWeight.Medium,
                 maxLines = if (multiline) 2 else 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
