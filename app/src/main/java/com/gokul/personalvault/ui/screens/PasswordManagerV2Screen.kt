@@ -1907,7 +1907,7 @@ private fun PasswordDetailsDialogV2(
                     if (canManage) {
                         Row(
                             modifier = Modifier.fillMaxWidth()
-                                .padding(top = 0.dp, bottom = 18.dp),
+                                .padding(top = 24.dp, bottom = 24.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
