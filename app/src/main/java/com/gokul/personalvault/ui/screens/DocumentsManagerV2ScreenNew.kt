@@ -6152,8 +6152,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         ) {
                             Box(
                                 modifier = Modifier.weight(1f).height(12.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(downloadTrack)
+                                    .background(downloadTrack, RoundedCornerShape(50))
                             ) {
                                 if (progressValue > 0f) {
                                     Box(
