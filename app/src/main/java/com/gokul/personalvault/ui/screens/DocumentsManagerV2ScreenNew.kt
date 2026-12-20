@@ -5271,9 +5271,10 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                     }
                                 }
                             }
-                            IconButton(onClick = { selectedDocument = null }) {
-                                Icon(Icons.Outlined.Close, "Close")
-                            }
+                            VaultDialogCloseButton(
+                                onClick = { selectedDocument = null },
+                                contentDescription = "Close file information"
+                            )
                         }
                         Column(
                             Modifier.fillMaxWidth()
