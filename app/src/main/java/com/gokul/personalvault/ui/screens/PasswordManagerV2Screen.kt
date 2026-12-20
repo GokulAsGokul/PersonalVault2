@@ -1908,12 +1908,12 @@ private fun PasswordDetailsDialogV2(
                         Row(
                             modifier = Modifier.fillMaxWidth()
                                 .padding(top = 12.dp, bottom = 12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Button(
                                 onClick = onEdit,
-                                modifier = Modifier.weight(1f).height(48.dp),
+                                modifier = Modifier.width(136.dp).height(48.dp),
                                 shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
@@ -1927,7 +1927,7 @@ private fun PasswordDetailsDialogV2(
                             }
                             Button(
                                 onClick = onDelete,
-                                modifier = Modifier.weight(1f).height(48.dp),
+                                modifier = Modifier.width(136.dp).height(48.dp),
                                 shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (isDarkDetails) Color(0xFFB51D62) else Color(0xFFD52A68),
