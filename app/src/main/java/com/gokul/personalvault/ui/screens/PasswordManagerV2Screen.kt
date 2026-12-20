@@ -1947,7 +1947,7 @@ private fun PasswordDetailsDialogV2(
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFFD9A0C5),
-                                contentColor = Color(0xFF21182D)
+                                contentColor = Color.White
                             )
                         ) {
                             Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
