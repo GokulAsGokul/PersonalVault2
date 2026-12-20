@@ -1735,22 +1735,22 @@ private fun PasswordDetailsDialogV2(
                     val width = size.width
                     val height = size.height
                     val backWave = androidx.compose.ui.graphics.Path().apply {
-                        moveTo(0f, height - 15.dp.toPx())
-                        cubicTo(width * 0.18f, height - 22.dp.toPx(),
-                            width * 0.34f, height - 1.dp.toPx(), width * 0.55f, height - 9.dp.toPx())
-                        cubicTo(width * 0.76f, height - 15.dp.toPx(),
-                            width * 0.88f, height - 23.dp.toPx(), width, height - 15.dp.toPx())
+                        moveTo(0f, height - 19.dp.toPx())
+                        cubicTo(width * 0.18f, height - 26.dp.toPx(),
+                            width * 0.34f, height - 1.dp.toPx(), width * 0.55f, height - 11.dp.toPx())
+                        cubicTo(width * 0.76f, height - 19.dp.toPx(),
+                            width * 0.88f, height - 27.dp.toPx(), width, height - 19.dp.toPx())
                         lineTo(width, height)
                         lineTo(0f, height)
                         close()
                     }
                     drawPath(backWave, if (isDarkDetails) Color(0xFF542A73) else Color(0xFFD7B8EF))
                     val frontWave = androidx.compose.ui.graphics.Path().apply {
-                        moveTo(0f, height - 7.dp.toPx())
-                        cubicTo(width * 0.20f, height - 14.dp.toPx(),
-                            width * 0.38f, height - 1.dp.toPx(), width * 0.56f, height - 5.dp.toPx())
-                        cubicTo(width * 0.78f, height - 10.dp.toPx(),
-                            width * 0.90f, height - 13.dp.toPx(), width, height - 7.dp.toPx())
+                        moveTo(0f, height - 10.dp.toPx())
+                        cubicTo(width * 0.20f, height - 17.dp.toPx(),
+                            width * 0.38f, height - 1.dp.toPx(), width * 0.56f, height - 7.dp.toPx())
+                        cubicTo(width * 0.78f, height - 13.dp.toPx(),
+                            width * 0.90f, height - 16.dp.toPx(), width, height - 10.dp.toPx())
                         lineTo(width, height)
                         lineTo(0f, height)
                         close()
