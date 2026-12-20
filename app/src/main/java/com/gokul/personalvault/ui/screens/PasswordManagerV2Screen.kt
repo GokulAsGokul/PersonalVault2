@@ -1732,8 +1732,12 @@ private fun PasswordDetailsDialogV2(
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
-                    .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 0.dp)
+                    .padding(top = 20.dp)
             ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                ) {
                 Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically
@@ -1941,10 +1945,14 @@ private fun PasswordDetailsDialogV2(
                     }
                 }
 
+                }
+
                 // Layered purple wave footer (Option G – Mini Wave).
+                // Keep the footer nearly edge-to-edge, matching the Documents dialog.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 4.dp)
                         .height(30.dp)
                         .drawWithCache {
                             val upperWave = androidx.compose.ui.graphics.Path().apply {
