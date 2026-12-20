@@ -1908,16 +1908,16 @@ private fun PasswordDetailsDialogV2(
                         Row(
                             modifier = Modifier.fillMaxWidth()
                                 .padding(top = 12.dp, bottom = 12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Button(
                                 onClick = onEdit,
-                                modifier = Modifier.width(136.dp).height(48.dp),
+                                modifier = Modifier.width(124.dp).height(56.dp),
                                 shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
-                                    contentColor = Color.White
+                                    containerColor = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFFE4C5F7),
+                                    contentColor = Color(0xFF21182D)
                                 ),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
                             ) {
@@ -1927,10 +1927,10 @@ private fun PasswordDetailsDialogV2(
                             }
                             Button(
                                 onClick = onDelete,
-                                modifier = Modifier.width(136.dp).height(48.dp),
+                                modifier = Modifier.width(124.dp).height(56.dp),
                                 shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isDarkDetails) Color(0xFFB51D62) else Color(0xFFD52A68),
+                                    containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
                                     contentColor = Color.White
                                 ),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
