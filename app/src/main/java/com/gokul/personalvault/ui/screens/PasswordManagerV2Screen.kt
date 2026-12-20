@@ -1861,23 +1861,25 @@ private fun PasswordDetailsDialogV2(
                                                     multiline = true
                                                 )
                     
-                                                HorizontalDivider(Modifier.padding(start = 42.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
-                                                PasswordDetailInfoRowV2(
-                                                    label = "Username / Email",
-                                                    value = record.username.ifBlank { "—" },
-                                                    icon = Icons.Outlined.Person,
-                                                    accent = accent,
-                                                    labelColor = accent,
-                                                    textColor = MaterialTheme.colorScheme.onSurface,
-                                                    multiline = true,
-                                                    action = {
-                                                        IconButton(onClick = onCopyUsername, modifier = Modifier.size(42.dp)) {
-                                                            Icon(Icons.Outlined.ContentCopy, "Copy username", tint = accent,
-                                                                modifier = Modifier.size(24.dp))
+                                                if (record.username.isNotBlank()) {
+                                                    HorizontalDivider(Modifier.padding(start = 42.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                                                    PasswordDetailInfoRowV2(
+                                                        label = "Username / Email",
+                                                        value = record.username,
+                                                        icon = Icons.Outlined.Person,
+                                                        accent = accent,
+                                                        labelColor = accent,
+                                                        textColor = MaterialTheme.colorScheme.onSurface,
+                                                        multiline = true,
+                                                        action = {
+                                                            IconButton(onClick = onCopyUsername, modifier = Modifier.size(42.dp)) {
+                                                                Icon(Icons.Outlined.ContentCopy, "Copy username", tint = accent,
+                                                                    modifier = Modifier.size(24.dp))
+                                                            }
                                                         }
-                                                    }
-                                                )
-                    
+                                                    )
+                                                }
+
                                                 HorizontalDivider(Modifier.padding(start = 42.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                                                 PasswordDetailInfoRowV2(
                                                     label = "Password",
