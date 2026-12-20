@@ -1780,7 +1780,7 @@ private fun PasswordDetailsDialogV2(
                                                     color = summaryIconBackground
                                                 ) {
                                                     Box(contentAlignment = Alignment.Center) {
-                                                        Icon(Icons.Outlined.Key, null, tint = accent, modifier = Modifier.size(38.dp))
+                                                        Icon(Icons.Outlined.Key, null, tint = Color(0xFF9CC4FF), modifier = Modifier.size(38.dp))
                                                     }
                                                 }
                                                 Column(
