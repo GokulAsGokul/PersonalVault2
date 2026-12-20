@@ -6165,7 +6165,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         enabled = !isSavingDownloadedFile && activeDocumentTransferJob?.isActive == true,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 72.dp).height(48.dp),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                        shape = RoundedCornerShape(50),
+                        shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = waveColor,
                             contentColor = if (darkDownloadUi) Color.White else Color(0xFF5B2FB5),
