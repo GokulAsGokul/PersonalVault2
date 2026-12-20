@@ -1851,18 +1851,7 @@ private fun PasswordDetailsDialogV2(
                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp),
                                                 verticalArrangement = Arrangement.spacedBy(0.dp)
                                             ) {
-                                                PasswordDetailInfoRowV2(
-                                                    label = "Website / App",
-                                                    value = record.websiteApp,
-                                                    icon = Icons.Outlined.Public,
-                                                    accent = accent,
-                                                    labelColor = accent,
-                                                    textColor = MaterialTheme.colorScheme.onSurface,
-                                                    multiline = true
-                                                )
-                    
                                                 if (record.username.isNotBlank()) {
-                                                    HorizontalDivider(Modifier.padding(start = 42.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                                                     PasswordDetailInfoRowV2(
                                                         label = "Username / Email",
                                                         value = record.username,
@@ -1878,9 +1867,9 @@ private fun PasswordDetailsDialogV2(
                                                             }
                                                         }
                                                     )
+                                                    HorizontalDivider(Modifier.padding(start = 42.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                                                 }
 
-                                                HorizontalDivider(Modifier.padding(start = 42.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                                                 PasswordDetailInfoRowV2(
                                                     label = "Password",
                                                     value = if (showPassword) record.password else "••••••••",
