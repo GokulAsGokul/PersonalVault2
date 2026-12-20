@@ -1793,7 +1793,7 @@ private fun PasswordDetailsDialogV2(
                                             color = cardBackground,
                                         ) {
                                             Row(
-                                                modifier = Modifier.padding(18.dp),
+                                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(14.dp)
                                             ) {
