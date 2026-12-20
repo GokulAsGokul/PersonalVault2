@@ -1872,7 +1872,7 @@ private fun PasswordDetailsDialogV2(
 
                                                 PasswordDetailInfoRowV2(
                                                     label = "Password",
-                                                    value = if (showPassword) record.password else "••••••••",
+                                                    value = if (showPassword) record.password else "****",
                                                     icon = Icons.Outlined.Lock,
                                                     accent = accent,
                                                     labelColor = accent,
