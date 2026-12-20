@@ -1983,7 +1983,6 @@ private fun PasswordDetailsDialogV2(
             }
         }
     }
-}
 
 @Composable
 private fun PasswordDetailPillV2(
