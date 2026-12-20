@@ -1761,7 +1761,8 @@ private fun PasswordDetailsDialogV2(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -1779,7 +1780,6 @@ private fun PasswordDetailsDialogV2(
                                                 tint = accent, modifier = Modifier.size(24.dp))
                                         }
                                     }
-                Spacer(Modifier.height(18.dp))
                 Column(
                     modifier = Modifier.fillMaxWidth()
                         .weight(1f, fill = false)
@@ -1861,7 +1861,7 @@ private fun PasswordDetailsDialogV2(
                                                     multiline = true
                                                 )
                     
-                                                HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                                                HorizontalDivider(Modifier.padding(start = 42.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                                                 PasswordDetailInfoRowV2(
                                                     label = "Username / Email",
                                                     value = record.username.ifBlank { "—" },
@@ -1878,7 +1878,7 @@ private fun PasswordDetailsDialogV2(
                                                     }
                                                 )
                     
-                                                HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                                                HorizontalDivider(Modifier.padding(start = 42.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                                                 PasswordDetailInfoRowV2(
                                                     label = "Password",
                                                     value = if (showPassword) record.password else "••••••••",
@@ -1907,7 +1907,7 @@ private fun PasswordDetailsDialogV2(
                                                     }
                                                 )
                     
-                                                HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                                                HorizontalDivider(Modifier.padding(start = 42.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                                                 PasswordDetailInfoRowV2(
                                                     label = "Category",
                                                     value = record.category,
@@ -1919,7 +1919,7 @@ private fun PasswordDetailsDialogV2(
                                                 )
                     
                                                 if (record.notes.isNotBlank()) {
-                                                    HorizontalDivider(color = outline.copy(alpha = 0.22f), thickness = 1.dp)
+                                                    HorizontalDivider(Modifier.padding(start = 42.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                                                     PasswordDetailInfoRowV2(
                                                         label = "Notes",
                                                         value = record.notes,
@@ -1934,7 +1934,6 @@ private fun PasswordDetailsDialogV2(
                                             }
                                         }
                 }
-                Spacer(Modifier.height(12.dp))
                 if (canManage) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1974,7 +1973,6 @@ private fun PasswordDetailsDialogV2(
             }
         }
     }
-}
 
 @Composable
 private fun PasswordDetailPillV2(
@@ -2025,8 +2023,7 @@ private fun PasswordDetailInfoRowV2(
             icon,
             contentDescription = null,
             tint = accent,
-            modifier = Modifier.padding(top = if (multiline && !centerIconVertically) 19.dp else 0.dp)
-                .size(24.dp)
+            modifier = Modifier.size(24.dp)
         )
         Spacer(Modifier.width(14.dp))
         Column(
