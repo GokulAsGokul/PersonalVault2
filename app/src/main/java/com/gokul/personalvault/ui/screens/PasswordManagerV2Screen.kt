@@ -74,8 +74,14 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardActions
+import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gokul.personalvault.data.firebase.PasswordRepositoryFirestoreV2
@@ -1188,6 +1194,20 @@ private fun PasswordAddDialog(
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val shake = remember { Animatable(0f) }
+    val notesFocusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+
+    fun submitPasswordForm() {
+        websiteError = if (website.isBlank()) "Enter a website or app name." else ""
+        passwordError = if (password.isBlank()) "Enter the password." else ""
+        if (websiteError.isNotBlank() || passwordError.isNotBlank()) {
+            error = "Please complete the required fields."
+            validationAttempt++
+        } else {
+            onSave(website, username, password, category, notes, recordScope)
+        }
+    }
+
     LaunchedEffect(validationAttempt) {
         if (validationAttempt > 0) {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -1329,6 +1349,8 @@ private fun PasswordAddDialog(
                 OutlinedTextField(
                     value = website,
                     onValueChange = { website = it.take(30); websiteError = "" },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                     label = { Text("Website / App *") },
                     supportingText = { Text("${website.length}/30") },
                     trailingIcon = {
@@ -1345,6 +1367,8 @@ private fun PasswordAddDialog(
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it.take(35) },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                     label = { Text("Username / Email") },
                     supportingText = { Text("${username.length}/35") },
                     trailingIcon = {
@@ -1359,7 +1383,9 @@ private fun PasswordAddDialog(
 
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { password = it.take(25); passwordError = "" },
+                    onValueChange = { password = it.filterNot { character -> character.isWhitespace() }.take(25); passwordError = "" },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { notesFocusRequester.requestFocus() }),
                     label = { Text("Password *") },
                     shape = RoundedCornerShape(16.dp),
                     supportingText = { Text("${password.length}/25") },
@@ -1368,7 +1394,7 @@ private fun PasswordAddDialog(
                     visualTransformation = if (showPassword)
                         VisualTransformation.None
                     else
-                        PasswordVisualTransformation(),
+                        PasswordVisualTransformation(mask = '*'),
                     trailingIcon = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (password.isNotEmpty()) IconButton(onClick = { password = ""; passwordError = "" }) {
@@ -1478,6 +1504,8 @@ private fun PasswordAddDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it.take(50) },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { submitPasswordForm() }),
                     label = { Text("Notes") },
                     shape = RoundedCornerShape(16.dp),
                     supportingText = { Text("${notes.length}/50") },
@@ -1488,7 +1516,7 @@ private fun PasswordAddDialog(
                             Icon(Icons.Outlined.Close, contentDescription = "Clear notes")
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(notesFocusRequester)
                 )
 
                 if (error.isNotBlank()) {
@@ -1507,13 +1535,13 @@ private fun PasswordAddDialog(
                 Button(
                     onClick = onDismiss,
                     enabled = !saving,
-                    modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(50)),
-                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.weight(1f).height(54.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (dialogDark) Color(0xFFDDB8F2) else Color(0xFFEAD8FA),
-                        contentColor = Color(0xFF281936),
-                        disabledContainerColor = if (dialogDark) Color(0xFF4B3A53) else Color(0xFFEAD8FA).copy(alpha = 0.55f),
-                        disabledContentColor = if (dialogDark) Color(0xFFBDAFC4) else Color(0xFF281936).copy(alpha = 0.55f)
+                        containerColor = Color(0xFFDCC0F5),
+                        contentColor = Color(0xFF30203F),
+                        disabledContainerColor = Color(0xFF4B3A53),
+                        disabledContentColor = Color(0xFFBDAFC4)
                     ),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                 ) {
@@ -1521,20 +1549,11 @@ private fun PasswordAddDialog(
                 }
                 Button(
                     enabled = !saving && website.isNotBlank() && password.isNotBlank(),
-                    onClick = {
-                        websiteError = if (website.isBlank()) "Enter a website or app name." else ""
-                        passwordError = if (password.isBlank()) "Enter the password." else ""
-                        if (websiteError.isNotBlank() || passwordError.isNotBlank()) {
-                            error = "Please complete the required fields."
-                            validationAttempt++
-                        } else {
-                            onSave(website, username, password, category, notes, recordScope)
-                        }
-                    },
-                    modifier = Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(50)),
-                    shape = RoundedCornerShape(50),
+                    onClick = { submitPasswordForm() },
+                    modifier = Modifier.weight(1f).height(54.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF9700E8),
+                        containerColor = Color(0xFF9137D7),
                         contentColor = Color.White,
                         disabledContainerColor = Color(0xFF4C285D),
                         disabledContentColor = Color(0xFFC7B3D1)
