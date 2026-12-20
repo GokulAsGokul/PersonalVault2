@@ -1944,7 +1944,7 @@ private fun PasswordDetailsDialogV2(
                             onClick = onEdit,
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDarkDetails) Color(0xFFD3A0FF) else Color(0xFF7136B8),
+                                containerColor = if (isDarkDetails) Color(0xFFDDB8F2) else Color(0xFFEAD8FA),
                                 contentColor = Color(0xFF21182D)
                             )
                         ) {
