@@ -1918,10 +1918,10 @@ private fun PasswordDetailsDialogV2(
                                     containerColor = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFFE4C5F7),
                                     contentColor = Color(0xFF21182D)
                                 ),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
+                                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp)
                             ) {
                                 Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(7.dp))
+                                Spacer(Modifier.width(6.dp))
                                 Text("Edit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             }
                             Button(
@@ -1932,10 +1932,10 @@ private fun PasswordDetailsDialogV2(
                                     containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
                                     contentColor = Color.White
                                 ),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
+                                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp)
                             ) {
                                 Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(7.dp))
+                                Spacer(Modifier.width(6.dp))
                                 Text("Delete", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             }
                         }
