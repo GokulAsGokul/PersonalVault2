@@ -1933,8 +1933,8 @@ private fun PasswordDetailsDialogV2(
                             onClick = onEdit,
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDarkDetails) Color(0xFFDDB8F2) else Color(0xFFEAD8FA),
-                                contentColor = Color(0xFF21182D)
+                                containerColor = if (isDarkDetails) Color(0xFFB3261E) else Color(0xFFBA1A1A),
+                                contentColor = Color.White
                             )
                         ) {
                             Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp))
