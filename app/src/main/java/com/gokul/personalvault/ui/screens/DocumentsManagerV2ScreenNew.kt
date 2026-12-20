@@ -6272,7 +6272,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     Button(
                         onClick = { if (!isSavingDownloadedFile) activeDocumentTransferJob?.cancel() },
                         enabled = !isSavingDownloadedFile && activeDocumentTransferJob?.isActive == true,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 72.dp).height(48.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 88.dp).height(48.dp),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
