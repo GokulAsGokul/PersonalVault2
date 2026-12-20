@@ -1944,7 +1944,7 @@ private fun PasswordDetailsDialogV2(
                             onClick = onEdit,
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFFE4C5F7),
+                                containerColor = if (isDarkDetails) Color(0xFFD3A0FF) else Color(0xFF7136B8),
                                 contentColor = Color(0xFF21182D)
                             )
                         ) {
@@ -1957,7 +1957,7 @@ private fun PasswordDetailsDialogV2(
                             onClick = onDelete,
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
+                                containerColor = if (isDarkDetails) Color(0xFF8846AC) else Color(0xFF7136B8),
                                 contentColor = Color.White
                             )
                         ) {
