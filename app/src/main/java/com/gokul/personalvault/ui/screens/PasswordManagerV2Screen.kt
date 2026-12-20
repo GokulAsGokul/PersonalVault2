@@ -1940,7 +1940,6 @@ private fun PasswordDetailsDialogV2(
                         }
                     }
                 }
-            }
 
                 // Layered purple wave footer (Option G – Mini Wave).
                 Box(
@@ -1983,6 +1982,7 @@ private fun PasswordDetailsDialogV2(
             }
         }
     }
+}
 
 @Composable
 private fun PasswordDetailPillV2(
