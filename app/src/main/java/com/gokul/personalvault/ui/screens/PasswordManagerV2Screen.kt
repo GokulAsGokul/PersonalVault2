@@ -1195,8 +1195,10 @@ private fun PasswordAddDialog(
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val shake = remember { Animatable(0f) }
+    val websiteFocusRequester = remember { FocusRequester() }
+    val usernameFocusRequester = remember { FocusRequester() }
+    val passwordFocusRequester = remember { FocusRequester() }
     val notesFocusRequester = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
 
     fun submitPasswordForm() {
         websiteError = if (website.isBlank()) "Enter a website or app name." else ""
@@ -1351,7 +1353,7 @@ private fun PasswordAddDialog(
                     value = website,
                     onValueChange = { website = it.take(30); websiteError = "" },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                    keyboardActions = KeyboardActions(onNext = { usernameFocusRequester.requestFocus() }),
                     label = { Text("Website / App *") },
                     supportingText = { Text("${website.length}/30") },
                     trailingIcon = {
@@ -1362,14 +1364,14 @@ private fun PasswordAddDialog(
                     isError = websiteError.isNotBlank(),
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(websiteFocusRequester)
                 )
 
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it.take(35) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                    keyboardActions = KeyboardActions(onNext = { passwordFocusRequester.requestFocus() }),
                     label = { Text("Username / Email") },
                     supportingText = { Text("${username.length}/35") },
                     trailingIcon = {
@@ -1379,7 +1381,7 @@ private fun PasswordAddDialog(
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(usernameFocusRequester)
                 )
 
                 OutlinedTextField(
@@ -1409,7 +1411,7 @@ private fun PasswordAddDialog(
                             }
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(passwordFocusRequester)
                 )
 
                 if (password.isNotBlank()) PasswordStrengthIndicator(password)
@@ -1527,51 +1529,53 @@ private fun PasswordAddDialog(
                     )
                 }
             }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(16.dp))
                 Row(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Button(
-                    onClick = onDismiss,
-                    enabled = !saving,
-                    modifier = Modifier.weight(1f).height(54.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFDCC0F5),
-                        contentColor = Color(0xFF30203F),
-                        disabledContainerColor = Color(0xFF4B3A53),
-                        disabledContentColor = Color(0xFFBDAFC4)
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 28.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Cancel", fontWeight = FontWeight.Medium)
-                }
-                Button(
-                    enabled = !saving && website.isNotBlank() && password.isNotBlank(),
-                    onClick = { submitPasswordForm() },
-                    modifier = Modifier.weight(1f).height(54.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF9137D7),
-                        contentColor = Color.White,
-                        disabledContainerColor = Color(0xFF4C285D),
-                        disabledContentColor = Color(0xFFC7B3D1)
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
-                ) {
-                    if (saving) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = Color.White
-                        )
-                    } else {
-                        Text("Save", fontWeight = FontWeight.Medium)
+                    Button(
+                        onClick = onDismiss,
+                        enabled = !saving,
+                        modifier = Modifier.width(100.dp).height(46.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFDCC0F5),
+                            contentColor = Color(0xFF30203F),
+                            disabledContainerColor = Color(0xFF4B3A53),
+                            disabledContentColor = Color(0xFFBDAFC4)
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                    ) {
+                        Text("Cancel", fontWeight = FontWeight.SemiBold)
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Button(
+                        enabled = !saving && website.isNotBlank() && password.isNotBlank(),
+                        onClick = { submitPasswordForm() },
+                        modifier = Modifier.width(86.dp).height(46.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF9137D7),
+                            contentColor = Color.White,
+                            disabledContainerColor = Color(0xFF4C285D),
+                            disabledContentColor = Color(0xFFC7B3D1)
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                    ) {
+                        if (saving) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = Color.White
+                            )
+                        } else {
+                            Text("Save", fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
-            }
             }
         }
     }
