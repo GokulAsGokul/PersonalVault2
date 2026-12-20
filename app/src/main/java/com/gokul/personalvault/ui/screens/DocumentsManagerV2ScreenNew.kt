@@ -1,6 +1,7 @@
 package com.gokul.personalvault.ui.screens
 
 import com.gokul.personalvault.ui.components.VaultCompactHeader
+import com.gokul.personalvault.ui.components.VaultDialogCloseButton
 
 import android.app.Activity
 import android.graphics.Bitmap
@@ -4989,13 +4990,10 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    IconButton(
+                    VaultDialogCloseButton(
                         onClick = { selectedDocument = null },
-                        modifier = Modifier.clip(CircleShape)
-                    ) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Close file information",
-                            tint = dialogAccent)
-                    }
+                        contentDescription = "Close file information"
+                    )
                 }
 
                 Row(
@@ -7091,13 +7089,10 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        IconButton(onClick = { showDocumentDetails = false }) {
-                            Icon(
-                                Icons.Outlined.Close,
-                                contentDescription = "Close file details",
-                                tint = detailsAccent
-                            )
-                        }
+                        VaultDialogCloseButton(
+                            onClick = { showDocumentDetails = false },
+                            contentDescription = "Close file details"
+                        )
                     }
 
                     Column(
