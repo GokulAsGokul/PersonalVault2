@@ -6236,7 +6236,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Row(
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).padding(end = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
                             ) {
@@ -6252,7 +6252,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             }
                             Box(Modifier.width(1.dp).height(30.dp).background(downloadTrack))
                             Row(
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).padding(start = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
                             ) {
@@ -6276,17 +6276,17 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = waveColor,
-                            contentColor = if (darkDownloadUi) Color.White else Color(0xFF5B2FB5),
-                            disabledContainerColor = waveColor.copy(alpha = 0.65f),
-                            disabledContentColor = (if (darkDownloadUi) Color.White else Color(0xFF5B2FB5)).copy(alpha = 0.75f)
+                            containerColor = Color(0xFFD9B9F2),
+                            contentColor = Color(0xFF21182B),
+                            disabledContainerColor = Color(0xFFD9B9F2).copy(alpha = 0.65f),
+                            disabledContentColor = Color(0xFF21182B).copy(alpha = 0.75f)
                         )
                     ) {
                         if (isSavingDownloadedFile) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp,
-                                color = if (darkDownloadUi) Color.White else Color(0xFF5B2FB5)
+                                color = Color(0xFF21182B)
                             )
                             Spacer(Modifier.width(10.dp))
                             Text("Finishing download", fontWeight = FontWeight.Bold)
