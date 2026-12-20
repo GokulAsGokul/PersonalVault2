@@ -1735,7 +1735,7 @@ private fun PasswordDetailsDialogV2(
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
-                        .padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 34.dp),
+                        .padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
@@ -1905,16 +1905,14 @@ private fun PasswordDetailsDialogV2(
                     }
 
                     if (canManage) {
-                        Spacer(Modifier.height(26.dp))
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Button(
                                 onClick = onEdit,
-                                modifier = Modifier.width(124.dp).height(56.dp),
-                                shape = RoundedCornerShape(18.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (isDarkDetails) Color(0xFFD8B8F0) else Color(0xFFE4C5F7),
                                     contentColor = Color(0xFF21182D)
@@ -1927,8 +1925,7 @@ private fun PasswordDetailsDialogV2(
                             }
                             Button(
                                 onClick = onDelete,
-                                modifier = Modifier.width(124.dp).height(56.dp),
-                                shape = RoundedCornerShape(18.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (isDarkDetails) Color(0xFF9224D0) else Color(0xFF8420C8),
                                     contentColor = Color.White
