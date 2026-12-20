@@ -6179,7 +6179,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             }
                             Text(
                                 "${(progressValue * 100).toInt()}%",
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1
@@ -6291,9 +6291,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             Spacer(Modifier.width(10.dp))
                             Text("Finishing download", fontWeight = FontWeight.Bold)
                         } else {
-                            Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(22.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(if (isPreparingShare) "Cancel" else "Cancel", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("Cancel", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
