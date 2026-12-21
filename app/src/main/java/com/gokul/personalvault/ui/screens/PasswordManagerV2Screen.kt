@@ -1289,7 +1289,7 @@ private fun PasswordAddDialog(
                     Modifier.fillMaxWidth().offset(x = shake.value.dp)
                         .heightIn(max = 560.dp)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                 if (initialRecord == null) {
                     Row(
@@ -1529,10 +1529,10 @@ private fun PasswordAddDialog(
                     )
                 }
             }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 28.dp),
+                        .padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 0.dp),
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
