@@ -1782,7 +1782,7 @@ private fun PasswordDetailsDialogV2(
                     }
                     drawPath(frontWave, if (isDarkDetails) Color(0xFF8846AC) else Color(0xFFE8D1F8))
                 }
-                .padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 34.dp),
+                .padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Column(
@@ -1949,13 +1949,15 @@ private fun PasswordDetailsDialogV2(
                 }
                 if (canManage) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 0.dp),
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Button(
                             onClick = onEdit,
-                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.width(100.dp).height(46.dp),
+                            shape = RoundedCornerShape(18.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (isDarkDetails) Color(0xFF8846AC) else Color(0xFF7136B8),
                                 contentColor = Color.White
@@ -1965,10 +1967,11 @@ private fun PasswordDetailsDialogV2(
                             Spacer(Modifier.width(6.dp))
                             Text("Edit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         }
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(14.dp))
                         Button(
                             onClick = onDelete,
-                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.width(86.dp).height(46.dp),
+                            shape = RoundedCornerShape(18.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (isDarkDetails) Color(0xFFB3261E) else Color(0xFFBA1A1A),
                                 contentColor = Color.White
