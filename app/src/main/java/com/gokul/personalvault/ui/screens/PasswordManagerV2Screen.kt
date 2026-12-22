@@ -302,14 +302,31 @@ fun PasswordManagerV2Screen(
                             Icon(Icons.Outlined.Search, contentDescription = "Search passwords",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                    }
+                    Box {
                         IconButton(onClick = { showSortMenu = true }) {
                             Icon(Icons.Outlined.Sort, contentDescription = "Sort passwords",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                    } else {
-                        IconButton(onClick = { showSortMenu = true }) {
-                            Icon(Icons.Outlined.Sort, contentDescription = "Sort passwords",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        DropdownMenu(
+                            expanded = showSortMenu,
+                            onDismissRequest = { showSortMenu = false }
+                        ) {
+                            listOf("A–Z", "Z–A", "Newest first", "Oldest first").forEach { option ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            option,
+                                            fontWeight = if (sortOrder == option) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (sortOrder == option) dashboardPalette.accent else dashboardPalette.text
+                                        )
+                                    },
+                                    onClick = {
+                                        sortOrder = option
+                                        showSortMenu = false
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -428,24 +445,18 @@ fun PasswordManagerV2Screen(
                         allCategories.forEach { category ->
                             val selected = selectedCategory == category.label
                             val chipShape = RoundedCornerShape(50)
-                            Surface(
+                            Box(
                                 modifier = Modifier
                                     .clip(chipShape)
                                     .clickable(
                                         indication = ripple(bounded = true, color = dashboardPalette.accent),
                                         interactionSource = remember { MutableInteractionSource() }
-                                    ) { selectedCategory = category.label },
-                                shape = chipShape,
-                                color = if (selected) dashboardPalette.accent else dashboardPalette.surface,
-                                border = androidx.compose.foundation.BorderStroke(
-                                    1.dp,
-                                    if (selected) dashboardPalette.accent else dashboardPalette.line
-                                )
+                                    ) { selectedCategory = category.label }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
                             ) {
                                 Text(
                                     if (category.label == "All") "All (${category.count})" else "${category.label} (${category.count})",
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                    color = if (selected) dashboardPalette.onAccent else dashboardPalette.text,
+                                    color = if (selected) dashboardPalette.accent else dashboardPalette.text,
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                     maxLines = 1
