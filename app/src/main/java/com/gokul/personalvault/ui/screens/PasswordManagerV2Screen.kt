@@ -54,6 +54,7 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Sort
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.*
@@ -157,7 +158,6 @@ fun PasswordManagerV2Screen(
 
     var search by rememberSaveable { mutableStateOf("") }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
-    var showHeaderMenu by remember { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
     var sortOrder by rememberSaveable { mutableStateOf("A–Z") }
 
@@ -289,33 +289,27 @@ fun PasswordManagerV2Screen(
             VaultCompactHeader(
                 title = if (showAllPasswords) "All Passwords" else "Passwords",
                 subtitle = if (showAllPasswords) "${visibleRecords.size} saved passwords" else "",
-                titleIcon = Icons.Outlined.Key,
+                onBack = if (showAllPasswords) ({
+                    showAllPasswords = false
+                    selectedCategory = "All"
+                    searchExpanded = false
+                    search = ""
+                }) else null,
+                titleIcon = if (showAllPasswords) null else Icons.Outlined.Key,
                 actions = {
                     if (showAllPasswords) {
-                        IconButton(onClick = {
-                            showAllPasswords = false
-                            selectedCategory = "All"
-                            searchExpanded = false
-                            search = ""
-                        }) {
-                            Icon(Icons.Outlined.ArrowBack, contentDescription = "Back to Passwords",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
                         IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) search = "" }) {
                             Icon(Icons.Outlined.Search, contentDescription = "Search passwords",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                    }
-                    Box {
-                        IconButton(onClick = { showHeaderMenu = true }) {
-                            Icon(Icons.Outlined.MoreVert, contentDescription = "More options",
+                        IconButton(onClick = { showSortMenu = true }) {
+                            Icon(Icons.Outlined.Sort, contentDescription = "Sort passwords",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        DropdownMenu(expanded = showHeaderMenu, onDismissRequest = { showHeaderMenu = false }) {
-                            DropdownMenuItem(
-                                text = { Text("Sort passwords") },
-                                onClick = { showHeaderMenu = false; showSortMenu = true }
-                            )
+                    } else {
+                        IconButton(onClick = { showSortMenu = true }) {
+                            Icon(Icons.Outlined.Sort, contentDescription = "Sort passwords",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -338,7 +332,7 @@ fun PasswordManagerV2Screen(
             modifier = Modifier.fillMaxSize()
                 .padding(padding)
                 .background(dashboardPalette.background)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = if (showAllPasswords) 10.dp else 16.dp),
             contentPadding = PaddingValues(top = 14.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
@@ -422,8 +416,8 @@ fun PasswordManagerV2Screen(
                     Row(
                         modifier = Modifier.fillMaxWidth()
                             .horizontalScroll(rememberScrollState())
-                            .padding(bottom = 14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(bottom = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         val allCategories = listOf(PasswordDashboardCategory(
                             label = "All",
@@ -450,7 +444,7 @@ fun PasswordManagerV2Screen(
                             ) {
                                 Text(
                                     if (category.label == "All") "All (${category.count})" else "${category.label} (${category.count})",
-                                    modifier = Modifier.padding(horizontal = 15.dp, vertical = 9.dp),
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                     color = if (selected) dashboardPalette.onAccent else dashboardPalette.text,
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
