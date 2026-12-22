@@ -83,6 +83,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1207,6 +1208,7 @@ private fun PasswordAddDialog(
     var validationAttempt by remember { mutableIntStateOf(0) }
     var websiteError by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf("") }
+    var passwordFieldFocused by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val shake = remember { Animatable(0f) }
@@ -1224,6 +1226,7 @@ private fun PasswordAddDialog(
     fun submitPasswordForm() {
         if (initialRecord != null && !hasPasswordChanges) {
             error = "No changes detected. Update at least one field before saving."
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             return
         }
         websiteError = if (website.isBlank()) "Enter a website or app name." else ""
@@ -1455,7 +1458,14 @@ private fun PasswordAddDialog(
                             }
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(passwordFocusRequester)
+                    modifier = Modifier.fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .focusRequester(passwordFocusRequester)
+                        .onFocusChanged { focusState ->
+                            passwordFieldFocused = focusState.isFocused
+                            if (focusState.isFocused) showPassword = true
+                            else showPassword = false
+                        }
                 )
 
                 if (password.isNotBlank()) PasswordStrengthIndicator(password)
@@ -1600,7 +1610,7 @@ private fun PasswordAddDialog(
                     }
                     Spacer(Modifier.width(14.dp))
                     Button(
-                        enabled = !saving && website.isNotBlank() && password.isNotBlank(),
+                        enabled = !saving && website.isNotBlank() && password.isNotBlank() && hasPasswordChanges,
                         onClick = { submitPasswordForm() },
                         modifier = Modifier.width(86.dp).height(46.dp),
                         shape = RoundedCornerShape(18.dp),
