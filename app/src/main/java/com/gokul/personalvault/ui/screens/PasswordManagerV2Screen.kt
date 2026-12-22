@@ -255,8 +255,13 @@ fun PasswordManagerV2Screen(
             icon = passwordCategoryIcon(label)
         )
     }
+    val selectedCategoryAliases = categoryDefinitions.firstOrNull { it.first == selectedCategory }?.second
     val visibleRecords = dashboardScopedRecords
-        .filter { selectedCategory == "All" || it.category == selectedCategory }
+        .filter {
+            selectedCategory == "All" ||
+                if (selectedCategoryAliases != null) it.category in selectedCategoryAliases
+                else it.category == selectedCategory
+        }
         .filter {
             search.isBlank() ||
                 it.websiteApp.contains(search, ignoreCase = true) ||
@@ -287,7 +292,12 @@ fun PasswordManagerV2Screen(
                 titleIcon = Icons.Outlined.Key,
                 actions = {
                     if (showAllPasswords) {
-                        IconButton(onClick = { showAllPasswords = false; selectedCategory = "All" }) {
+                        IconButton(onClick = {
+                            showAllPasswords = false
+                            selectedCategory = "All"
+                            searchExpanded = false
+                            search = ""
+                        }) {
                             Icon(Icons.Outlined.ArrowBack, contentDescription = "Back to Passwords",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -391,11 +401,11 @@ fun PasswordManagerV2Screen(
                             row.forEach { category ->
                                 PasswordDashboardCategoryCard(
                                     category = category,
-                                    selected = selectedCategory == category.storedCategory,
+                                    selected = selectedCategory == category.label,
                                     palette = dashboardPalette,
                                     modifier = Modifier.weight(1f),
                                     onClick = {
-                                        selectedCategory = category.storedCategory
+                                        selectedCategory = category.label
                                         dashboardFilter = "All"
                                         showAllPasswords = true
                                     }
@@ -422,7 +432,7 @@ fun PasswordManagerV2Screen(
                             icon = Icons.Outlined.SelectAll
                         )) + categoryRows
                         allCategories.forEach { category ->
-                            val selected = selectedCategory == category.storedCategory
+                            val selected = selectedCategory == category.label
                             val chipShape = RoundedCornerShape(50)
                             Surface(
                                 modifier = Modifier
@@ -430,7 +440,7 @@ fun PasswordManagerV2Screen(
                                     .clickable(
                                         indication = ripple(bounded = true, color = dashboardPalette.accent),
                                         interactionSource = remember { MutableInteractionSource() }
-                                    ) { selectedCategory = category.storedCategory },
+                                    ) { selectedCategory = category.label },
                                 shape = chipShape,
                                 color = if (selected) dashboardPalette.accent else dashboardPalette.surface,
                                 border = androidx.compose.foundation.BorderStroke(
@@ -459,11 +469,13 @@ fun PasswordManagerV2Screen(
                     Text(if (showAllPasswords) "Saved Passwords" else "Recent Passwords", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold, color = dashboardPalette.text)
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = {
-                        showAllPasswords = !showAllPasswords
-                        if (showAllPasswords) selectedCategory = "All"
-                    }) {
-                        Text(if (showAllPasswords) "Show less" else "See all", color = dashboardPalette.accent)
+                    if (!showAllPasswords) {
+                        TextButton(onClick = {
+                            showAllPasswords = true
+                            selectedCategory = "All"
+                        }) {
+                            Text("See all", color = dashboardPalette.accent)
+                        }
                     }
                 }
                 if (loading) {
