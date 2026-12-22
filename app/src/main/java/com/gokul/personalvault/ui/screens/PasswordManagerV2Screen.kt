@@ -547,7 +547,7 @@ fun PasswordManagerV2Screen(
     recordToDelete?.let { record ->
         val deleteDialogDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
         val dialogSurface = if (deleteDialogDark) Color(0xFF21182B) else Color(0xFFF8F3FF)
-        val dialogText = if (deleteDialogDark) Color(0xFFF4EDF8) else Color(0xFF21182D)
+        val dialogText = if (deleteDialogDark) Color(0xFFD3A0FF) else Color(0xFF7136B8)
         val dialogMuted = if (deleteDialogDark) Color(0xFFBFB3CC) else Color(0xFF625B75)
         Dialog(
             onDismissRequest = { if (!saving) recordToDelete = null },
@@ -597,7 +597,7 @@ fun PasswordManagerV2Screen(
                             Icon(
                                 Icons.Outlined.Delete,
                                 contentDescription = null,
-                                tint = if (deleteDialogDark) Color.White else Color(0xFF7136B8),
+                                tint = if (deleteDialogDark) Color(0xFFD3A0FF) else Color(0xFF7136B8),
                                 modifier = Modifier.size(28.dp)
                             )
                         }
