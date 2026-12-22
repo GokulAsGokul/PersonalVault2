@@ -448,6 +448,15 @@ fun PasswordManagerV2Screen(
                             Box(
                                 modifier = Modifier
                                     .clip(chipShape)
+                                    .background(
+                                        if (selected) dashboardPalette.accent else Color.Transparent,
+                                        chipShape
+                                    )
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (selected) dashboardPalette.accent else dashboardPalette.line,
+                                        shape = chipShape
+                                    )
                                     .clickable(
                                         indication = ripple(bounded = true, color = dashboardPalette.accent),
                                         interactionSource = remember { MutableInteractionSource() }
@@ -456,7 +465,7 @@ fun PasswordManagerV2Screen(
                             ) {
                                 Text(
                                     if (category.label == "All") "All (${category.count})" else "${category.label} (${category.count})",
-                                    color = if (selected) dashboardPalette.accent else dashboardPalette.text,
+                                    color = if (selected) dashboardPalette.onAccent else dashboardPalette.text,
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                     maxLines = 1
