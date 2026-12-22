@@ -110,7 +110,7 @@ private val PvMuted = Color(0xFF687187)
 
 private fun maxLengthInputTransformation(maxLength: Int) = InputTransformation {
     if (length > maxLength) {
-        delete(maxLength, length)
+        replace(maxLength, length, "")
     }
 }
 
