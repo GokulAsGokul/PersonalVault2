@@ -303,29 +303,31 @@ fun PasswordManagerV2Screen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    Box {
-                        IconButton(onClick = { showSortMenu = true }) {
-                            Icon(Icons.Outlined.Sort, contentDescription = "Sort passwords",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        DropdownMenu(
-                            expanded = showSortMenu,
-                            onDismissRequest = { showSortMenu = false }
-                        ) {
-                            listOf("A–Z", "Z–A", "Newest first", "Oldest first").forEach { option ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            option,
-                                            fontWeight = if (sortOrder == option) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (sortOrder == option) dashboardPalette.accent else dashboardPalette.text
-                                        )
-                                    },
-                                    onClick = {
-                                        sortOrder = option
-                                        showSortMenu = false
-                                    }
-                                )
+                    if (showAllPasswords) {
+                        Box {
+                            IconButton(onClick = { showSortMenu = true }) {
+                                Icon(Icons.Outlined.Sort, contentDescription = "Sort passwords",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            DropdownMenu(
+                                expanded = showSortMenu,
+                                onDismissRequest = { showSortMenu = false }
+                            ) {
+                                listOf("A–Z", "Z–A", "Newest first", "Oldest first").forEach { option ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                option,
+                                                fontWeight = if (sortOrder == option) FontWeight.Bold else FontWeight.Normal,
+                                                color = if (sortOrder == option) dashboardPalette.accent else dashboardPalette.text
+                                            )
+                                        },
+                                        onClick = {
+                                            sortOrder = option
+                                            showSortMenu = false
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
