@@ -445,9 +445,10 @@ fun PasswordManagerV2Screen(
                         allCategories.forEach { category ->
                             val selected = selectedCategory == category.label
                             val chipShape = RoundedCornerShape(50)
-                            val chipOutline = if (darkTheme) Color(0xFF76528F) else Color(0xFFB99AD2)
-                            val chipAccent = if (darkTheme) Color(0xFFD3A0FF) else Color(0xFF7136B8)
-                            val chipSelectedText = if (darkTheme) Color(0xFF211536) else Color.White
+                            val isDarkPalette = dashboardPalette.background.luminance() < 0.5f
+                            val chipOutline = if (isDarkPalette) Color(0xFF76528F) else Color(0xFFB99AD2)
+                            val chipAccent = if (isDarkPalette) Color(0xFFD3A0FF) else Color(0xFF7136B8)
+                            val chipSelectedText = if (isDarkPalette) Color(0xFF211536) else Color.White
                             Box(
                                 modifier = Modifier
                                     .clip(chipShape)
