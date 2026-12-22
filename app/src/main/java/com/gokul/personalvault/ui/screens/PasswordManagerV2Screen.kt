@@ -1393,11 +1393,9 @@ private fun PasswordAddDialog(
                     supportingText = { Text("${website.length}/30") },
                     trailingIcon = {
                         if (website.isNotEmpty()) {
-                            Icon(
-                                Icons.Outlined.Close,
-                                contentDescription = "Clear website",
-                                modifier = Modifier.size(20.dp).clickable { website = ""; websiteError = "" }
-                            )
+                            IconButton(onClick = { website = ""; websiteError = "" }) {
+                                Icon(Icons.Outlined.Close, contentDescription = "Clear website")
+                            }
                         }
                     },
                     isError = websiteError.isNotBlank(),
@@ -1415,11 +1413,9 @@ private fun PasswordAddDialog(
                     supportingText = { Text("${username.length}/35") },
                     trailingIcon = {
                         if (username.isNotEmpty()) {
-                            Icon(
-                                Icons.Outlined.Close,
-                                contentDescription = "Clear username",
-                                modifier = Modifier.size(20.dp).clickable { username = "" }
-                            )
+                            IconButton(onClick = { username = "" }) {
+                                Icon(Icons.Outlined.Close, contentDescription = "Clear username")
+                            }
                         }
                     },
                     singleLine = true,
@@ -1447,17 +1443,16 @@ private fun PasswordAddDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (password.isNotEmpty()) {
+                                IconButton(onClick = { password = ""; passwordError = "" }) {
+                                    Icon(Icons.Outlined.Close, contentDescription = "Clear password")
+                                }
+                            }
+                            IconButton(onClick = { showPassword = !showPassword }) {
                                 Icon(
-                                    Icons.Outlined.Close,
-                                    contentDescription = "Clear password",
-                                    modifier = Modifier.size(20.dp).clickable { password = ""; passwordError = "" }
+                                    if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    contentDescription = if (showPassword) "Hide password" else "Show password"
                                 )
                             }
-                            Icon(
-                                if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = if (showPassword) "Hide password" else "Show password",
-                                modifier = Modifier.size(22.dp).clickable { showPassword = !showPassword }
-                            )
                         }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(passwordFocusRequester)
@@ -1563,13 +1558,12 @@ private fun PasswordAddDialog(
                     supportingText = { Text("${notes.length}/50") },
                     minLines = 1,
                     maxLines = 1,
+                    singleLine = true,
                     trailingIcon = {
                         if (notes.isNotEmpty()) {
-                            Icon(
-                                Icons.Outlined.Close,
-                                contentDescription = "Clear notes",
-                                modifier = Modifier.size(20.dp).clickable { notes = "" }
-                            )
+                            IconButton(onClick = { notes = "" }) {
+                                Icon(Icons.Outlined.Close, contentDescription = "Clear notes")
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(notesFocusRequester)
