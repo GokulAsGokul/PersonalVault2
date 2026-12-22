@@ -1957,6 +1957,7 @@ private fun PasswordDetailsDialogV2(
                         Button(
                             onClick = onEdit,
                             modifier = Modifier.width(86.dp).height(46.dp),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
                             shape = RoundedCornerShape(18.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (isDarkDetails) Color(0xFF8846AC) else Color(0xFF7136B8),
@@ -1965,12 +1966,13 @@ private fun PasswordDetailsDialogV2(
                         ) {
                             Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Edit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text("Edit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         }
                         Spacer(Modifier.width(14.dp))
                         Button(
                             onClick = onDelete,
                             modifier = Modifier.width(100.dp).height(46.dp),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
                             shape = RoundedCornerShape(18.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (isDarkDetails) Color(0xFFB3261E) else Color(0xFFBA1A1A),
@@ -1979,7 +1981,7 @@ private fun PasswordDetailsDialogV2(
                         ) {
                             Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Delete", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text("Delete", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         }
                     }
                 }
