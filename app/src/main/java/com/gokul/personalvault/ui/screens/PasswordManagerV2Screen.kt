@@ -445,31 +445,45 @@ fun PasswordManagerV2Screen(
                         allCategories.forEach { category ->
                             val selected = selectedCategory == category.label
                             val chipShape = RoundedCornerShape(50)
+                            val chipOutline = if (darkTheme) Color(0xFF76528F) else Color(0xFFB99AD2)
+                            val chipAccent = if (darkTheme) Color(0xFFD3A0FF) else Color(0xFF7136B8)
+                            val chipSelectedText = if (darkTheme) Color(0xFF211536) else Color.White
                             Box(
                                 modifier = Modifier
                                     .clip(chipShape)
                                     .background(
-                                        if (selected) dashboardPalette.accent else Color.Transparent,
+                                        if (selected) chipAccent else Color.Transparent,
                                         chipShape
                                     )
                                     .border(
                                         width = 1.dp,
-                                        color = if (selected) dashboardPalette.accent else dashboardPalette.line,
+                                        color = if (selected) chipAccent else chipOutline,
                                         shape = chipShape
                                     )
                                     .clickable(
-                                        indication = ripple(bounded = true, color = dashboardPalette.accent),
+                                        indication = ripple(bounded = true, color = chipAccent),
                                         interactionSource = remember { MutableInteractionSource() }
                                     ) { selectedCategory = category.label }
                                     .padding(horizontal = 12.dp, vertical = 8.dp)
                             ) {
-                                Text(
-                                    if (category.label == "All") "All (${category.count})" else "${category.label} (${category.count})",
-                                    color = if (selected) dashboardPalette.onAccent else dashboardPalette.text,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    maxLines = 1
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        category.icon,
+                                        contentDescription = null,
+                                        tint = if (selected) chipSelectedText else chipAccent,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        if (category.label == "All") "All (${category.count})" else "${category.label} (${category.count})",
+                                        color = if (selected) chipSelectedText else dashboardPalette.text,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }
@@ -839,58 +853,59 @@ private fun PasswordDashboardSummaryPanel(
         Triple("Shared", Icons.Outlined.People, sharedCount),
         Triple("Spouse", Icons.Outlined.FavoriteBorder, spouseCount)
     )
-    val outerShape = RoundedCornerShape(28.dp)
-    Surface(
-        modifier = Modifier.fillMaxWidth().border(
-            width = 1.5.dp,
-            color = if (dark) Color(0xFF674B82) else Color(0xFFD8C5EA),
-            shape = outerShape
-        ),
-        shape = outerShape,
-        color = if (dark) Color(0xFF17121D) else palette.panel
+    val pillShape = RoundedCornerShape(50)
+    val outline = if (dark) Color(0xFF76528F) else Color(0xFFB99AD2)
+    val accent = if (dark) Color(0xFFD3A0FF) else Color(0xFF7136B8)
+    val selectedText = if (dark) Color(0xFF211536) else Color.White
+    val normalText = if (dark) Color(0xFFF4EFFA) else Color(0xFF211536)
+
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            filters.forEachIndexed { index, (label, icon, count) ->
-                val tile = passwordDashboardTile(index, dark)
-                val selected = selectedFilter == label
-                val tileShape = RoundedCornerShape(23.dp)
-                Surface(
-                    modifier = Modifier.weight(1f).height(92.dp)
-                        .clip(tileShape)
-                        .clickable(
-                            indication = ripple(bounded = true, color = tile.foreground),
-                            interactionSource = remember { MutableInteractionSource() }
-                        ) { onFilterSelected(label) },
-                    shape = tileShape,
-                    color = tile.background,
-                    border = androidx.compose.foundation.BorderStroke(
-                        if (selected) 2.dp else 1.dp,
-                        if (selected) tile.foreground else tile.foreground.copy(alpha = 0.24f)
-                    ),
-                    shadowElevation = if (selected) 3.dp else 0.dp
+        filters.forEach { (label, icon, count) ->
+            val selected = selectedFilter == label
+            Surface(
+                modifier = Modifier
+                    .clip(pillShape)
+                    .clickable(
+                        indication = ripple(bounded = true, color = accent),
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) { onFilterSelected(label) },
+                shape = pillShape,
+                color = if (selected) accent else Color.Transparent,
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    if (selected) accent else outline
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically)
-                    ) {
-                        Icon(icon, contentDescription = null, tint = tile.foreground, modifier = Modifier.size(25.dp))
-                        Text(label, color = if (dark) Color(0xFFF4EFFA) else Color(0xFF211536),
-                            style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium,
-                            maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                        Text(count.toString() + if (index == 0) " Total" else " Items",
-                            color = if (dark) Color(0xFFF4EFFA).copy(alpha = 0.82f) else Color(0xFF211536).copy(alpha = 0.78f),
-                            style = MaterialTheme.typography.labelSmall, maxLines = 1,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    }
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = if (selected) selectedText else accent,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        "$label ($count)",
+                        color = if (selected) selectedText else normalText,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1
+                    )
                 }
             }
         }
     }
 }
+
 private fun passwordCategoryIcon(label: String): ImageVector = when (label) {
     "Web" -> Icons.Outlined.Public
     "Banking & Finance" -> Icons.Outlined.AccountBalance
