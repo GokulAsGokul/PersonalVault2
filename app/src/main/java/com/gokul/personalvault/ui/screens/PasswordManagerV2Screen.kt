@@ -472,6 +472,7 @@ fun PasswordManagerV2Screen(
     selectedRecord?.let { record ->
         PasswordDetailsDialogV2(
             record = record,
+            currentMemberUid = memberUid,
             onDismiss = { selectedRecord = null },
             onCopyUsername = {
                 copyCredential("Username", record.username)
@@ -1678,6 +1679,7 @@ private fun ScopeTagV2(scope: String) {
 @Composable
 private fun PasswordDetailsDialogV2(
     record: PasswordRecordV2,
+    currentMemberUid: String,
     canManage: Boolean,
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
@@ -1693,8 +1695,8 @@ private fun PasswordDetailsDialogV2(
         }
     }
 
-    val isSpouse = record.scope.equals("SPOUSE", ignoreCase = true)
     val isShared = record.scope == PasswordRecordV2.SCOPE_SHARED
+    val isSpouse = isShared && record.ownerUid != currentMemberUid
     val accessLabel = when {
         isSpouse -> "Spouse"
         isShared -> "Shared"
