@@ -839,7 +839,7 @@ private fun PasswordDashboardSummaryPanel(
         Triple("Shared", Icons.Outlined.People, sharedCount),
         Triple("Spouse", Icons.Outlined.FavoriteBorder, spouseCount)
     )
-    val pillShape = RoundedCornerShape(50)
+    val pillShape = RoundedCornerShape(10.dp)
     val outline = if (dark) Color(0xFF76528F) else Color(0xFFB99AD2)
     val accent = if (dark) Color(0xFFD3A0FF) else Color(0xFF7136B8)
     val textColor = if (dark) Color(0xFFF4EFFA) else Color(0xFF211536)
