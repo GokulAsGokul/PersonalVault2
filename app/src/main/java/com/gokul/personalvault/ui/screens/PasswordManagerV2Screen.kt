@@ -1200,8 +1200,18 @@ private fun PasswordAddDialog(
     val usernameFocusRequester = remember { FocusRequester() }
     val passwordFocusRequester = remember { FocusRequester() }
     val notesFocusRequester = remember { FocusRequester() }
+    val hasPasswordChanges = initialRecord == null ||
+        website != initialRecord.websiteApp ||
+        username != initialRecord.username ||
+        password != initialRecord.password ||
+        category != initialRecord.category ||
+        notes != initialRecord.notes
 
     fun submitPasswordForm() {
+        if (initialRecord != null && !hasPasswordChanges) {
+            error = "No changes detected. Update at least one field before saving."
+            return
+        }
         websiteError = if (website.isBlank()) "Enter a website or app name." else ""
         passwordError = if (password.isBlank()) "Enter the password." else ""
         if (websiteError.isNotBlank() || passwordError.isNotBlank()) {
