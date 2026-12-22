@@ -43,6 +43,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Delete
@@ -281,10 +282,20 @@ fun PasswordManagerV2Screen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             VaultCompactHeader(
-                title = "Passwords",
-                subtitle = "",
+                title = if (showAllPasswords) "All Passwords" else "Passwords",
+                subtitle = if (showAllPasswords) "${visibleRecords.size} saved passwords" else "",
                 titleIcon = Icons.Outlined.Key,
                 actions = {
+                    if (showAllPasswords) {
+                        IconButton(onClick = { showAllPasswords = false; selectedCategory = "All" }) {
+                            Icon(Icons.Outlined.ArrowBack, contentDescription = "Back to Passwords",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) search = "" }) {
+                            Icon(Icons.Outlined.Search, contentDescription = "Search passwords",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                     Box {
                         IconButton(onClick = { showHeaderMenu = true }) {
                             Icon(Icons.Outlined.MoreVert, contentDescription = "More options",
@@ -343,7 +354,7 @@ fun PasswordManagerV2Screen(
                     )
                 }
             }
-            item {
+            if (!showAllPasswords) item {
                 PasswordDashboardSummaryPanel(
                     selectedFilter = dashboardFilter,
                     onFilterSelected = {
@@ -360,7 +371,7 @@ fun PasswordManagerV2Screen(
                 )
                 Spacer(Modifier.height(24.dp))
             }
-            item {
+            if (!showAllPasswords) item {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -396,12 +407,56 @@ fun PasswordManagerV2Screen(
                 }
                 Spacer(Modifier.height(8.dp))
             }
+            if (showAllPasswords) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(bottom = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        val allCategories = listOf(PasswordDashboardCategory(
+                            label = "All",
+                            storedCategory = "All",
+                            count = dashboardScopedRecords.size,
+                            icon = Icons.Outlined.SelectAll
+                        )) + categoryRows
+                        allCategories.forEach { category ->
+                            val selected = selectedCategory == category.storedCategory
+                            val chipShape = RoundedCornerShape(50)
+                            Surface(
+                                modifier = Modifier
+                                    .clip(chipShape)
+                                    .clickable(
+                                        indication = ripple(bounded = true, color = dashboardPalette.accent),
+                                        interactionSource = remember { MutableInteractionSource() }
+                                    ) { selectedCategory = category.storedCategory },
+                                shape = chipShape,
+                                color = if (selected) dashboardPalette.accent else dashboardPalette.surface,
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    if (selected) dashboardPalette.accent else dashboardPalette.line
+                                )
+                            ) {
+                                Text(
+                                    if (category.label == "All") "All (${category.count})" else "${category.label} (${category.count})",
+                                    modifier = Modifier.padding(horizontal = 15.dp, vertical = 9.dp),
+                                    color = if (selected) dashboardPalette.onAccent else dashboardPalette.text,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Recent Passwords", style = MaterialTheme.typography.titleMedium,
+                    Text(if (showAllPasswords) "Saved Passwords" else "Recent Passwords", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold, color = dashboardPalette.text)
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = {
