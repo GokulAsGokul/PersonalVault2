@@ -1138,7 +1138,14 @@ private fun PasswordDashboardRecentRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                Surface(shape = RoundedCornerShape(10.dp), color = accessContainer) {
+                val metadataPillShape = RoundedCornerShape(50)
+                val metadataPillBorder = if (dark) Color(0xFF76528F) else Color(0xFFB99AD2)
+                val metadataPillText = if (dark) Color(0xFFD3A0FF) else Color(0xFF7136B8)
+                Surface(
+                    shape = metadataPillShape,
+                    color = Color.Transparent,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, metadataPillBorder)
+                ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -1146,19 +1153,23 @@ private fun PasswordDashboardRecentRow(
                         Icon(
                             when (accessText) { "Personal" -> Icons.Outlined.Person; "Shared" -> Icons.Outlined.People; else -> Icons.Outlined.FavoriteBorder },
                             contentDescription = null,
-                            tint = accessColor,
-                            modifier = Modifier.size(15.dp)
+                            tint = metadataPillText,
+                            modifier = Modifier.size(14.dp)
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
                             accessText,
-                            color = accessColor,
+                            color = metadataPillText,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
-                Surface(shape = RoundedCornerShape(10.dp), color = categoryContainer) {
+                Surface(
+                    shape = metadataPillShape,
+                    color = Color.Transparent,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, metadataPillBorder)
+                ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -1166,32 +1177,33 @@ private fun PasswordDashboardRecentRow(
                         Icon(
                             Icons.Outlined.LocalOffer,
                             contentDescription = null,
-                            tint = categoryColor,
+                            tint = metadataPillText,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
                             record.category,
-                            color = categoryColor,
-                            style = MaterialTheme.typography.labelMedium,
+                            color = metadataPillText,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = strengthColors.first
+                    shape = metadataPillShape,
+                    color = Color.Transparent,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, metadataPillBorder)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Box(Modifier.size(7.dp).background(strengthColors.second, CircleShape))
+                        Box(Modifier.size(7.dp).background(metadataPillText, CircleShape))
                         Text(
                             strength.label.split(" ").joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } },
-                            color = strengthColors.second,
-                            style = MaterialTheme.typography.labelMedium,
+                            color = metadataPillText,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1
                         )
