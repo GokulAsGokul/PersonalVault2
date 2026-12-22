@@ -78,6 +78,7 @@ import android.os.VibratorManager
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardOptions
@@ -107,9 +108,15 @@ private val PvBackground = Color(0xFFF5F6FC)
 private val PvText = Color(0xFF182033)
 private val PvMuted = Color(0xFF687187)
 
-private val WebsiteInputLimit = InputTransformation.maxLength(30)
-private val UsernameInputLimit = InputTransformation.maxLength(35)
-private val NotesInputLimit = InputTransformation.maxLength(50)
+private fun maxLengthInputTransformation(maxLength: Int) = InputTransformation {
+    if (length > maxLength) {
+        delete(maxLength, length)
+    }
+}
+
+private val WebsiteInputLimit = maxLengthInputTransformation(30)
+private val UsernameInputLimit = maxLengthInputTransformation(35)
+private val NotesInputLimit = maxLengthInputTransformation(50)
 private val PasswordInputLimit = InputTransformation {
     val filtered = asCharSequence().filterNot { it.isWhitespace() }.take(25).toString()
     if (filtered != asCharSequence().toString()) {
@@ -1241,12 +1248,6 @@ private fun PasswordAddDialog(
     LaunchedEffect(notesFieldState) {
         snapshotFlow { notesFieldState.text.toString() }.collect { notes = it }
     }
-    LaunchedEffect(initialRecord?.id) {
-        websiteFieldState.setTextAndPlaceCursorAtEnd(initialRecord?.websiteApp.orEmpty())
-        usernameFieldState.setTextAndPlaceCursorAtEnd(initialRecord?.username.orEmpty())
-        passwordFieldState.setTextAndPlaceCursorAtEnd(initialRecord?.password.orEmpty())
-        notesFieldState.setTextAndPlaceCursorAtEnd(initialRecord?.notes.orEmpty())
-    }
     val hasPasswordChanges = initialRecord == null ||
         website != initialRecord.websiteApp ||
         username != initialRecord.username ||
@@ -1429,7 +1430,7 @@ private fun PasswordAddDialog(
                     supportingText = { Text("${website.length}/30") },
                     trailingIcon = {
                         if (website.isNotEmpty()) {
-                            IconButton(onClick = { websiteFieldState.setTextAndPlaceCursorAtEnd("") }) {
+                            IconButton(onClick = { websiteFieldState.edit { replace(0, length, ""); selection = TextRange.Zero } }) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Clear website")
                             }
                         }
@@ -1450,7 +1451,7 @@ private fun PasswordAddDialog(
                     supportingText = { Text("${username.length}/35") },
                     trailingIcon = {
                         if (username.isNotEmpty()) {
-                            IconButton(onClick = { usernameFieldState.setTextAndPlaceCursorAtEnd("") }) {
+                            IconButton(onClick = { usernameFieldState.edit { replace(0, length, ""); selection = TextRange.Zero } }) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Clear username")
                             }
                         }
@@ -1477,7 +1478,7 @@ private fun PasswordAddDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (password.isNotEmpty()) {
-                                IconButton(onClick = { passwordFieldState.setTextAndPlaceCursorAtEnd("") }) {
+                                IconButton(onClick = { passwordFieldState.edit { replace(0, length, ""); selection = TextRange.Zero } }) {
                                     Icon(Icons.Outlined.Close, contentDescription = "Clear password")
                                 }
                             }
@@ -1600,7 +1601,7 @@ private fun PasswordAddDialog(
                     scrollState = notesScrollState,
                     trailingIcon = {
                         if (notes.isNotEmpty()) {
-                            IconButton(onClick = { notesFieldState.setTextAndPlaceCursorAtEnd("") }) {
+                            IconButton(onClick = { notesFieldState.edit { replace(0, length, ""); selection = TextRange.Zero } }) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Clear notes")
                             }
                         }
