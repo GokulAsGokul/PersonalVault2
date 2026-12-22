@@ -33,6 +33,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -75,8 +80,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
@@ -103,17 +107,18 @@ private val PvBackground = Color(0xFFF5F6FC)
 private val PvText = Color(0xFF182033)
 private val PvMuted = Color(0xFF687187)
 
-private object FixedTenAsteriskTransformation : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        val originalLength = text.length
-        return TransformedText(
-            AnnotatedString("**********"),
-            object : OffsetMapping {
-                override fun originalToTransformed(offset: Int): Int = offset.coerceIn(0, 10)
-                override fun transformedToOriginal(offset: Int): Int = offset.coerceIn(0, originalLength)
-            }
-        )
+private val WebsiteInputLimit = InputTransformation.maxLength(30)
+private val UsernameInputLimit = InputTransformation.maxLength(35)
+private val NotesInputLimit = InputTransformation.maxLength(50)
+private val PasswordInputLimit = InputTransformation {
+    val filtered = asCharSequence().filterNot { it.isWhitespace() }.take(25).toString()
+    if (filtered != asCharSequence().toString()) {
+        replace(0, length, filtered)
     }
+}
+
+private fun fixedPasswordMask(): OutputTransformation = OutputTransformation {
+    if (length > 0) replace(0, length, "**********")
 }
 
 @Composable
@@ -1196,6 +1201,14 @@ private fun PasswordAddDialog(
     var password by remember(initialRecord?.id) { mutableStateOf(initialRecord?.password.orEmpty()) }
     var category by remember(initialRecord?.id) { mutableStateOf(initialRecord?.category ?: "Other") }
     var notes by remember(initialRecord?.id) { mutableStateOf(initialRecord?.notes.orEmpty()) }
+    val websiteFieldState = rememberTextFieldState(initialRecord?.websiteApp.orEmpty())
+    val usernameFieldState = rememberTextFieldState(initialRecord?.username.orEmpty())
+    val passwordFieldState = rememberTextFieldState(initialRecord?.password.orEmpty())
+    val notesFieldState = rememberTextFieldState(initialRecord?.notes.orEmpty())
+    val websiteScrollState = rememberScrollState()
+    val usernameScrollState = rememberScrollState()
+    val passwordScrollState = rememberScrollState()
+    val notesScrollState = rememberScrollState()
     var recordScope by remember(initialRecord?.id) {
         mutableStateOf(initialRecord?.scope ?: PasswordRecordV2.SCOPE_SHARED)
     }
@@ -1216,6 +1229,24 @@ private fun PasswordAddDialog(
     val usernameFocusRequester = remember { FocusRequester() }
     val passwordFocusRequester = remember { FocusRequester() }
     val notesFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(websiteFieldState) {
+        snapshotFlow { websiteFieldState.text.toString() }.collect { website = it; websiteError = "" }
+    }
+    LaunchedEffect(usernameFieldState) {
+        snapshotFlow { usernameFieldState.text.toString() }.collect { username = it }
+    }
+    LaunchedEffect(passwordFieldState) {
+        snapshotFlow { passwordFieldState.text.toString() }.collect { password = it; passwordError = "" }
+    }
+    LaunchedEffect(notesFieldState) {
+        snapshotFlow { notesFieldState.text.toString() }.collect { notes = it }
+    }
+    LaunchedEffect(initialRecord?.id) {
+        websiteFieldState.setTextAndPlaceCursorAtEnd(initialRecord?.websiteApp.orEmpty())
+        usernameFieldState.setTextAndPlaceCursorAtEnd(initialRecord?.username.orEmpty())
+        passwordFieldState.setTextAndPlaceCursorAtEnd(initialRecord?.password.orEmpty())
+        notesFieldState.setTextAndPlaceCursorAtEnd(initialRecord?.notes.orEmpty())
+    }
     val hasPasswordChanges = initialRecord == null ||
         website != initialRecord.websiteApp ||
         username != initialRecord.username ||
@@ -1388,65 +1419,65 @@ private fun PasswordAddDialog(
                 }
 
                 OutlinedTextField(
-                    value = website,
-                    onValueChange = { website = it.take(30); websiteError = "" },
+                    state = websiteFieldState,
+                    inputTransformation = WebsiteInputLimit,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(onNext = { usernameFocusRequester.requestFocus() }),
+                    onKeyboardAction = { usernameFocusRequester.requestFocus() },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    scrollState = websiteScrollState,
                     label = { Text("Website / App *") },
                     supportingText = { Text("${website.length}/30") },
                     trailingIcon = {
                         if (website.isNotEmpty()) {
-                            IconButton(onClick = { website = ""; websiteError = "" }) {
+                            IconButton(onClick = { websiteFieldState.setTextAndPlaceCursorAtEnd("") }) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Clear website")
                             }
                         }
                     },
                     isError = websiteError.isNotBlank(),
-                    singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(websiteFocusRequester)
                 )
 
                 OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it.take(35) },
+                    state = usernameFieldState,
+                    inputTransformation = UsernameInputLimit,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(onNext = { passwordFocusRequester.requestFocus() }),
+                    onKeyboardAction = { passwordFocusRequester.requestFocus() },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    scrollState = usernameScrollState,
                     label = { Text("Username / Email") },
                     supportingText = { Text("${username.length}/35") },
                     trailingIcon = {
                         if (username.isNotEmpty()) {
-                            IconButton(onClick = { username = "" }) {
+                            IconButton(onClick = { usernameFieldState.setTextAndPlaceCursorAtEnd("") }) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Clear username")
                             }
                         }
                     },
-                    singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(usernameFocusRequester)
                 )
 
                 OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it.filterNot { character -> character.isWhitespace() }.take(25); passwordError = "" },
+                    state = passwordFieldState,
+                    inputTransformation = PasswordInputLimit,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(onNext = { notesFocusRequester.requestFocus() }),
+                    onKeyboardAction = { notesFocusRequester.requestFocus() },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    scrollState = passwordScrollState,
                     label = { Text("Password *") },
                     shape = RoundedCornerShape(16.dp),
                     supportingText = { Text("${password.length}/25") },
                     isError = passwordError.isNotBlank(),
-                    singleLine = true,
-                    visualTransformation = if (showPassword)
-                        VisualTransformation.None
-                    else
-                        FixedTenAsteriskTransformation,
+                    outputTransformation = if (showPassword) null else fixedPasswordMask(),
                     trailingIcon = {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (password.isNotEmpty()) {
-                                IconButton(onClick = { password = ""; passwordError = "" }) {
+                                IconButton(onClick = { passwordFieldState.setTextAndPlaceCursorAtEnd("") }) {
                                     Icon(Icons.Outlined.Close, contentDescription = "Clear password")
                                 }
                             }
@@ -1463,8 +1494,7 @@ private fun PasswordAddDialog(
                         .focusRequester(passwordFocusRequester)
                         .onFocusChanged { focusState ->
                             passwordFieldFocused = focusState.isFocused
-                            if (focusState.isFocused) showPassword = true
-                            else showPassword = false
+                            showPassword = focusState.isFocused
                         }
                 )
 
@@ -1559,19 +1589,18 @@ private fun PasswordAddDialog(
                 }
 
                 OutlinedTextField(
-                    value = notes,
-                    onValueChange = { notes = it.take(50) },
+                    state = notesFieldState,
+                    inputTransformation = NotesInputLimit,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { submitPasswordForm() }),
+                    onKeyboardAction = { submitPasswordForm() },
                     label = { Text("Notes") },
                     shape = RoundedCornerShape(16.dp),
                     supportingText = { Text("${notes.length}/50") },
-                    minLines = 1,
-                    maxLines = 1,
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    scrollState = notesScrollState,
                     trailingIcon = {
                         if (notes.isNotEmpty()) {
-                            IconButton(onClick = { notes = "" }) {
+                            IconButton(onClick = { notesFieldState.setTextAndPlaceCursorAtEnd("") }) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Clear notes")
                             }
                         }
