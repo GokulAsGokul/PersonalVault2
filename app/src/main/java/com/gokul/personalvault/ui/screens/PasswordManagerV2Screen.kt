@@ -545,34 +545,134 @@ fun PasswordManagerV2Screen(
     }
 
     recordToDelete?.let { record ->
-        AlertDialog(
+        val deleteDialogDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+        val dialogSurface = if (deleteDialogDark) Color(0xFF21182B) else Color(0xFFF8F3FF)
+        val dialogText = if (deleteDialogDark) Color(0xFFF4EDF8) else Color(0xFF21182D)
+        val dialogMuted = if (deleteDialogDark) Color(0xFFBFB3CC) else Color(0xFF625B75)
+        Dialog(
             onDismissRequest = { if (!saving) recordToDelete = null },
-            title = { Text("Delete password?") },
-            text = { Text("Delete " + record.websiteApp + " from your vault? This removes the record from your password vault. Provider backups or retention systems may retain copies temporarily; this is not guaranteed physical erasure.") },
-            confirmButton = {
-                TextButton(enabled = !saving, onClick = {
-                    scope.launch {
-                        saving = true
-                        try {
-                            withContext(Dispatchers.IO) {
-                                PasswordRepositoryFirestoreV2.delete(vaultId, memberUid, record)
-                            }
-                            recordToDelete = null
-                            reloadPasswords()
-                            message = "Password deleted."
-                        } catch (error: Exception) {
-                            recordToDelete = null
-                            message = error.localizedMessage ?: "Unable to delete password."
-                        } finally { saving = false }
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth(0.92f)
+                    .widthIn(max = 420.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(dialogSurface)
+                    .drawBehind {
+                        val backWave = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(0f, size.height - 15.dp.toPx())
+                            cubicTo(size.width * 0.20f, size.height - 20.dp.toPx(), size.width * 0.39f, size.height - 11.dp.toPx(), size.width * 0.57f, size.height - 13.dp.toPx())
+                            cubicTo(size.width * 0.76f, size.height - 18.dp.toPx(), size.width * 0.90f, size.height - 19.dp.toPx(), size.width, size.height - 14.dp.toPx())
+                            lineTo(size.width, size.height)
+                            lineTo(0f, size.height)
+                            close()
+                        }
+                        val frontWave = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(0f, size.height - 7.dp.toPx())
+                            cubicTo(size.width * 0.20f, size.height - 12.dp.toPx(), size.width * 0.39f, size.height - 5.dp.toPx(), size.width * 0.57f, size.height - 6.dp.toPx())
+                            cubicTo(size.width * 0.76f, size.height - 10.dp.toPx(), size.width * 0.90f, size.height - 11.dp.toPx(), size.width, size.height - 6.dp.toPx())
+                            lineTo(size.width, size.height)
+                            lineTo(0f, size.height)
+                            close()
+                        }
+                        drawPath(backWave, if (deleteDialogDark) Color(0xFF633184) else Color(0xFFD9B9F0))
+                        drawPath(frontWave, if (deleteDialogDark) Color(0xFF9A49C5) else Color(0xFFE9D2FA))
                     }
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(enabled = !saving, onClick = { recordToDelete = null }) {
-                    Text("Cancel")
+                    .border(1.dp, if (deleteDialogDark) Color(0xFFD3A0FF) else Color(0xFF7136B8), RoundedCornerShape(28.dp))
+                    .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.size(56.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (deleteDialogDark) Color(0xFF542A73) else Color(0xFFE8D1F8)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Outlined.Delete,
+                                contentDescription = null,
+                                tint = if (deleteDialogDark) Color.White else Color(0xFF7136B8),
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                    }
+                    Text(
+                        "Delete Password?",
+                        modifier = Modifier.weight(1f),
+                        color = dialogText,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Text(
+                    "Remove this password from your vault? This action cannot be undone.",
+                    color = dialogMuted,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = { recordToDelete = null },
+                        enabled = !saving,
+                        modifier = Modifier.width(100.dp).height(46.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (deleteDialogDark) Color(0xFFDDB8F2) else Color(0xFFEAD8FA),
+                            contentColor = Color(0xFF30203F),
+                            disabledContainerColor = Color(0xFF4B3A53),
+                            disabledContentColor = Color(0xFFBDAFC4)
+                        )
+                    ) {
+                        Text("Cancel", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                saving = true
+                                try {
+                                    withContext(Dispatchers.IO) {
+                                        PasswordRepositoryFirestoreV2.delete(vaultId, memberUid, record)
+                                    }
+                                    recordToDelete = null
+                                    reloadPasswords()
+                                    message = "Password deleted."
+                                } catch (error: Exception) {
+                                    recordToDelete = null
+                                    message = error.localizedMessage ?: "Unable to delete password."
+                                } finally { saving = false }
+                            }
+                        },
+                        enabled = !saving,
+                        modifier = Modifier.width(86.dp).height(46.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (deleteDialogDark) Color(0xFFB3261E) else Color(0xFFBA1A1A),
+                            contentColor = Color.White,
+                            disabledContainerColor = Color(0xFF6B3038),
+                            disabledContentColor = Color(0xFFE0C7CA)
+                        )
+                    ) {
+                        if (saving) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                        } else {
+                            Text("Delete", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        }
+                    }
                 }
             }
-        )
+        }
     }
 }
 
