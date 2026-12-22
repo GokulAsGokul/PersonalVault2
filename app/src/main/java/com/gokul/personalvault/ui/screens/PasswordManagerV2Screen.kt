@@ -1296,18 +1296,30 @@ private fun PasswordAddDialog(
                 Modifier.fillMaxWidth().imePadding()
                     .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 32.dp)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        if (initialRecord == null) "Add Password" else "Edit Password",
-                        color = if (dialogDark) Color(0xFFF7F0FF) else Color(0xFF281638),
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                    Text(
-                        "Securely store your login details",
-                        color = if (dialogDark) Color(0xFFC6B5D8) else Color(0xFF756780),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            if (initialRecord == null) "Add Password" else "Edit Password",
+                            color = if (dialogDark) Color(0xFFF7F0FF) else Color(0xFF281638),
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        Text(
+                            "Securely store your login details",
+                            color = if (dialogDark) Color(0xFFC6B5D8) else Color(0xFF756780),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    if (initialRecord != null) {
+                        ScopeTagV2(recordScope)
+                    }
                 }
                 Spacer(Modifier.height(16.dp))
                 Column(
@@ -1370,8 +1382,6 @@ private fun PasswordAddDialog(
                             }
                         }
                     }
-                } else {
-                    ScopeTagV2(recordScope)
                 }
 
                 OutlinedTextField(
@@ -1713,8 +1723,37 @@ private fun PasswordStrengthIndicator(password: String) {
 @Composable
 private fun ScopeTagV2(scope: String) {
     val shared = scope == PasswordRecordV2.SCOPE_SHARED
-    Surface(color = if (shared) Color(0xFFF0EAFE) else Color(0xFFE5F5F1), shape = RoundedCornerShape(50)) {
-        Text(if (shared) "SHARED" else "PERSONAL", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = if (shared) Color(0xFF6841B8) else Color(0xFF08785C), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val background = if (shared) {
+        if (dark) Color(0xFF3D2A1F) else Color(0xFFFFEEE5)
+    } else {
+        if (dark) Color(0xFF1D3A2C) else Color(0xFFE4F5E9)
+    }
+    val foreground = if (shared) {
+        if (dark) Color(0xFFF2A36B) else Color(0xFFEF7B35)
+    } else {
+        if (dark) Color(0xFF8FE0A7) else Color(0xFF21834A)
+    }
+    Surface(shape = RoundedCornerShape(10.dp), color = background) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                if (shared) Icons.Outlined.People else Icons.Outlined.Person,
+                contentDescription = null,
+                tint = foreground,
+                modifier = Modifier.size(14.dp)
+            )
+            Text(
+                if (shared) "Shared" else "Personal",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = foreground,
+                maxLines = 1
+            )
+        }
     }
 }
 
