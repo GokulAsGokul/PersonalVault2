@@ -77,7 +77,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusDirection
@@ -100,6 +101,19 @@ private val PvTeal = Color(0xFF0F9D9A)
 private val PvBackground = Color(0xFFF5F6FC)
 private val PvText = Color(0xFF182033)
 private val PvMuted = Color(0xFF687187)
+
+private object FixedTenAsteriskTransformation : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val originalLength = text.length
+        return TransformedText(
+            AnnotatedString("**********"),
+            object : OffsetMapping {
+                override fun originalToTransformed(offset: Int): Int = offset.coerceIn(0, 10)
+                override fun transformedToOriginal(offset: Int): Int = offset.coerceIn(0, originalLength)
+            }
+        )
+    }
+}
 
 @Composable
 fun PasswordManagerV2Screen(
@@ -1114,7 +1128,7 @@ private fun PasswordRowV2(record: PasswordRecordV2, memberUid: String, onClick: 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Lock, null, tint = PvMuted, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(7.dp))
-                    Text(if (showCardPassword) record.password else "••••••••••••", color = if (showCardPassword) PvText else PvMuted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1)
+                    Text(if (showCardPassword) record.password else "**********", color = if (showCardPassword) PvText else PvMuted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1)
                     Surface(shape = RoundedCornerShape(50), color = Color(0xFFF1F3F9)) {
                         Text(record.category, Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = PvNavy, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                     }
@@ -1368,8 +1382,12 @@ private fun PasswordAddDialog(
                     label = { Text("Website / App *") },
                     supportingText = { Text("${website.length}/30") },
                     trailingIcon = {
-                        if (website.isNotEmpty()) IconButton(onClick = { website = ""; websiteError = "" }) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Clear website")
+                        if (website.isNotEmpty()) {
+                            Icon(
+                                Icons.Outlined.Close,
+                                contentDescription = "Clear website",
+                                modifier = Modifier.size(20.dp).clickable { website = ""; websiteError = "" }
+                            )
                         }
                     },
                     isError = websiteError.isNotBlank(),
@@ -1386,8 +1404,12 @@ private fun PasswordAddDialog(
                     label = { Text("Username / Email") },
                     supportingText = { Text("${username.length}/35") },
                     trailingIcon = {
-                        if (username.isNotEmpty()) IconButton(onClick = { username = "" }) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Clear username")
+                        if (username.isNotEmpty()) {
+                            Icon(
+                                Icons.Outlined.Close,
+                                contentDescription = "Clear username",
+                                modifier = Modifier.size(20.dp).clickable { username = "" }
+                            )
                         }
                     },
                     singleLine = true,
@@ -1408,18 +1430,24 @@ private fun PasswordAddDialog(
                     visualTransformation = if (showPassword)
                         VisualTransformation.None
                     else
-                        PasswordVisualTransformation(mask = '*'),
+                        FixedTenAsteriskTransformation,
                     trailingIcon = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (password.isNotEmpty()) IconButton(onClick = { password = ""; passwordError = "" }) {
-                                Icon(Icons.Outlined.Close, contentDescription = "Clear password")
-                            }
-                            IconButton(onClick = { showPassword = !showPassword }) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (password.isNotEmpty()) {
                                 Icon(
-                                    if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = if (showPassword) "Hide password" else "Show password"
+                                    Icons.Outlined.Close,
+                                    contentDescription = "Clear password",
+                                    modifier = Modifier.size(20.dp).clickable { password = ""; passwordError = "" }
                                 )
                             }
+                            Icon(
+                                if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                contentDescription = if (showPassword) "Hide password" else "Show password",
+                                modifier = Modifier.size(22.dp).clickable { showPassword = !showPassword }
+                            )
                         }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(passwordFocusRequester)
@@ -1526,8 +1554,12 @@ private fun PasswordAddDialog(
                     minLines = 1,
                     maxLines = 1,
                     trailingIcon = {
-                        if (notes.isNotEmpty()) IconButton(onClick = { notes = "" }) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Clear notes")
+                        if (notes.isNotEmpty()) {
+                            Icon(
+                                Icons.Outlined.Close,
+                                contentDescription = "Clear notes",
+                                modifier = Modifier.size(20.dp).clickable { notes = "" }
+                            )
                         }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(notesFocusRequester)
@@ -1906,7 +1938,7 @@ private fun PasswordDetailsDialogV2(
 
                                                 PasswordDetailInfoRowV2(
                                                     label = "Password",
-                                                    value = if (showPassword) record.password else "********",
+                                                    value = if (showPassword) record.password else "**********",
                                                     icon = Icons.Outlined.Lock,
                                                     accent = accent,
                                                     labelColor = accent,
