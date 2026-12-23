@@ -161,9 +161,7 @@ fun PasswordManagerV2Screen(
     var showSortMenu by remember { mutableStateOf(false) }
     var sortOrder by rememberSaveable { mutableStateOf("A–Z") }
 
-    var selectedRecord by remember {
-        mutableStateOf<PasswordRecordV2?>(null)
-    }
+    var expandedRecordId by rememberSaveable { mutableStateOf<String?>(null) }
 
     var showAddDialog by remember {
         mutableStateOf(false)
@@ -540,7 +538,10 @@ fun PasswordManagerV2Screen(
                                     record = record,
                                     memberUid = memberUid,
                                     palette = dashboardPalette,
-                                    onClick = { selectedRecord = record }
+                                    expanded = expandedRecordId == record.id,
+                                    onClick = { expandedRecordId = if (expandedRecordId == record.id) null else record.id },
+                                    onEdit = { recordToEdit = record },
+                                    onDelete = { recordToDelete = record }
                                 )
                             }
                         }
@@ -590,25 +591,6 @@ fun PasswordManagerV2Screen(
                         saving = false
                     }
                 }
-            }
-        )
-    }
-
-    selectedRecord?.let { record ->
-        PasswordDetailsDialogV2(
-            record = record,
-            currentMemberUid = memberUid,
-            onDismiss = { selectedRecord = null },
-            onCopyUsername = {
-                copyCredential("Username", record.username)
-                message = "Username copied."
-            },
-            canManage = record.ownerUid == memberUid,
-            onEdit = { recordToEdit = record; selectedRecord = null },
-            onDelete = { recordToDelete = record; selectedRecord = null },
-            onCopyPassword = {
-                copyCredential("Password", record.password)
-                message = "Password copied."
             }
         )
     }
@@ -976,7 +958,10 @@ private fun PasswordDashboardRecentRow(
     record: PasswordRecordV2,
     memberUid: String,
     palette: PasswordDashboardPalette,
-    onClick: () -> Unit
+    expanded: Boolean,
+    onClick: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
 ) {
     var showPassword by rememberSaveable(record.id) { mutableStateOf(false) }
     var isFavorite by rememberSaveable(record.id) { mutableStateOf(false) }
@@ -1021,11 +1006,11 @@ private fun PasswordDashboardRecentRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+                verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier.width(valueStartWidth).height(24.dp),
                     contentAlignment = Alignment.CenterStart
@@ -1056,6 +1041,9 @@ private fun PasswordDashboardRecentRow(
                         modifier = Modifier.size(22.dp)
                     )
                 }
+                Icon(Icons.Outlined.KeyboardArrowDown,
+                    contentDescription = if (expanded) "Collapse password" else "Expand password",
+                    tint = categoryColor, modifier = Modifier.size(20.dp))
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1211,6 +1199,19 @@ private fun PasswordDashboardRecentRow(
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1
                         )
+                    }
+                }
+            }
+            if (expanded) {
+                if (record.notes.isNotBlank()) {
+                    Text("Notes", color = categoryColor, style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold)
+                    Text(record.notes, color = palette.text, style = MaterialTheme.typography.bodyMedium)
+                }
+                if (record.ownerUid == memberUid) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = onEdit) { Text("Edit", color = palette.accent) }
+                        TextButton(onClick = onDelete) { Text("Delete", color = Color(0xFFE35D6A)) }
                     }
                 }
             }
