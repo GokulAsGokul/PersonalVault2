@@ -1046,6 +1046,7 @@ private fun PasswordDashboardRecentRow(
                     tint = categoryColor, modifier = Modifier.size(20.dp))
             }
 
+            if (expanded) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier.width(valueStartWidth).height(24.dp),
@@ -1201,6 +1202,7 @@ private fun PasswordDashboardRecentRow(
                         )
                     }
                 }
+            }
             }
             if (expanded) {
                 if (record.notes.isNotBlank()) {
