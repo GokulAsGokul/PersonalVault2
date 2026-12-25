@@ -1025,30 +1025,35 @@ private fun PasswordDashboardRecentRow(
                         modifier = Modifier.size(21.dp)
                     )
                 }
-                Text(
-                    record.websiteApp,
-                    color = palette.text,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                Box(
                     modifier = Modifier
                         .weight(1f)
+                        .height(30.dp)
                         .drawBehind {
-                            // Fade the title viewport background at its edges.
-                            // The marquee text is drawn afterwards and stays fully opaque.
+                            // A softly tinted title-box background that fades into
+                            // the card at both ends. The text is drawn above it.
                             drawRect(
                                 brush = Brush.horizontalGradient(
                                     colorStops = arrayOf(
-                                        0.0f to palette.surface.copy(alpha = 0.0f),
-                                        0.08f to palette.surface.copy(alpha = 0.35f),
-                                        0.92f to palette.surface.copy(alpha = 0.35f),
-                                        1.0f to palette.surface.copy(alpha = 0.0f)
+                                        0.0f to Color.Transparent,
+                                        0.12f to palette.accent.copy(alpha = 0.16f),
+                                        0.88f to palette.accent.copy(alpha = 0.16f),
+                                        1.0f to Color.Transparent
                                     )
                                 )
                             )
-                        }
-                        .basicMarquee()
-                )
+                        },
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(
+                        record.websiteApp,
+                        color = palette.text,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        modifier = Modifier.fillMaxWidth().basicMarquee()
+                    )
+                }
                 if (record.ownerUid == memberUid) {
                     IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
                         Icon(
