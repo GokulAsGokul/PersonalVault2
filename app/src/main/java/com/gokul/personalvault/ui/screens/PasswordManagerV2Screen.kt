@@ -1013,24 +1013,6 @@ private fun PasswordDashboardRecentRow(
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (record.ownerUid == memberUid) {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
-                        Icon(
-                            Icons.Outlined.Edit,
-                            contentDescription = "Edit password",
-                            tint = categoryColor,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
-                        Icon(
-                            Icons.Outlined.Delete,
-                            contentDescription = "Delete password",
-                            tint = if (dark) Color(0xFFFF8299) else Color(0xFFD63355),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
                 Box(
                     modifier = Modifier.width(valueStartWidth).height(24.dp),
                     contentAlignment = Alignment.CenterStart
@@ -1050,6 +1032,24 @@ private fun PasswordDashboardRecentRow(
                     maxLines = 1,
                     modifier = Modifier.weight(1f).basicMarquee()
                 )
+                if (record.ownerUid == memberUid) {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            Icons.Outlined.Edit,
+                            contentDescription = "Edit password",
+                            tint = categoryColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            Icons.Outlined.Delete,
+                            contentDescription = "Delete password",
+                            tint = if (dark) Color(0xFFFF8299) else Color(0xFFD63355),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
                 IconButton(
                     onClick = { isFavorite = !isFavorite },
                     modifier = Modifier.size(30.dp)
