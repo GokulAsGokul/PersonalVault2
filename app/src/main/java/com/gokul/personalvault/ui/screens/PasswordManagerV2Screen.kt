@@ -1033,19 +1033,19 @@ private fun PasswordDashboardRecentRow(
                     modifier = Modifier.weight(1f).basicMarquee()
                 )
                 if (record.ownerUid == memberUid) {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
-                        Icon(
-                            Icons.Outlined.Edit,
-                            contentDescription = "Edit password",
-                            tint = categoryColor,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
                     IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
                         Icon(
                             Icons.Outlined.Delete,
                             contentDescription = "Delete password",
                             tint = if (dark) Color(0xFFFF8299) else Color(0xFFD63355),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            Icons.Outlined.Edit,
+                            contentDescription = "Edit password",
+                            tint = categoryColor,
                             modifier = Modifier.size(20.dp)
                         )
                     }
