@@ -1134,6 +1134,20 @@ private fun PasswordDashboardRecentRow(
                 }
             }
 
+            if (expanded) {
+                if (record.notes.isNotBlank()) {
+                    Text("Notes", color = categoryColor, style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold)
+                    Text(record.notes, color = palette.text, style = MaterialTheme.typography.bodyMedium)
+                }
+                if (record.ownerUid == memberUid) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = onEdit) { Text("Edit", color = palette.accent) }
+                        TextButton(onClick = onDelete) { Text("Delete", color = Color(0xFFE35D6A)) }
+                    }
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1196,20 +1210,6 @@ private fun PasswordDashboardRecentRow(
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1
                         )
-                    }
-                }
-            }
-
-            if (expanded) {
-                if (record.notes.isNotBlank()) {
-                    Text("Notes", color = categoryColor, style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold)
-                    Text(record.notes, color = palette.text, style = MaterialTheme.typography.bodyMedium)
-                }
-                if (record.ownerUid == memberUid) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = onEdit) { Text("Edit", color = palette.accent) }
-                        TextButton(onClick = onDelete) { Text("Delete", color = Color(0xFFE35D6A)) }
                     }
                 }
             }
