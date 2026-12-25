@@ -158,6 +158,7 @@ fun PasswordManagerV2Screen(
     }
     var dashboardFilter by rememberSaveable { mutableStateOf("All") }
     var showAllPasswords by rememberSaveable { mutableStateOf(false) }
+    var showFavouritesOnly by rememberSaveable { mutableStateOf(false) }
 
     var search by rememberSaveable { mutableStateOf("") }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
@@ -269,6 +270,7 @@ fun PasswordManagerV2Screen(
                 it.username.contains(search, ignoreCase = true) ||
                 it.category.contains(search, ignoreCase = true)
         }
+        .filter { !showFavouritesOnly || it.id in favoritePasswordIds }
         .let { filtered ->
             when (sortOrder) {
                 "Z–A" -> filtered.sortedByDescending { it.websiteApp.lowercase() }
@@ -493,21 +495,35 @@ fun PasswordManagerV2Screen(
                     }
                 }
             }
-            item {
+            if (showAllPasswords) {
+                item(key = "password_favourites_filter") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        FilterChip(
+                            selected = showFavouritesOnly,
+                            onClick = { showFavouritesOnly = !showFavouritesOnly },
+                            label = { Text("Favourites (" + dashboardScopedRecords.count { it.id in favoritePasswordIds } + ")") },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Favorite, contentDescription = null, modifier = Modifier.size(16.dp))
+                            }
+                        )
+                    }
+                }
+            } else item {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(if (showAllPasswords) "Saved Passwords" else "Recent Passwords", style = MaterialTheme.typography.titleMedium,
+                    Text("Recent Passwords", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold, color = dashboardPalette.text)
                     Spacer(Modifier.weight(1f))
-                    if (!showAllPasswords) {
-                        TextButton(onClick = {
-                            showAllPasswords = true
-                            selectedCategory = "All"
-                        }) {
-                            Text("See all", color = dashboardPalette.accent)
-                        }
+                    TextButton(onClick = {
+                        showAllPasswords = true
+                        selectedCategory = "All"
+                    }) {
+                        Text("See all", color = dashboardPalette.accent)
                     }
                 }
                 if (loading) {
