@@ -526,6 +526,8 @@ fun PasswordManagerV2Screen(
                         Text("See all", color = dashboardPalette.accent)
                     }
                 }
+            }
+            item(key = "password_records") {
                 if (loading) {
                     Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = dashboardPalette.accent)
@@ -537,19 +539,10 @@ fun PasswordManagerV2Screen(
                         onAdd = { showAddDialog = true }
                     )
                 } else {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         recentRecords.forEach { record ->
                             Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .border(
-                                        width = 1.dp,
-                                        color = dashboardPalette.line,
-                                        shape = RoundedCornerShape(20.dp)
-                                    ),
+                                modifier = Modifier.fillMaxWidth().border(1.dp, dashboardPalette.line, RoundedCornerShape(20.dp)),
                                 shape = RoundedCornerShape(20.dp),
                                 color = dashboardPalette.surface
                             ) {
@@ -568,6 +561,7 @@ fun PasswordManagerV2Screen(
                                         scope.launch {
                                             try {
                                                 PasswordRepositoryFirestoreV2.setFavorite(vaultId, memberUid, record.id, !wasFavorite)
+                                                message = if (wasFavorite) "Removed from favourites." else "Added to favourites."
                                             } catch (error: Exception) {
                                                 favoritePasswordIds = if (wasFavorite) favoritePasswordIds + record.id else favoritePasswordIds - record.id
                                                 message = error.localizedMessage ?: "Unable to update favourite."
