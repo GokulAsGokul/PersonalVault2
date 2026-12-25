@@ -1006,11 +1006,11 @@ private fun PasswordDashboardRecentRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-            Row(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-                verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier.width(valueStartWidth).height(24.dp),
                     contentAlignment = Alignment.CenterStart
@@ -1041,12 +1041,8 @@ private fun PasswordDashboardRecentRow(
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                Icon(Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Collapse password" else "Expand password",
-                    tint = categoryColor, modifier = Modifier.size(20.dp))
             }
 
-            if (expanded) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier.width(valueStartWidth).height(24.dp),
@@ -1203,7 +1199,7 @@ private fun PasswordDashboardRecentRow(
                     }
                 }
             }
-            }
+
             if (expanded) {
                 if (record.notes.isNotBlank()) {
                     Text("Notes", color = categoryColor, style = MaterialTheme.typography.labelMedium,
