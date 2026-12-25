@@ -147,6 +147,7 @@ fun PasswordManagerV2Screen(
     var records by remember {
         mutableStateOf<List<PasswordRecordV2>>(emptyList())
     }
+    var favoritePasswordIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     var selectedScope by rememberSaveable {
         mutableStateOf(PasswordRecordV2.SCOPE_PERSONAL)
@@ -196,10 +197,10 @@ fun PasswordManagerV2Screen(
 
         try {
             records = withContext(Dispatchers.IO) {
-                PasswordRepositoryFirestoreV2.load(
-                    vaultId = vaultId,
-                    memberUid = memberUid
-                )
+                PasswordRepositoryFirestoreV2.load(vaultId = vaultId, memberUid = memberUid)
+            }
+            favoritePasswordIds = withContext(Dispatchers.IO) {
+                PasswordRepositoryFirestoreV2.loadFavoriteIds(vaultId, memberUid)
             }
             message = ""
         } catch (error: Exception) {
@@ -543,7 +544,20 @@ fun PasswordManagerV2Screen(
                                     expanded = expandedRecordId == record.id,
                                     onClick = { expandedRecordId = if (expandedRecordId == record.id) null else record.id },
                                     onEdit = { recordToEdit = record },
-                                    onDelete = { recordToDelete = record }
+                                    onDelete = { recordToDelete = record },
+                                    isFavorite = record.id in favoritePasswordIds,
+                                    onToggleFavorite = {
+                                        val wasFavorite = record.id in favoritePasswordIds
+                                        favoritePasswordIds = if (wasFavorite) favoritePasswordIds - record.id else favoritePasswordIds + record.id
+                                        scope.launch {
+                                            try {
+                                                PasswordRepositoryFirestoreV2.setFavorite(vaultId, memberUid, record.id, !wasFavorite)
+                                            } catch (error: Exception) {
+                                                favoritePasswordIds = if (wasFavorite) favoritePasswordIds + record.id else favoritePasswordIds - record.id
+                                                message = error.localizedMessage ?: "Unable to update favourite."
+                                            }
+                                        }
+                                    }
                                 )
                             }
                         }
@@ -963,10 +977,11 @@ private fun PasswordDashboardRecentRow(
     expanded: Boolean,
     onClick: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit
 ) {
     var showPassword by rememberSaveable(record.id) { mutableStateOf(false) }
-    var isFavorite by rememberSaveable(record.id) { mutableStateOf(false) }
     LaunchedEffect(showPassword) {
         if (showPassword) {
             kotlinx.coroutines.delay(15_000L)
@@ -1053,7 +1068,7 @@ private fun PasswordDashboardRecentRow(
                     }
                 }
                 IconButton(
-                    onClick = { isFavorite = !isFavorite },
+                    onClick = onToggleFavorite,
                     modifier = Modifier.size(30.dp)
                 ) {
                     Icon(
