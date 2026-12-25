@@ -6,6 +6,7 @@ import com.gokul.personalvault.ui.components.VaultDialogCloseButton
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.SelectAll
@@ -1012,26 +1013,7 @@ private fun PasswordDashboardRecentRow(
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier.width(valueStartWidth).height(24.dp),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    Icon(
-                        passwordCategoryIcon(record.category),
-                        contentDescription = "Website or app",
-                        tint = categoryColor,
-                        modifier = Modifier.size(21.dp)
-                    )
-                }
-                Text(
-                    record.websiteApp,
-                    color = palette.text,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f)
-                )
-                if (expanded && record.ownerUid == memberUid) {
+                if (record.ownerUid == memberUid) {
                     IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
                         Icon(
                             Icons.Outlined.Edit,
@@ -1049,6 +1031,25 @@ private fun PasswordDashboardRecentRow(
                         )
                     }
                 }
+                Box(
+                    modifier = Modifier.width(valueStartWidth).height(24.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Icon(
+                        passwordCategoryIcon(record.category),
+                        contentDescription = "Website or app",
+                        tint = categoryColor,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+                Text(
+                    record.websiteApp,
+                    color = palette.text,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f).basicMarquee()
+                )
                 IconButton(
                     onClick = { isFavorite = !isFavorite },
                     modifier = Modifier.size(30.dp)
