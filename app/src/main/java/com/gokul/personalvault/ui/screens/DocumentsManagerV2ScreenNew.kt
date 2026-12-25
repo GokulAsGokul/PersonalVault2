@@ -8133,7 +8133,6 @@ private fun DocumentRowV2New(
                 }
                 Text(
                     displayName,
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
