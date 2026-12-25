@@ -1030,6 +1030,24 @@ private fun PasswordDashboardRecentRow(
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
                 )
+                if (expanded && record.ownerUid == memberUid) {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            Icons.Outlined.Edit,
+                            contentDescription = "Edit password",
+                            tint = categoryColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            Icons.Outlined.DeleteOutline,
+                            contentDescription = "Delete password",
+                            tint = if (dark) Color(0xFFFF8299) else Color(0xFFD63355),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
                 IconButton(
                     onClick = { isFavorite = !isFavorite },
                     modifier = Modifier.size(30.dp)
@@ -1134,17 +1152,28 @@ private fun PasswordDashboardRecentRow(
                 }
             }
 
-            if (expanded) {
-                if (record.notes.isNotBlank()) {
-                    Text("Notes", color = categoryColor, style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold)
-                    Text(record.notes, color = palette.text, style = MaterialTheme.typography.bodyMedium)
-                }
-                if (record.ownerUid == memberUid) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = onEdit) { Text("Edit", color = palette.accent) }
-                        TextButton(onClick = onDelete) { Text("Delete", color = Color(0xFFE35D6A)) }
+            if (expanded && record.notes.isNotBlank()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Box(
+                        modifier = Modifier.width(valueStartWidth).height(24.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Icon(
+                            Icons.Outlined.Description,
+                            contentDescription = "Notes",
+                            tint = categoryColor,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
+                    Text(
+                        record.notes,
+                        color = palette.text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
 
