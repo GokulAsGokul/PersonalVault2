@@ -182,8 +182,6 @@ object PasswordRecordCryptoV2 {
             data.writeStringValue(record.notes)
             data.writeLong(record.createdAt)
             data.writeLong(record.editedAt)
-            data.writeBoolean(record.expiryAt != null)
-            record.expiryAt?.let(data::writeLong)
         }
 
         return output.toByteArray()
@@ -205,9 +203,15 @@ object PasswordRecordCryptoV2 {
                 category = data.readStringValue(),
                 notes = data.readStringValue(),
                 createdAt = data.readLong(),
-                editedAt = data.readLong(),
-                expiryAt = if (data.available() > 0 && data.readBoolean()) data.readLong() else null
+                editedAt = data.readLong()
             )
+
+            // Older encrypted records may include the retired optional expiry timestamp.
+            // Consume it for backward compatibility; it is no longer exposed or re-saved.
+            if (data.available() > 0) {
+                val hadExpiry = data.readBoolean()
+                if (hadExpiry) data.readLong()
+            }
 
             require(data.available() == 0) {
                 "Password record contains invalid trailing data."

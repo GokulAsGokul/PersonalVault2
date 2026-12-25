@@ -1,6 +1,8 @@
 package com.gokul.personalvault.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -184,6 +187,35 @@ fun VaultCompactHeader(
                 }
             }
             actions()
+        }
+    }
+}
+
+
+/**
+ * Standard close action for dialog headers across Personal Vault.
+ * Keep this component shared so dialog close controls remain visually consistent.
+ */
+@Composable
+fun VaultDialogCloseButton(
+    onClick: () -> Unit,
+    contentDescription: String = "Close",
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.size(36.dp),
+        shape = CircleShape,
+        color = Color(0xFF4B365E),
+        contentColor = Color(0xFFD3A0FF)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = Icons.Outlined.Close,
+                contentDescription = contentDescription,
+                tint = Color(0xFFD3A0FF),
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
