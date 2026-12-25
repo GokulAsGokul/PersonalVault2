@@ -901,7 +901,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
     }
     val deleted = documents.filter { it.isDeleted }
     val source = if (recycleBin) deleted else active
-    val visible = source
+    val documentsBeforeFavouriteFilter = source
         .filter { recycleBin || dashboardScoped(it) }
         .filter { category == "all" || it.categoryId == category }
         .filter { it.folderId == currentFolderId }
@@ -916,6 +916,10 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     it.categoryId.replace('_', ' ').lowercase(Locale.ROOT).contains(q)
             }
         }
+    val favouriteDocumentCount = documentsBeforeFavouriteFilter.count {
+        !it.isDeleted && it.favouriteUids[memberUid] == true
+    }
+    val visible = documentsBeforeFavouriteFilter
         .filter { recycleBin || !showFavouritesOnly || it.favouriteUids[memberUid] == true }
 .let { list ->
             when (sort) {
@@ -2426,7 +2430,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                         FilterChip(
                             selected = showFavouritesOnly,
                             onClick = { showFavouritesOnly = !showFavouritesOnly },
-                            label = { Text("Favourites") },
+                            label = { Text("Favourites ($favouriteDocumentCount)") },
                             leadingIcon = { Icon(Icons.Outlined.Favorite, null, modifier = Modifier.size(16.dp)) }
                         )
                     }
