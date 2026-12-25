@@ -6134,6 +6134,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                             )
                             Text(
                                 downloadingFileName,
+                                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
