@@ -8132,6 +8132,7 @@ private fun DocumentRowV2New(
                 }
                 Text(
                     displayName,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
@@ -8270,6 +8271,7 @@ private fun DocumentGridCardV2New(
             }
             Text(
                 displayName,
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 softWrap = true,
@@ -8336,6 +8338,7 @@ private fun CategoryCardV2New(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     name,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -8386,6 +8389,7 @@ private fun FolderCardV2New(
             Column(Modifier.weight(1f)) {
                 Text(
                     folder.name,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
