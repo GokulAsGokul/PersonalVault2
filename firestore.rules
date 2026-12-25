@@ -512,6 +512,31 @@ service cloud.firestore {
         ).data.deviceId == deviceId;
     }
 
+    // Password favourites are private to each household member and stored
+    // separately from the encrypted password payload.
+    match /vaultsV2/{vaultId}/members/{memberUid}/passwordFavorites/{passwordId} {
+      function canAccessPassword() {
+        let passwordPath = /databases/$(database)/documents/vaultsV2/$(vaultId)/passwords/$(passwordId);
+        return exists(passwordPath)
+          && (
+            get(passwordPath).data.scope == 'SHARED'
+            || get(passwordPath).data.ownerUid == request.auth.uid
+          );
+      }
+      function validFavourite() {
+        return request.resource.data.keys().hasAll(['passwordId', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['passwordId', 'updatedAt'])
+          && request.resource.data.passwordId == passwordId
+          && request.resource.data.updatedAt == request.time;
+      }
+      allow get, list: if isVaultMember(vaultId) && memberUid == request.auth.uid;
+      allow create, update: if isVaultMember(vaultId)
+        && memberUid == request.auth.uid
+        && canAccessPassword()
+        && validFavourite();
+      allow delete: if isVaultMember(vaultId) && memberUid == request.auth.uid;
+    }
+
     // Device public keys are readable by their member and the vault owner.
     // All writes go through authenticated Cloud Functions.
     match /vaultsV2/{vaultId}/members/{memberUid}/devices/{deviceId} {
