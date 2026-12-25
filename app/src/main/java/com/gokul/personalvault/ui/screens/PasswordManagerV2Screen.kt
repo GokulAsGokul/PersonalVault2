@@ -47,6 +47,7 @@ import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LocalOffer
@@ -1041,7 +1042,7 @@ private fun PasswordDashboardRecentRow(
                     }
                     IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
                         Icon(
-                            Icons.Outlined.DeleteOutline,
+                            Icons.Outlined.Delete,
                             contentDescription = "Delete password",
                             tint = if (dark) Color(0xFFFF8299) else Color(0xFFD63355),
                             modifier = Modifier.size(20.dp)
