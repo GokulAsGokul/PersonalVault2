@@ -1177,6 +1177,7 @@ private fun PasswordDashboardRecentRow(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                Spacer(Modifier.height(8.dp))
             }
 
             Row(
