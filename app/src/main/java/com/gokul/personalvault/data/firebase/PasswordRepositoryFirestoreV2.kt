@@ -306,6 +306,26 @@ object PasswordRepositoryFirestoreV2 {
         passwordCollection(vaultId).document(record.id).delete().await()
     }
 
+    suspend fun loadFavoriteIds(vaultId: String, memberUid: String): Set<String> {
+        validateSignedInMember(memberUid)
+        val snapshot = db.collection(VAULT_COLLECTION).document(vaultId)
+            .collection("members").document(memberUid)
+            .collection("passwordFavorites").get().await()
+        return snapshot.documents.map { it.id }.toSet()
+    }
+
+    suspend fun setFavorite(vaultId: String, memberUid: String, passwordId: String, isFavorite: Boolean) {
+        validateSignedInMember(memberUid)
+        val favorite = db.collection(VAULT_COLLECTION).document(vaultId)
+            .collection("members").document(memberUid)
+            .collection("passwordFavorites").document(passwordId)
+        if (isFavorite) {
+            favorite.set(mapOf("passwordId" to passwordId, "updatedAt" to FieldValue.serverTimestamp())).await()
+        } else {
+            favorite.delete().await()
+        }
+    }
+
     private fun passwordCollection(vaultId: String) =
         db.collection(VAULT_COLLECTION)
             .document(vaultId)
