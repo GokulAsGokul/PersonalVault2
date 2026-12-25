@@ -8338,7 +8338,6 @@ private fun CategoryCardV2New(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     name,
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
