@@ -7,7 +7,6 @@ import com.gokul.personalvault.ui.components.VaultDialogCloseButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.SelectAll
@@ -1025,35 +1024,16 @@ private fun PasswordDashboardRecentRow(
                         modifier = Modifier.size(21.dp)
                     )
                 }
-                Box(
+                Text(
+                    record.websiteApp,
+                    color = palette.text,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
                     modifier = Modifier
                         .weight(1f)
-                        .height(30.dp)
-                        .drawBehind {
-                            // A softly tinted title-box background that fades into
-                            // the card at both ends. The text is drawn above it.
-                            drawRect(
-                                brush = Brush.horizontalGradient(
-                                    colorStops = arrayOf(
-                                        0.0f to Color.Transparent,
-                                        0.12f to palette.accent.copy(alpha = 0.16f),
-                                        0.88f to palette.accent.copy(alpha = 0.16f),
-                                        1.0f to Color.Transparent
-                                    )
-                                )
-                            )
-                        },
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    Text(
-                        record.websiteApp,
-                        color = palette.text,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        modifier = Modifier.fillMaxWidth().basicMarquee()
-                    )
-                }
+                        .basicMarquee(iterations = Int.MAX_VALUE)
+                )
                 if (record.ownerUid == memberUid) {
                     IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
                         Icon(
