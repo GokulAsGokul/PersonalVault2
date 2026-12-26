@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -137,12 +136,15 @@ fun FinanceManagerDashboardV1Screen(
                         )
                     }
                 }
-                FloatingActionButton(
+                ExtendedFloatingActionButton(
                     onClick = { menuExpanded = true },
-                    shape = CircleShape,
+                    modifier = Modifier.width(106.dp).height(62.dp),
+                    shape = RoundedCornerShape(22.dp),
                     containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ) { Icon(Icons.Outlined.Add, contentDescription = "Quick actions") }
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                    text = { Text("Add", fontWeight = FontWeight.SemiBold) }
+                )
             }
         }
     }
