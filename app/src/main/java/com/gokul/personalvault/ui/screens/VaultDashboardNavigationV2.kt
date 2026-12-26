@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Key
@@ -38,7 +39,7 @@ import com.gokul.personalvault.ui.components.VaultSnackbarHost
 import com.gokul.personalvault.ui.components.VaultSnackbarType
 import com.gokul.personalvault.ui.components.triggerVaultErrorVibration
 
-enum class VaultV2Destination { HOME, PASSWORDS, DOCUMENTS, PERSONAL_INFO, HOUSEHOLD, SETTINGS }
+enum class VaultV2Destination { HOME, PASSWORDS, DOCUMENTS, PERSONAL_INFO, HOUSEHOLD, SETTINGS, FINANCE_MANAGER }
 
 @Composable
 fun VaultDashboardNavigationV2(
@@ -50,6 +51,7 @@ fun VaultDashboardNavigationV2(
     onSignOut: () -> Unit
 ) {
     var selected by rememberSaveable { mutableStateOf(VaultV2Destination.HOME) }
+    var selectedFinanceModule by rememberSaveable { mutableStateOf<FinanceManagerModule?>(null) }
     val protected = selected == VaultV2Destination.PASSWORDS ||
             selected == VaultV2Destination.DOCUMENTS ||
             selected == VaultV2Destination.PERSONAL_INFO
@@ -121,7 +123,7 @@ fun VaultDashboardNavigationV2(
             ) {
                 NavigationBarItem(
                     selected == VaultV2Destination.HOME,
-                    { selected = VaultV2Destination.HOME },
+                    { selected = VaultV2Destination.HOME; selectedFinanceModule = null },
                     icon = { Icon(Icons.Outlined.Home, contentDescription = "Home") },
                     label = { Text("Home") }
                 )
@@ -158,6 +160,31 @@ fun VaultDashboardNavigationV2(
                     onOpen = { selected = it },
                     onSignOut = onSignOut
                 )
+                selected == VaultV2Destination.FINANCE_MANAGER -> {
+                    val financeModule = selectedFinanceModule
+                    if (financeModule == null) {
+                        FinanceManagerDashboardV1Screen(
+                            onBack = {
+                                selectedFinanceModule = null
+                                selected = VaultV2Destination.HOME
+                            },
+                            onOpenModule = { selectedFinanceModule = it }
+                        )
+                    } else {
+                        Column(Modifier.fillMaxSize()) {
+                            VaultCompactHeader(
+                                title = financeModule.title,
+                                subtitle = "Finance Manager",
+                                onBack = { selectedFinanceModule = null }
+                            )
+                            V2ModulePlaceholder(
+                                title = financeModule.title,
+                                description = "This module will be implemented in its approved development phase.",
+                                icon = financeModule.icon
+                            )
+                        }
+                    }
+                }
                 selected == VaultV2Destination.HOUSEHOLD -> Column(Modifier.fillMaxSize()) {
                     VaultCompactHeader(
                         title = "Household",
@@ -301,6 +328,7 @@ private fun DashboardOverviewV2(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item { V2DashboardTile("Finance Manager", "Household finances", Icons.Outlined.AccountBalance) { onOpen(VaultV2Destination.FINANCE_MANAGER) } }
             item { V2DashboardTile("Passwords", "Personal and shared", Icons.Outlined.Key) { onOpen(VaultV2Destination.PASSWORDS) } }
             item { V2DashboardTile("Documents", "Your secure files", Icons.Outlined.Description) { onOpen(VaultV2Destination.DOCUMENTS) } }
             item { V2DashboardTile("Personal Info", "Important details", Icons.Outlined.Person) { onOpen(VaultV2Destination.PERSONAL_INFO) } }
