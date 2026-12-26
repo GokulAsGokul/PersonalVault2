@@ -10,7 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Cash
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -137,7 +137,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                             items(visible, key = { it.id }) { item ->
                                 Card(Modifier.fillMaxWidth().clickable { accountId = item.id; country = item.country; page = BcPage.DETAILS }, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(if (item.cash) Icons.Outlined.Cash else Icons.Outlined.AccountBalance, null, tint = MaterialTheme.colorScheme.primary)
+                                        Icon(if (item.cash) Icons.Outlined.AccountBalanceWallet else Icons.Outlined.AccountBalance, null, tint = MaterialTheme.colorScheme.primary)
                                         Spacer(Modifier.width(10.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(item.name, fontWeight = FontWeight.SemiBold)
