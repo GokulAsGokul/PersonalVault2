@@ -156,7 +156,12 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                 }
             }
             BcPage.ADD_BANK, BcPage.ADD_CASH -> {
-                BcAccountForm(country, page == BcPage.ADD_CASH, onCancel = { page = BcPage.OVERVIEW }) { newAccount ->
+                BcAccountForm(
+                    country = country,
+                    cash = page == BcPage.ADD_CASH,
+                    onCountryChange = { country = it },
+                    onCancel = { page = BcPage.OVERVIEW }
+                ) { newAccount ->
                     accounts.add(newAccount); accountId = newAccount.id; page = BcPage.DETAILS
                 }
             }
@@ -199,7 +204,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                 }
             }
             BcPage.ENTRY -> {
-                BcTransactionForm(country, onCountryChange = { country = it; accountId = null }, accounts = accounts.filter { it.country == country && it.status == BcStatus.ACTIVE }, initialId = accountId, error = error,
+                BcTransactionForm(country, onCountryChange = { country = it; accountId = null }, eligible = accounts.filter { it.country == country && it.status == BcStatus.ACTIVE }, initialId = accountId, error = error,
                     onCancel = { page = if (accountId == null) BcPage.OVERVIEW else BcPage.DETAILS },
                     onSave = { tx ->
                         val selected = accounts.firstOrNull { it.id == tx.accountId }
@@ -269,7 +274,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
 }
 
 @Composable
-private fun BcAccountForm(country: BcCountry, cash: Boolean, onCancel: () -> Unit, onSave: (BcAccount) -> Unit) {
+private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (BcCountry) -> Unit, onCancel: () -> Unit, onSave: (BcAccount) -> Unit) {
     var bank by remember { mutableStateOf("") }
     var holder by remember { mutableStateOf("") }
     var number by remember { mutableStateOf("") }
@@ -281,7 +286,19 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCancel: () -> Uni
     var typeMenu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            item {\n                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n                    BcCountry.values().forEach { selectedCountry ->\n                        FilterChip(country == selectedCountry, { onCountryChange(selectedCountry) }, label = { Text(selectedCountry.label) }, modifier = Modifier.weight(1f))\n                    }\n                }\n                Text("Currency: " + country.currency, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)\n            }
+            item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BcCountry.values().forEach { selectedCountry ->
+                        FilterChip(
+                            selected = country == selectedCountry,
+                            onClick = { onCountryChange(selectedCountry) },
+                            label = { Text(selectedCountry.label) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                Text("Currency: " + country.currency, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (cash) item { OutlinedTextField("Cash in Hand", {}, readOnly = true, label = { Text("Cash Account") }, modifier = Modifier.fillMaxWidth()) }
             else {
                 item { OutlinedTextField(bank, { bank = it }, label = { Text("Bank Name *") }, modifier = Modifier.fillMaxWidth()) }
