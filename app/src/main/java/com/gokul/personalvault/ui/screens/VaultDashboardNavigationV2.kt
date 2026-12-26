@@ -177,11 +177,34 @@ fun VaultDashboardNavigationV2(
                                 subtitle = "Finance Manager",
                                 onBack = { selectedFinanceModule = null }
                             )
-                            V2ModulePlaceholder(
-                                title = financeModule.title,
-                                description = "This module will be implemented in its approved development phase.",
-                                icon = financeModule.icon
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.background)
+                                    .padding(24.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(
+                                    imageVector = financeModule.icon,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(52.dp)
+                                )
+                                Spacer(Modifier.height(16.dp))
+                                Text(
+                                    text = financeModule.title,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = "This module will be implemented in its approved development phase.",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
                         }
                     }
                 }
