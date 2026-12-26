@@ -120,7 +120,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                             FilledTonalButton(onClick = { menu = true }, enabled = owner) { Icon(Icons.Outlined.Add, null); Text("Add") }
                             DropdownMenu(menu, { menu = false }) {
                                 DropdownMenuItem(text = { Text("Bank Account") }, onClick = { menu = false; page = BcPage.ADD_BANK })
-                                DropdownMenuItem(text = { Text("Cash Account") }, onClick = { menu = false; page = BcPage.ADD_CASH })
+                                DropdownMenuItem(text = { Text(if (accounts.any { it.country == country && it.cash }) "Cash in Hand (already added)" else "Cash Account") }, enabled = accounts.none { it.country == country && it.cash }, onClick = { menu = false; page = BcPage.ADD_CASH })
                             }
                         }
                     }
