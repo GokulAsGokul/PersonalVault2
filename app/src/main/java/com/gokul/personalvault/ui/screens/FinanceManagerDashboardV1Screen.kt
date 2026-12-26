@@ -19,7 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.CreditCard
-import androidx.compose.material.icons.outlined.Handshake
+import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.ShowChart
@@ -79,7 +79,7 @@ enum class FinanceManagerModule(
     CREDIT_CARDS("Credit Cards", "Outstanding & due dates", Icons.Outlined.CreditCard),
     FIXED_DEPOSITS("Fixed Deposits", "Deposits & maturity", Icons.Outlined.Savings),
     SHARE_MARKET("Share Market", "Portfolio & investments", Icons.Outlined.ShowChart),
-    LENDING_BORROWING("Lending & Borrowing", "Receivables & payables", Icons.Outlined.Handshake),
+    LENDING_BORROWING("Lending & Borrowing", "Receivables & payables", Icons.Outlined.People),
     TRANSFERS("Transfers", "Account movements", Icons.Outlined.SwapHoriz),
     INCOME_EXPENSE("Income & Expense", "Cash flow management", Icons.Outlined.ReceiptLong),
     REPORTS("Reports", "Financial summaries", Icons.Outlined.Assessment)
