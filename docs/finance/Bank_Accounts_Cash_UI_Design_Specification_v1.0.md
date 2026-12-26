@@ -194,7 +194,7 @@ Actions and rules:
 
 ## 15. Detailed-design points to resolve before live data rollout
 
-1. The approved cash-account label is only “Cash in Hand”, while the FRS allows multiple cash accounts per country. Confirm whether there is one cash account per country or whether multiple same-name cash records need a distinguishing detail.
+1. Resolved: exactly one Cash in Hand account per country. The UI prevents adding a second cash account for the same country.
 2. Confirm the final allowed payment-mode values against the already-approved Income & Expense FRS. The v1.2 bank/cash FRS states payment mode is mandatory but leaves transfer-specific modes for detailed design.
 3. Confirm whether account holder name, account number and bank details are encrypted at rest using the existing finance-data encryption pattern; implementation must not invent a parallel crypto scheme.
 4. Confirm the exact transaction category list/source of truth from the approved Income & Expense FRS.
@@ -220,3 +220,4 @@ Not yet implemented in this pass:
 - Automated tests and verified Android build.
 
 The next implementation phase must complete and test the secure persistence layer before this prototype is used with real data.
+\n\n## 17. Confirmed cash-account cardinality\n\nExactly one Cash in Hand account is permitted in India and exactly one in Oman. The same fixed label is used in both countries; the country identifier distinguishes the records. The add flow must prevent a duplicate for the selected country.\n
