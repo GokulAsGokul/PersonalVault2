@@ -88,58 +88,62 @@ fun FinanceManagerDashboardV1Screen(
                 subtitle = "Personal & Household Finance",
                 onBack = onBack
             )
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 100.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                CountrySelector(country) { country = it }
-                NetWorthCard(
-                    netWorth = netWorth,
-                    assets = if (isOman) "OMR 0.00" else uiState.totalAssets,
-                    liabilities = if (isOman) "OMR 0.00" else uiState.totalLiabilities,
-                    currency = if (isOman) "OMR" else "INR"
-                )
-                if (country == FinanceDashboardCountry.ALL) CountrySummarySection(uiState)
-                CashFlowSection(
-                    income = if (isOman) "OMR 0.00" else uiState.monthlyIncome,
-                    expenses = if (isOman) "OMR 0.00" else uiState.monthlyExpenses,
-                    savings = if (isOman) "OMR 0.00" else uiState.monthlyNetSavings
-                )
-                AssetsAndLiabilitiesCard(
-                    assets = if (isOman) emptyList() else uiState.assets,
-                    liabilities = if (isOman) emptyList() else uiState.liabilities
-                )
-                FinanceModulesSection(modules, onOpenModule)
-            }
-        }
-
-        Box(Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 20.dp)) {
-            DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                DropdownMenuItem(
-                    text = { Text("Add Income") },
-                    leadingIcon = { Icon(Icons.Outlined.TrendingUp, null) },
-                    onClick = { menuExpanded = false; onOpenModule(FinanceManagerModule.INCOME_EXPENSE) }
-                )
-                DropdownMenuItem(
-                    text = { Text("Add Expense") },
-                    leadingIcon = { Icon(Icons.Outlined.TrendingDown, null) },
-                    onClick = { menuExpanded = false; onOpenModule(FinanceManagerModule.INCOME_EXPENSE) }
-                )
-                if (country == FinanceDashboardCountry.INDIA) {
-                    DropdownMenuItem(
-                        text = { Text("Transfer") },
-                        leadingIcon = { Icon(Icons.Outlined.SwapHoriz, null) },
-                        onClick = { menuExpanded = false; onOpenModule(FinanceManagerModule.TRANSFERS) }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    CountrySelector(country) { country = it }
+                    NetWorthCard(
+                        netWorth = netWorth,
+                        assets = if (isOman) "OMR 0.00" else uiState.totalAssets,
+                        liabilities = if (isOman) "OMR 0.00" else uiState.totalLiabilities,
+                        currency = if (isOman) "OMR" else "INR"
                     )
+                    if (country == FinanceDashboardCountry.ALL) CountrySummarySection(uiState)
+                    CashFlowSection(
+                        income = if (isOman) "OMR 0.00" else uiState.monthlyIncome,
+                        expenses = if (isOman) "OMR 0.00" else uiState.monthlyExpenses,
+                        savings = if (isOman) "OMR 0.00" else uiState.monthlyNetSavings
+                    )
+                    AssetsAndLiabilitiesCard(
+                        assets = if (isOman) emptyList() else uiState.assets,
+                        liabilities = if (isOman) emptyList() else uiState.liabilities
+                    )
+                    FinanceModulesSection(modules, onOpenModule)
                 }
             }
-            FloatingActionButton(
-                onClick = { menuExpanded = true },
-                shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) { Icon(Icons.Outlined.Add, contentDescription = "Quick actions") }
+            Box(
+                Modifier.fillMaxWidth().height(72.dp).padding(end = 20.dp),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Add Income") },
+                        leadingIcon = { Icon(Icons.Outlined.TrendingUp, null) },
+                        onClick = { menuExpanded = false; onOpenModule(FinanceManagerModule.INCOME_EXPENSE) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Add Expense") },
+                        leadingIcon = { Icon(Icons.Outlined.TrendingDown, null) },
+                        onClick = { menuExpanded = false; onOpenModule(FinanceManagerModule.INCOME_EXPENSE) }
+                    )
+                    if (country == FinanceDashboardCountry.INDIA) {
+                        DropdownMenuItem(
+                            text = { Text("Transfer") },
+                            leadingIcon = { Icon(Icons.Outlined.SwapHoriz, null) },
+                            onClick = { menuExpanded = false; onOpenModule(FinanceManagerModule.TRANSFERS) }
+                        )
+                    }
+                }
+                FloatingActionButton(
+                    onClick = { menuExpanded = true },
+                    shape = CircleShape,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) { Icon(Icons.Outlined.Add, contentDescription = "Quick actions") }
+            }
         }
     }
 }
