@@ -200,3 +200,23 @@ Actions and rules:
 4. Confirm the exact transaction category list/source of truth from the approved Income & Expense FRS.
 
 These are not changes to the approved screen layouts; they are implementation/data-contract safeguards.
+
+
+## 16. Implementation status — initial UI integration
+
+The first implementation pass adds:
+- The approved UI specification to the repository.
+- A Bank Accounts & Cash Compose screen with country selection, account cards, add-bank/add-cash forms, account details, account status action, Income/Expense entry, separate live-in-form account-balance display, expense balance-after calculation, and history/detail navigation.
+- Finance Manager navigation from the Bank Accounts & Cash module tile to the new screen.
+
+**This pass is a UI/navigation prototype only.** Account and transaction state currently exists in Compose memory and is lost when the screen/process is recreated. It is not yet connected to Firestore, the vault encryption layer, the owner/household authorization repository, or atomic linked Income/Expense posting. Do not use it for real financial records.
+
+Not yet implemented in this pass:
+- Persistent Firestore data model, repository, transactions/batch posting and security rules.
+- Integration with the authoritative Income & Expense category store and linked ledger records.
+- Transaction edit/delete/restore UI and audit history.
+- Account deletion safeguards, search/sort, date filters, and full summary calculations.
+- Household read-only authorization enforcement at repository and Firestore-rule level.
+- Automated tests and verified Android build.
+
+The next implementation phase must complete and test the secure persistence layer before this prototype is used with real data.
