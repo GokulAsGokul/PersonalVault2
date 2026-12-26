@@ -38,8 +38,8 @@ private data class BcAccount(
     val cash: Boolean = false,
     val opening: Double,
     val openingDate: String,
-    var balance: Double = opening,
-    var status: BcStatus = BcStatus.ACTIVE
+    val balance: Double = opening,
+    val status: BcStatus = BcStatus.ACTIVE
 )
 private data class BcTransaction(
     val id: String = UUID.randomUUID().toString(),
@@ -135,7 +135,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                     } else {
                         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(visible, key = { it.id }) { item ->
-                                Card(Modifier.fillMaxWidth().clickable { accountId = item.id; page = BcPage.DETAILS }, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                                Card(Modifier.fillMaxWidth().clickable { accountId = item.id; country = item.country; page = BcPage.DETAILS }, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Icon(if (item.cash) Icons.Outlined.Cash else Icons.Outlined.AccountBalance, null, tint = MaterialTheme.colorScheme.primary)
                                         Spacer(Modifier.width(10.dp))
@@ -186,7 +186,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                             if (owner) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(
-                                        onClick = { account.status = if (account.status == BcStatus.ACTIVE) BcStatus.CLOSED else BcStatus.ACTIVE },
+                                        onClick = { val index = accounts.indexOfFirst { it.id == account.id }; if (index >= 0) accounts[index] = account.copy(status = if (account.status == BcStatus.ACTIVE) BcStatus.CLOSED else BcStatus.ACTIVE) },
                                         enabled = account.balance == 0.0 || account.status == BcStatus.CLOSED
                                     ) { Text(if (account.status == BcStatus.ACTIVE) "Close Account" else "Mark Active") }
                                     Button(onClick = { error = ""; page = BcPage.ENTRY }, enabled = account.status == BcStatus.ACTIVE) { Text("Add Transaction") }
@@ -208,7 +208,8 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                         else {
                             val before = selected.balance
                             val after = if (tx.type == BcType.INCOME) before + tx.amount else before - tx.amount
-                            selected.balance = after
+                            val accountIndex = accounts.indexOfFirst { it.id == selected.id }
+                            if (accountIndex >= 0) accounts[accountIndex] = selected.copy(balance = after)
                             transactions.add(tx.copy(before = before, after = after))
                             transactionId = tx.id; accountId = selected.id; page = BcPage.TX_DETAILS; error = ""
                         }
