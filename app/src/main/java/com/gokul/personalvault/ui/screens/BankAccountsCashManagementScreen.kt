@@ -73,7 +73,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
         (if (c == BcCountry.INDIA) "₹" else "ر.ع.") + "%,.2f".format(value)
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = 0.dp, end = 14.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = {
                 when (page) {
                     BcPage.OVERVIEW -> onBack()
@@ -103,7 +103,22 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                 Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         BcCountry.values().forEach { c ->
-                            FilterChip(country == c, { country = c }, label = { Text(c.label) }, modifier = Modifier.weight(1f))
+                            FilterChip(
+                                selected = country == c,
+                                onClick = { country = c },
+                                modifier = Modifier.weight(1f).height(30.dp),
+                                label = {
+                                    Row(
+                                        Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.Center,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(if (c == BcCountry.INDIA) "🇮🇳" else "🇴🇲")
+                                        Spacer(Modifier.width(5.dp))
+                                        Text(c.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+                                    }
+                                }
+                            )
                         }
                     }
                     val visible = accounts.filter { it.country == country }
@@ -111,13 +126,17 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                         Column(Modifier.padding(16.dp)) {
                             Text("Total balance · " + country.currency, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(format(visible.sumOf { it.balance }, country), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                            Text(visible.count { !it.cash }.toString() + " bank · " + visible.count { it.cash } + " cash accounts")
+                            Text(visible.count { !it.cash }.toString() + " Bank · " + visible.count { it.cash } + " Cash Accounts")
                         }
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("Accounts", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Box {
-                            FilledTonalButton(onClick = { menu = true }, enabled = owner) { Icon(Icons.Outlined.Add, null); Text("Add") }
+                            FilledTonalButton(
+                                onClick = { menu = true },
+                                enabled = owner,
+                                shape = RoundedCornerShape(12.dp)
+                            ) { Icon(Icons.Outlined.Add, null); Text("Add") }
                             DropdownMenu(menu, { menu = false }) {
                                 DropdownMenuItem(text = { Text("Bank Account") }, onClick = { menu = false; page = BcPage.ADD_BANK })
                                 DropdownMenuItem(text = { Text(if (accounts.any { it.country == country && it.cash }) "Cash in Hand (already added)" else "Cash Account") }, enabled = accounts.none { it.country == country && it.cash }, onClick = { menu = false; page = BcPage.ADD_CASH })
@@ -150,7 +169,11 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                             }
                         }
                     }
-                    OutlinedButton(onClick = { accountId = null; page = BcPage.HISTORY }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    OutlinedButton(
+                        onClick = { accountId = null; page = BcPage.HISTORY },
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
                         Icon(Icons.Outlined.History, null); Spacer(Modifier.width(8.dp)); Text("All Account Transactions")
                     }
                 }
