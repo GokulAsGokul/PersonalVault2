@@ -84,8 +84,9 @@ fun FinanceManagerDashboardV1Screen(
         Column(Modifier.fillMaxSize()) {
             VaultCompactHeader(
                 title = "Finance Manager",
-                subtitle = "Personal & Household Finance",
-                onBack = onBack
+                subtitle = null,
+                onBack = onBack,
+                titleIcon = Icons.Outlined.AccountBalance
             )
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
