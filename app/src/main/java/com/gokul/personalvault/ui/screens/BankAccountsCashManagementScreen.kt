@@ -1,6 +1,9 @@
 package com.gokul.personalvault.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -101,24 +104,32 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
         when (page) {
             BcPage.OVERVIEW -> {
                 Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).padding(top = 8.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
                         BcCountry.values().forEach { c ->
-                            FilterChip(
-                                selected = country == c,
-                                onClick = { country = c },
-                                modifier = Modifier.weight(1f).height(30.dp),
-                                label = {
-                                    Row(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.Center,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(if (c == BcCountry.INDIA) "🇮🇳" else "🇴🇲")
-                                        Spacer(Modifier.width(5.dp))
-                                        Text(c.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
-                                    }
-                                }
-                            )
+                            val selected = country == c
+                            Row(
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f) else androidx.compose.ui.graphics.Color.Transparent)
+                                    .clickable { country = c }
+                                    .padding(horizontal = 8.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(if (c == BcCountry.INDIA) "🇮🇳" else "🇴🇲")
+                                Spacer(Modifier.width(6.dp))
+                                Text(c.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+                            }
                         }
                     }
                     val visible = accounts.filter { it.country == country }
