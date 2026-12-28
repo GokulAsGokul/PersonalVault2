@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.gokul.personalvault.ui.components.VaultCompactHeader
 
 data class FinanceManagerDashboardUiState(
@@ -162,7 +161,7 @@ private fun CountrySelector(selected: FinanceDashboardCountry, onSelect: (Financ
                 label = {
                     Text(
                         label,
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Medium
                     )
                 }
