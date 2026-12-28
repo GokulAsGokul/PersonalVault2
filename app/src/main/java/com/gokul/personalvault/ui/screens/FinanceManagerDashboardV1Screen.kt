@@ -85,7 +85,7 @@ fun FinanceManagerDashboardV1Screen(
             VaultCompactHeader(
                 title = "Finance Manager",
                 subtitle = null,
-                onBack = onBack,
+                onBack = null,
                 titleIcon = Icons.Outlined.AccountBalance
             )
             Column(
