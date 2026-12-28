@@ -170,6 +170,12 @@ fun VaultDashboardNavigationV2(
                             },
                             onOpenModule = { selectedFinanceModule = it }
                         )
+                    } else if (financeModule == FinanceManagerModule.BANK_ACCOUNTS) {
+                        BankAccountsCashManagementScreen(
+                            onBack = { selectedFinanceModule = null },
+                            vaultId = vaultId,
+                            memberUid = memberUid
+                        )
                     } else {
                         Column(Modifier.fillMaxSize()) {
                             VaultCompactHeader(
