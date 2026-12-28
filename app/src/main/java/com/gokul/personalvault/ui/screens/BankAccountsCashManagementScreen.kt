@@ -307,6 +307,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (BcCountry) -> Unit, onCancel: () -> Unit, onSave: (BcAccount) -> Unit) {
     var bank by remember { mutableStateOf("") }
