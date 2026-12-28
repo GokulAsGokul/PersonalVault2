@@ -328,15 +328,31 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
         )
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
             item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                        .padding(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
                     BcCountry.values().forEach { selectedCountry ->
-                        FilterChip(
-                            selected = country == selectedCountry,
-                            onClick = { onCountryChange(selectedCountry) },
-                            label = { Text(selectedCountry.label) },
-                            modifier = Modifier.weight(1f).height(44.dp),
-                            shape = RoundedCornerShape(16.dp)
-                        )
+                        val selected = country == selectedCountry
+                        Row(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(13.dp))
+                                .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f) else androidx.compose.ui.graphics.Color.Transparent)
+                                .clickable { onCountryChange(selectedCountry) },
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(if (selectedCountry == BcCountry.INDIA) "🇮🇳" else "🇴🇲")
+                            Spacer(Modifier.width(6.dp))
+                            Text(selectedCountry.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+                        }
                     }
                 }
                 Text("Currency: " + country.currency, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -349,7 +365,15 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                 item { OutlinedTextField(branch, { branch = it }, label = { Text("Branch *") }, placeholder = { Text("Enter branch") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
                 item {
                     Box {
-                        OutlinedButton(onClick = { typeMenu = true }, modifier = Modifier.fillMaxWidth().height(56.dp), shape = fieldShape) { Text("Account Type: " + type) }
+                        OutlinedTextField(
+                            value = type,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Account Type") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeMenu) },
+                            shape = fieldShape,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { typeMenu = true }
+                        )
                         DropdownMenu(typeMenu, { typeMenu = false }) {
                             listOf("Savings", "Current", "Salary").forEach { choice -> DropdownMenuItem(text = { Text(choice) }, onClick = { type = choice; typeMenu = false }) }
                         }
@@ -361,7 +385,15 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
             if (error.isNotBlank()) item { Text(error, color = MaterialTheme.colorScheme.error) }
         }
         Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(46.dp), shape = RoundedCornerShape(24.dp)) { Text("Cancel") }
+            Button(
+                onClick = onCancel,
+                modifier = Modifier.weight(1f).height(46.dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            ) { Text("Cancel") }
             Button(onClick = {
                 val amount = opening.toDoubleOrNull()
                 error = when {
