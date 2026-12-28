@@ -318,8 +318,15 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
     var date by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     var typeMenu by remember { mutableStateOf(false) }
+    val fieldShape = RoundedCornerShape(16.dp)
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text(
+            if (cash) "Manage your cash balance" else "Securely manage your bank details",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp, bottom = 12.dp)
+        )
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BcCountry.values().forEach { selectedCountry ->
@@ -327,33 +334,34 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             selected = country == selectedCountry,
                             onClick = { onCountryChange(selectedCountry) },
                             label = { Text(selectedCountry.label) },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(16.dp)
                         )
                     }
                 }
                 Text("Currency: " + country.currency, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (cash) item { OutlinedTextField("Cash in Hand", {}, readOnly = true, label = { Text("Cash Account") }, modifier = Modifier.fillMaxWidth()) }
+            if (cash) item { OutlinedTextField("Cash in Hand", {}, readOnly = true, label = { Text("Cash Account") }, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
             else {
-                item { OutlinedTextField(bank, { bank = it }, label = { Text("Bank Name *") }, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(holder, { holder = it }, label = { Text("Account Holder Name (optional)") }, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(number, { number = it }, label = { Text("Account Number *") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(branch, { branch = it }, label = { Text("Branch *") }, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(bank, { bank = it }, label = { Text("Bank Name *") }, placeholder = { Text("Enter bank name") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
+                item { OutlinedTextField(holder, { holder = it }, label = { Text("Account Holder Name (optional)") }, placeholder = { Text("Enter account holder name") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
+                item { OutlinedTextField(number, { number = it }, label = { Text("Account Number *") }, placeholder = { Text("Enter account number") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
+                item { OutlinedTextField(branch, { branch = it }, label = { Text("Branch *") }, placeholder = { Text("Enter branch") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
                 item {
                     Box {
-                        OutlinedButton(onClick = { typeMenu = true }, modifier = Modifier.fillMaxWidth()) { Text("Account Type: " + type) }
+                        OutlinedButton(onClick = { typeMenu = true }, modifier = Modifier.fillMaxWidth().height(56.dp), shape = fieldShape) { Text("Account Type: " + type) }
                         DropdownMenu(typeMenu, { typeMenu = false }) {
                             listOf("Savings", "Current", "Salary").forEach { choice -> DropdownMenuItem(text = { Text(choice) }, onClick = { type = choice; typeMenu = false }) }
                         }
                     }
                 }
             }
-            item { OutlinedTextField(opening, { opening = it }, label = { Text("Opening Balance *") }, modifier = Modifier.fillMaxWidth()) }
-            item { OutlinedTextField(date, { date = it }, label = { Text("Opening Balance Date *") }, modifier = Modifier.fillMaxWidth()) }
+            item { OutlinedTextField(opening, { opening = it }, label = { Text("Opening Balance *") }, placeholder = { Text("Enter opening balance") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
+            item { OutlinedTextField(date, { date = it }, label = { Text("Opening Balance Date *") }, placeholder = { Text("DD/MM/YYYY") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
             if (error.isNotBlank()) item { Text(error, color = MaterialTheme.colorScheme.error) }
         }
-        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text("Cancel") }
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(46.dp), shape = RoundedCornerShape(24.dp)) { Text("Cancel") }
             Button(onClick = {
                 val amount = opening.toDoubleOrNull()
                 error = when {
@@ -365,7 +373,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     else -> ""
                 }
                 if (error.isBlank()) onSave(BcAccount(country = country, name = if (cash) "Cash in Hand" else bank.trim(), number = number.trim(), holder = holder.trim(), branch = branch.trim(), type = type, cash = cash, opening = amount!!, openingDate = date.trim()))
-            }, modifier = Modifier.weight(1f)) { Text("Save Account") }
+            }, modifier = Modifier.weight(1f).height(46.dp), shape = RoundedCornerShape(24.dp)) { Text("Save Account") }
         }
     }
 }
