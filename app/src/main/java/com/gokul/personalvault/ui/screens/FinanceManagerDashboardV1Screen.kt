@@ -157,7 +157,7 @@ private fun CountrySelector(selected: FinanceDashboardCountry, onSelect: (Financ
             FilterChip(
                 selected = selected == value,
                 onClick = { onSelect(value) },
-                modifier = Modifier.height(50.dp),
+                modifier = Modifier.height(44.dp),
                 label = {
                     Text(
                         label,
