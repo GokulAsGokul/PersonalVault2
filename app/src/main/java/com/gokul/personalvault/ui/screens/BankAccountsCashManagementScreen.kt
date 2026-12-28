@@ -339,6 +339,8 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
     val datePickerState = rememberDatePickerState(
         selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= todayUtcMillis
+            override fun isSelectableYear(year: Int): Boolean =
+                year <= Calendar.getInstance().get(Calendar.YEAR)
         }
     )
 
@@ -465,6 +467,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         shape = fieldShape,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                     )
+                    Box(Modifier.matchParentSize().clickable { showDatePicker = true })
                 }
             }
             if (error.isNotBlank()) item {
