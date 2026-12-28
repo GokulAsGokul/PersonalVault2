@@ -122,7 +122,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                         }
                     }
                     val visible = accounts.filter { it.country == country }
-                    Card(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                    Card(Modifier.fillMaxWidth().padding(top = 16.dp)) {
                         Column(Modifier.padding(16.dp)) {
                             Text("Total balance · " + country.currency, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(format(visible.sumOf { it.balance }, country), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
