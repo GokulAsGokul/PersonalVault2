@@ -100,7 +100,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
 
         when (page) {
             BcPage.OVERVIEW -> {
-                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).padding(top = 8.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         BcCountry.values().forEach { c ->
                             FilterChip(
