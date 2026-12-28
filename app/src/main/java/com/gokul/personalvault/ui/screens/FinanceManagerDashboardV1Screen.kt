@@ -148,7 +148,7 @@ fun FinanceManagerDashboardV1Screen(
 
 @Composable
 private fun CountrySelector(selected: FinanceDashboardCountry, onSelect: (FinanceDashboardCountry) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(
             FinanceDashboardCountry.ALL to "All Countries",
             FinanceDashboardCountry.INDIA to "🇮🇳 India",
@@ -157,7 +157,14 @@ private fun CountrySelector(selected: FinanceDashboardCountry, onSelect: (Financ
             FilterChip(
                 selected = selected == value,
                 onClick = { onSelect(value) },
-                label = { Text(label, style = MaterialTheme.typography.labelMedium) }
+                modifier = Modifier.height(44.dp),
+                label = {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             )
         }
     }
