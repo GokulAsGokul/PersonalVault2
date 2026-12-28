@@ -140,6 +140,15 @@ fun VaultDashboardNavigationV2(
                     label = { Text("Documents") }
                 )
                 NavigationBarItem(
+                    selected == VaultV2Destination.FINANCE_MANAGER,
+                    {
+                        selected = VaultV2Destination.FINANCE_MANAGER
+                        selectedFinanceModule = null
+                    },
+                    icon = { Icon(Icons.Outlined.AccountBalance, contentDescription = "Finance Manager") },
+                    label = { Text("Finance") }
+                )
+                NavigationBarItem(
                     selected == VaultV2Destination.SETTINGS,
                     { selected = VaultV2Destination.SETTINGS },
                     icon = { Icon(Icons.Outlined.Settings, contentDescription = "Settings") },
