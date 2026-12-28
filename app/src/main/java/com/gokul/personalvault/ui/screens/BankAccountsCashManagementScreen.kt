@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
@@ -24,7 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import java.util.UUID
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 private enum class BcPage { OVERVIEW, DETAILS, ADD_BANK, ADD_CASH, ENTRY, HISTORY, TX_DETAILS }
 private enum class BcCountry(val label: String, val currency: String) { INDIA("India", "INR"), OMAN("Oman", "OMR") }
@@ -35,7 +43,6 @@ private data class BcAccount(
     val country: BcCountry,
     val name: String,
     val number: String = "",
-    val holder: String = "",
     val branch: String = "",
     val type: String = "Savings",
     val cash: Boolean = false,
@@ -215,7 +222,6 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                             Text("Opening balance date: " + account.openingDate)
                             if (!account.cash) {
                                 Text("Branch: " + account.branch)
-                                if (account.holder.isNotBlank()) Text("Account holder: " + account.holder)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(if (reveal) account.number else "Account number: •••• " + account.number.takeLast(4), Modifier.weight(1f))
                                     IconButton(onClick = { reveal = !reveal }) { Icon(if (reveal) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, "Reveal or hide account number") }
@@ -311,7 +317,6 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
 @Composable
 private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (BcCountry) -> Unit, onCancel: () -> Unit, onSave: (BcAccount) -> Unit) {
     var bank by remember { mutableStateOf("") }
-    var holder by remember { mutableStateOf("") }
     var number by remember { mutableStateOf("") }
     var branch by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("Savings") }
@@ -319,15 +324,30 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
     var date by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     var typeMenu by remember { mutableStateOf(false) }
+    var showDatePicker by remember { mutableStateOf(false) }
+
     val fieldShape = RoundedCornerShape(16.dp)
+    val utc = TimeZone.getTimeZone("UTC")
+    val todayUtcMillis = remember {
+        Calendar.getInstance(utc).apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+    }
+    val datePickerState = rememberDatePickerState(
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= todayUtcMillis
+        }
+    )
+
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Text(
-            if (cash) "Manage your cash balance" else "Securely manage your bank details",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 2.dp, bottom = 12.dp)
-        )
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
+        LazyColumn(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(bottom = 12.dp)
+        ) {
             item {
                 Row(
                     Modifier
@@ -345,7 +365,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                 .weight(1f)
                                 .fillMaxHeight()
                                 .clip(RoundedCornerShape(13.dp))
-                                .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f) else androidx.compose.ui.graphics.Color.Transparent)
+                                .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f) else Color.Transparent)
                                 .clickable { onCountryChange(selectedCountry) },
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
@@ -356,57 +376,185 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         }
                     }
                 }
-                Text("Currency: " + country.currency, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (cash) item { OutlinedTextField("Cash in Hand", {}, readOnly = true, label = { Text("Cash Account") }, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
-            else {
-                item { OutlinedTextField(bank, { bank = it }, label = { Text("Bank Name *") }, placeholder = { Text("Enter bank name") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
-                item { OutlinedTextField(holder, { holder = it }, label = { Text("Account Holder Name (optional)") }, placeholder = { Text("Enter account holder name") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
-                item { OutlinedTextField(number, { number = it }, label = { Text("Account Number *") }, placeholder = { Text("Enter account number") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
-                item { OutlinedTextField(branch, { branch = it }, label = { Text("Branch *") }, placeholder = { Text("Enter branch") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
+            if (cash) {
                 item {
-                    Box {
+                    OutlinedTextField(
+                        value = "Cash in Hand",
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Cash Account") },
+                        shape = fieldShape,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    )
+                }
+            } else {
+                item {
+                    OutlinedTextField(
+                        value = bank,
+                        onValueChange = { bank = it },
+                        label = { Text("Bank Name *") },
+                        singleLine = true,
+                        shape = fieldShape,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    )
+                }
+                item {
+                    OutlinedTextField(
+                        value = number,
+                        onValueChange = { number = it },
+                        label = { Text("Account Number *") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        shape = fieldShape,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    )
+                }
+                item {
+                    OutlinedTextField(
+                        value = branch,
+                        onValueChange = { branch = it },
+                        label = { Text("Branch *") },
+                        singleLine = true,
+                        shape = fieldShape,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    )
+                }
+                item {
+                    Box(Modifier.fillMaxWidth()) {
                         OutlinedTextField(
                             value = type,
                             onValueChange = {},
                             readOnly = true,
                             label = { Text("Account Type") },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeMenu) },
+                            trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Select account type") },
                             shape = fieldShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { typeMenu = true }
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                         )
-                        DropdownMenu(typeMenu, { typeMenu = false }) {
-                            listOf("Savings", "Current", "Salary").forEach { choice -> DropdownMenuItem(text = { Text(choice) }, onClick = { type = choice; typeMenu = false }) }
+                        Box(Modifier.matchParentSize().clickable { typeMenu = true })
+                        DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
+                            listOf("Savings", "Current", "Salary").forEach { choice ->
+                                DropdownMenuItem(
+                                    text = { Text(choice) },
+                                    onClick = { type = choice; typeMenu = false }
+                                )
+                            }
                         }
                     }
                 }
             }
-            item { OutlinedTextField(opening, { opening = it }, label = { Text("Opening Balance *") }, placeholder = { Text("Enter opening balance") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
-            item { OutlinedTextField(date, { date = it }, label = { Text("Opening Balance Date *") }, placeholder = { Text("DD/MM/YYYY") }, singleLine = true, shape = fieldShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) }
-            if (error.isNotBlank()) item { Text(error, color = MaterialTheme.colorScheme.error) }
+            item {
+                OutlinedTextField(
+                    value = opening,
+                    onValueChange = { opening = it },
+                    label = { Text("Opening Balance *") },
+                    singleLine = true,
+                    shape = fieldShape,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                )
+            }
+            item {
+                Box(Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
+                    OutlinedTextField(
+                        value = date,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Opening Balance Date *") },
+                        trailingIcon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = "Choose opening balance date") },
+                        singleLine = true,
+                        shape = fieldShape,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    )
+                }
+            }
+            if (error.isNotBlank()) item {
+                Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+
+        Row(
+            Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Button(
                 onClick = onCancel,
-                modifier = Modifier.weight(1f).height(46.dp),
-                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier.weight(1f).height(54.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    containerColor = Color(0xFFD8B5E9),
+                    contentColor = Color(0xFF2A1935),
+                    disabledContainerColor = Color(0xFF4B3A53),
+                    disabledContentColor = Color(0xFFBDAFC4)
                 )
-            ) { Text("Cancel") }
-            Button(onClick = {
-                val amount = opening.toDoubleOrNull()
-                error = when {
-                    !cash && bank.isBlank() -> "Enter the bank name."
-                    !cash && number.isBlank() -> "Enter the account number."
-                    !cash && branch.isBlank() -> "Enter the branch."
-                    amount == null || amount < 0 -> "Enter a valid non-negative opening balance."
-                    date.isBlank() -> "Enter the opening balance date."
-                    else -> ""
-                }
-                if (error.isBlank()) onSave(BcAccount(country = country, name = if (cash) "Cash in Hand" else bank.trim(), number = number.trim(), holder = holder.trim(), branch = branch.trim(), type = type, cash = cash, opening = amount!!, openingDate = date.trim()))
-            }, modifier = Modifier.weight(1f).height(46.dp), shape = RoundedCornerShape(24.dp)) { Text("Save Account") }
+            ) {
+                Text("Cancel", fontWeight = FontWeight.Medium)
+            }
+            Button(
+                onClick = {
+                    val amount = opening.toDoubleOrNull()
+                    error = when {
+                        !cash && bank.isBlank() -> "Enter the bank name."
+                        !cash && number.isBlank() -> "Enter the account number."
+                        !cash && branch.isBlank() -> "Enter the branch."
+                        amount == null || amount < 0 -> "Enter a valid non-negative opening balance."
+                        date.isBlank() -> "Select the opening balance date."
+                        else -> ""
+                    }
+                    if (error.isBlank()) {
+                        onSave(
+                            BcAccount(
+                                country = country,
+                                name = if (cash) "Cash in Hand" else bank.trim(),
+                                number = number.trim(),
+                                branch = branch.trim(),
+                                type = type,
+                                cash = cash,
+                                opening = amount!!,
+                                openingDate = date
+                            )
+                        )
+                    }
+                },
+                modifier = Modifier.weight(1f).height(54.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF8D2BD0),
+                    contentColor = Color.White,
+                    disabledContainerColor = Color(0xFF4C285D),
+                    disabledContentColor = Color(0xFFC7B3D1)
+                )
+            ) {
+                Text("Save", fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { selectedMillis ->
+                            date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).apply {
+                                timeZone = utc
+                            }.format(Date(selectedMillis))
+                        }
+                        showDatePicker = false
+                    },
+                    enabled = datePickerState.selectedDateMillis != null
+                ) { Text("Select") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+            }
+        ) {
+            DatePicker(
+                state = datePickerState,
+                showModeToggle = false,
+                title = { Text("Opening Balance Date") }
+            )
         }
     }
 }
