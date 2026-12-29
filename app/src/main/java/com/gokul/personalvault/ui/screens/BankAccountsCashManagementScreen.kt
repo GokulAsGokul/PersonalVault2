@@ -725,8 +725,16 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         }
                     }
 
+                    val currentMonth = Calendar.getInstance(utc).apply { set(Calendar.DAY_OF_MONTH, 1) }
+                    val canMoveForward = displayedMonth.get(Calendar.YEAR) < currentMonth.get(Calendar.YEAR) ||
+                        (displayedMonth.get(Calendar.YEAR) == currentMonth.get(Calendar.YEAR) &&
+                            displayedMonth.get(Calendar.MONTH) < currentMonth.get(Calendar.MONTH))
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color(0xFF2C2037))
+                            .border(1.dp, Color(0xFF684982), RoundedCornerShape(18.dp))
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -737,7 +745,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                 }
                             },
                             contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier.size(42.dp),
+                            modifier = Modifier.size(40.dp),
                             colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFE2C5F8))
                         ) { Text("‹", style = MaterialTheme.typography.headlineMedium) }
 
@@ -748,10 +756,6 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             fontWeight = FontWeight.SemiBold
                         )
 
-                        val currentMonth = Calendar.getInstance(utc).apply { set(Calendar.DAY_OF_MONTH, 1) }
-                        val canMoveForward = displayedMonth.get(Calendar.YEAR) < currentMonth.get(Calendar.YEAR) ||
-                            (displayedMonth.get(Calendar.YEAR) == currentMonth.get(Calendar.YEAR) &&
-                                displayedMonth.get(Calendar.MONTH) < currentMonth.get(Calendar.MONTH))
                         TextButton(
                             onClick = {
                                 displayedMonth = (displayedMonth.clone() as Calendar).apply {
@@ -760,7 +764,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             },
                             enabled = canMoveForward,
                             contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier.size(42.dp),
+                            modifier = Modifier.size(40.dp),
                             colors = ButtonDefaults.textButtonColors(
                                 contentColor = Color(0xFFE2C5F8),
                                 disabledContentColor = Color(0xFF62566A)
@@ -790,8 +794,9 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     val month = displayedMonth.get(Calendar.MONTH)
                     val firstDay = (displayedMonth.get(Calendar.DAY_OF_WEEK) + 5) % 7
                     val daysInMonth = displayedMonth.getActualMaximum(Calendar.DAY_OF_MONTH)
+                    val weekCount = (firstDay + daysInMonth + 6) / 7
                     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
-                        repeat(6) { week ->
+                        repeat(weekCount) { week ->
                             Row(Modifier.fillMaxWidth()) {
                                 repeat(7) { dayColumn ->
                                     val dayNumber = week * 7 + dayColumn - firstDay + 1
