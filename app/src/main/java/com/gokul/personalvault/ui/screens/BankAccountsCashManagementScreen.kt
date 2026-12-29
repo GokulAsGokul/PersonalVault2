@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -490,11 +491,11 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                 bank = it.take(25)
                                 if (bank.isNotBlank()) bankError = ""
                             },
-                            label = { Text("Bank Name") },
+                            label = { Text("Bank Name *") },
                             singleLine = true,
                             isError = bankError.isNotEmpty(),
                             supportingText = { Text("${bank.length}/25") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = fieldShape,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
@@ -510,7 +511,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                 number = it.filter(Char::isDigit).take(25)
                                 if (number.isNotBlank()) numberError = ""
                             },
-                            label = { Text("Account Number") },
+                            label = { Text("Account Number *") },
                             singleLine = true,
                             isError = numberError.isNotEmpty(),
                             visualTransformation = PasswordVisualTransformation(),
@@ -531,11 +532,11 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                 branch = it.take(25)
                                 if (branch.isNotBlank()) branchError = ""
                             },
-                            label = { Text("Branch") },
+                            label = { Text("Branch *") },
                             singleLine = true,
                             isError = branchError.isNotEmpty(),
                             supportingText = { Text("${branch.length}/25") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = fieldShape,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
@@ -549,7 +550,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             value = type,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Account Type") },
+                            label = { Text("Account Type *") },
                             trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Select account type") },
                             shape = fieldShape,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
@@ -595,7 +596,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             if (valid) opening = filtered
                             if (opening.isNotBlank()) openingError = ""
                         },
-                        label = { Text("Opening Balance") },
+                        label = { Text("Opening Balance *") },
                         singleLine = true,
                         isError = openingError.isNotEmpty(),
                         supportingText = { Text("${opening.length}/${9 + decimalPlaces + 1}") },
@@ -617,7 +618,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             value = date,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Opening Balance Date") },
+                            label = { Text("Opening Balance Date *") },
                             trailingIcon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = "Choose opening balance date") },
                             singleLine = true,
                             isError = dateError.isNotEmpty(),
