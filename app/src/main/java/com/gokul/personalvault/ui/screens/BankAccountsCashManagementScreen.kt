@@ -508,7 +508,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     }
                 }
                 item {
-                    Box(Modifier.fillMaxWidth()) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
                         OutlinedTextField(
                             value = type,
                             onValueChange = {},
@@ -525,7 +525,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         DropdownMenu(
                             expanded = typeMenu,
                             onDismissRequest = { typeMenu = false },
-                            modifier = Modifier.fillMaxWidth(0.90f)
+                            modifier = Modifier.width(maxWidth)
                         ) {
                             listOf("Savings", "Current", "Salary").forEach { choice ->
                                 DropdownMenuItem(
