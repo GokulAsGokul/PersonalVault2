@@ -1,5 +1,15 @@
 package com.gokul.personalvault.ui.screens
 
+import androidx.compose.ui.platform.LocalContext
+
+import android.os.Vibrator
+
+import android.os.VibrationEffect
+
+import android.os.Build
+
+import android.content.Context
+
 import androidx.compose.foundation.BorderStroke
 import kotlinx.coroutines.launch
 import androidx.compose.ui.text.style.TextAlign
@@ -339,7 +349,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
 
     val fieldShape = RoundedCornerShape(16.dp)
     val focusManager = LocalFocusManager.current
-    val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val bankShake = remember { Animatable(0f) }
     val numberShake = remember { Animatable(0f) }
@@ -388,7 +398,15 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
         if (bankError.isNotEmpty() || numberError.isNotEmpty() || branchError.isNotEmpty() ||
             openingError.isNotEmpty() || dateError.isNotEmpty()
         ) {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            if (vibrator?.hasVibrator() == true) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(90L, VibrationEffect.DEFAULT_AMPLITUDE))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator.vibrate(90L)
+                }
+            }
             if (bankError.isNotEmpty()) scope.launch { shake(bankShake) }
             if (numberError.isNotEmpty()) scope.launch { shake(numberShake) }
             if (branchError.isNotEmpty()) scope.launch { shake(branchShake) }
@@ -470,6 +488,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             label = { Text("Bank Name") },
                             singleLine = true,
                             isError = bankError.isNotEmpty(),
+                            supportingText = { Text("${bank.length}/25") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = fieldShape,
@@ -483,15 +502,16 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         OutlinedTextField(
                             value = number,
                             onValueChange = {
-                                number = it.take(25)
+                                number = it.filter(Char::isDigit).take(25)
                                 if (number.isNotBlank()) numberError = ""
                             },
                             label = { Text("Account Number") },
                             singleLine = true,
                             isError = numberError.isNotEmpty(),
                             visualTransformation = PasswordVisualTransformation(),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                            supportingText = { Text("${number.length}/25") },
                             shape = fieldShape,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                         )
@@ -509,6 +529,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             label = { Text("Branch") },
                             singleLine = true,
                             isError = branchError.isNotEmpty(),
+                            supportingText = { Text("${branch.length}/25") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = fieldShape,
@@ -526,9 +547,11 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             label = { Text("Account Type") },
                             trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Select account type") },
                             shape = fieldShape,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp)
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        )
+                        Box(
+                            Modifier
+                                .matchParentSize()
                                 .clip(fieldShape)
                                 .clickable { typeMenu = true }
                         )
@@ -540,7 +563,10 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             listOf("Savings", "Current", "Salary").forEach { choice ->
                                 DropdownMenuItem(
                                     text = { Text(choice, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
-                                    onClick = { type = choice; typeMenu = false },
+                                    onClick = {
+                                        type = choice
+                                        typeMenu = false
+                                    },
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
@@ -564,6 +590,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         label = { Text("Opening Balance") },
                         singleLine = true,
                         isError = openingError.isNotEmpty(),
+                        supportingText = { Text("${opening.length}/${9 + decimalPlaces + 1}") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(onSend = {
                             focusManager.clearFocus()
