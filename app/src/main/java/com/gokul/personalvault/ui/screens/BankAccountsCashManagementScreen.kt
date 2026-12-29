@@ -310,7 +310,17 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                                 Text("Payment mode: " + transaction.mode)
                                 Text("Balance before: " + format(transaction.before, linked?.country ?: country))
                                 Text("Balance after: " + format(transaction.after, linked?.country ?: country))
-                                if (transaction.not@OptIn(ExperimentalMaterial3Api::class)
+                                if (transaction.notes.isNotBlank()) Text("Notes: " + transaction.notes)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (BcCountry) -> Unit, onCancel: () -> Unit, onSave: (BcAccount) -> Unit) {
     var bank by remember { mutableStateOf("") }
