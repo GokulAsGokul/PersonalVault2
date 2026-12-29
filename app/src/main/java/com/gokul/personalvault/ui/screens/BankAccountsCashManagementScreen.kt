@@ -659,27 +659,6 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
         }
     }
 }
-{
-                                timeZone = utc
-                            }.format(Date(selectedMillis))
-                        }
-                        showDatePicker = false
-                    },
-                    enabled = datePickerState.selectedDateMillis != null
-                ) { Text("Select") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
-            }
-        ) {
-            DatePicker(
-                state = datePickerState,
-                showModeToggle = false,
-                title = { Text("Opening Balance Date") }
-            )
-        }
-    }
-}
 
 @Composable
 private fun BcTransactionForm(country: BcCountry, onCountryChange: (BcCountry) -> Unit, eligible: List<BcAccount>, initialId: String?, error: String, onCancel: () -> Unit, onSave: (BcTransaction) -> Unit) {
