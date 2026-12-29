@@ -603,7 +603,6 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = {
                             focusManager.clearFocus()
-                            validateAndSave()
                         }),
                         shape = fieldShape,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
