@@ -26,6 +26,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
@@ -367,13 +372,16 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
     }
-    val datePickerState = rememberDatePickerState(
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= todayUtcMillis
-            override fun isSelectableYear(year: Int): Boolean =
-                year <= Calendar.getInstance().get(Calendar.YEAR)
-        }
-    )
+    var selectedDateMillis by remember { mutableStateOf<Long?>(null) }
+    var displayedMonth by remember {
+        mutableStateOf(Calendar.getInstance(utc).apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        })
+    }
 
     suspend fun shake(field: Animatable<Float, AnimationVector1D>) {
         repeat(2) {
@@ -666,32 +674,218 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
     }
 
     if (showDatePicker) {
-        DatePickerDialog(
+        Dialog(
             onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let { selectedMillis ->
-                            date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).apply {
-                                timeZone = utc
-                            }.format(Date(selectedMillis))
-                            dateError = ""
-                        }
-                        showDatePicker = false
-                    },
-                    enabled = datePickerState.selectedDateMillis != null
-                ) { Text("Select") }
-            },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
-            }
+            properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
-            DatePicker(
-                state = datePickerState,
-                modifier = Modifier.heightIn(max = 500.dp),
-                showModeToggle = false,
-                title = null,
-                headline = null
-            )
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 440.dp),
+                shape = RoundedCornerShape(26.dp),
+                color = Color(0xFF1B1423),
+                border = BorderStroke(1.dp, Color(0xFF76509A)),
+                tonalElevation = 8.dp
+            ) {
+                Column {
+                    Box(
+                        Modifier.fillMaxWidth().height(76.dp)
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(Color(0xFF332044), Color(0xFF70409A), Color(0xFF38204F))
+                                )
+                            )
+                    ) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            val wave = Path().apply {
+                                moveTo(0f, size.height * 0.68f)
+                                cubicTo(size.width * 0.25f, size.height * 0.95f, size.width * 0.48f, size.height * 0.52f, size.width * 0.68f, size.height * 0.70f)
+                                cubicTo(size.width * 0.84f, size.height * 0.86f, size.width * 0.93f, size.height * 0.40f, size.width, size.height * 0.34f)
+                                lineTo(size.width, size.height)
+                                lineTo(0f, size.height)
+                                close()
+                            }
+                            drawPath(wave, Color(0xFF24172F).copy(alpha = 0.55f))
+                        }
+                        Row(
+                            Modifier.fillMaxSize().padding(horizontal = 20.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                Icons.Outlined.CalendarMonth,
+                                contentDescription = null,
+                                tint = Color(0xFFE8C8FF),
+                                modifier = Modifier.size(28.dp)
+                            )
+                            Text(
+                                "Select Date",
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        TextButton(
+                            onClick = {
+                                displayedMonth = (displayedMonth.clone() as Calendar).apply {
+                                    add(Calendar.MONTH, -1)
+                                }
+                            },
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier.size(42.dp),
+                            colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFE2C5F8))
+                        ) { Text("‹", style = MaterialTheme.typography.headlineMedium) }
+
+                        Text(
+                            SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(displayedMonth.time),
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        val currentMonth = Calendar.getInstance(utc).apply { set(Calendar.DAY_OF_MONTH, 1) }
+                        val canMoveForward = displayedMonth.get(Calendar.YEAR) < currentMonth.get(Calendar.YEAR) ||
+                            (displayedMonth.get(Calendar.YEAR) == currentMonth.get(Calendar.YEAR) &&
+                                displayedMonth.get(Calendar.MONTH) < currentMonth.get(Calendar.MONTH))
+                        TextButton(
+                            onClick = {
+                                displayedMonth = (displayedMonth.clone() as Calendar).apply {
+                                    add(Calendar.MONTH, 1)
+                                }
+                            },
+                            enabled = canMoveForward,
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier.size(42.dp),
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = Color(0xFFE2C5F8),
+                                disabledContentColor = Color(0xFF62566A)
+                            )
+                        ) { Text("›", style = MaterialTheme.typography.headlineMedium) }
+                    }
+
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color(0xFF342342))
+                            .padding(vertical = 9.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").forEach { day ->
+                            Text(
+                                day,
+                                color = if (day == "Sat" || day == "Sun") Color(0xFFD7A5F5) else Color(0xFFE9DDF1),
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.weight(1f),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+
+                    val year = displayedMonth.get(Calendar.YEAR)
+                    val month = displayedMonth.get(Calendar.MONTH)
+                    val firstDay = (displayedMonth.get(Calendar.DAY_OF_WEEK) + 5) % 7
+                    val daysInMonth = displayedMonth.getActualMaximum(Calendar.DAY_OF_MONTH)
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
+                        repeat(6) { week ->
+                            Row(Modifier.fillMaxWidth()) {
+                                repeat(7) { dayColumn ->
+                                    val dayNumber = week * 7 + dayColumn - firstDay + 1
+                                    val validDay = dayNumber in 1..daysInMonth
+                                    val dayMillis = if (validDay) {
+                                        Calendar.getInstance(utc).apply {
+                                            set(Calendar.YEAR, year)
+                                            set(Calendar.MONTH, month)
+                                            set(Calendar.DAY_OF_MONTH, dayNumber)
+                                            set(Calendar.HOUR_OF_DAY, 0)
+                                            set(Calendar.MINUTE, 0)
+                                            set(Calendar.SECOND, 0)
+                                            set(Calendar.MILLISECOND, 0)
+                                        }.timeInMillis
+                                    } else null
+                                    val isFuture = dayMillis == null || dayMillis > todayUtcMillis
+                                    val isSelected = dayMillis != null && dayMillis == selectedDateMillis
+                                    Box(
+                                        Modifier.weight(1f).aspectRatio(1f).padding(2.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(if (isSelected) Color(0xFF9A3FE0) else Color.Transparent)
+                                            .then(
+                                                if (validDay && !isFuture) Modifier.clickable {
+                                                    selectedDateMillis = dayMillis
+                                                } else Modifier
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (validDay) {
+                                            Text(
+                                                dayNumber.toString(),
+                                                color = when {
+                                                    isSelected -> Color.White
+                                                    isFuture -> Color(0xFF62586C)
+                                                    else -> Color(0xFFF2EAF7)
+                                                },
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Box(Modifier.fillMaxWidth().height(48.dp)) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            val wave = Path().apply {
+                                moveTo(0f, size.height * 0.48f)
+                                cubicTo(size.width * 0.22f, size.height * 0.05f, size.width * 0.36f, size.height * 1.05f, size.width * 0.60f, size.height * 0.52f)
+                                cubicTo(size.width * 0.78f, size.height * 0.10f, size.width * 0.90f, size.height * 0.85f, size.width, size.height * 0.36f)
+                                lineTo(size.width, size.height)
+                                lineTo(0f, size.height)
+                                close()
+                            }
+                            drawPath(wave, Color(0xFF39224F).copy(alpha = 0.75f))
+                        }
+                    }
+
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 16.dp),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedButton(
+                            onClick = { showDatePicker = false },
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, Color(0xFFB56CEB)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFE7C8FA))
+                        ) { Text("Cancel") }
+                        Spacer(Modifier.width(12.dp))
+                        Button(
+                            onClick = {
+                                selectedDateMillis?.let { selectedMillis ->
+                                    date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).apply {
+                                        timeZone = utc
+                                    }.format(Date(selectedMillis))
+                                    dateError = ""
+                                }
+                                showDatePicker = false
+                            },
+                            enabled = selectedDateMillis != null,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF9838D8),
+                                contentColor = Color.White,
+                                disabledContainerColor = Color(0xFF4B3A53),
+                                disabledContentColor = Color(0xFF887A91)
+                            )
+                        ) { Text("Select", fontWeight = FontWeight.SemiBold) }
+                    }
+                }
+            }
         }
     }
 }
