@@ -1,6 +1,19 @@
 package com.gokul.personalvault.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import kotlinx.coroutines.launch
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
@@ -297,23 +310,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                                 Text("Payment mode: " + transaction.mode)
                                 Text("Balance before: " + format(transaction.before, linked?.country ?: country))
                                 Text("Balance after: " + format(transaction.after, linked?.country ?: country))
-                                if (transaction.notes.isNotBlank()) Text("Notes: " + transaction.notes)
-                            }
-                        }
-                        Text(
-                            if (linked?.status == BcStatus.CLOSED) "Historical view only. Closed-account transactions cannot be edited or deleted."
-                            else "Persistent edit/delete actions will be connected with the secured transaction repository.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
+                                if (transaction.not@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (BcCountry) -> Unit, onCancel: () -> Unit, onSave: (BcAccount) -> Unit) {
     var bank by remember { mutableStateOf("") }
@@ -322,11 +319,24 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
     var type by remember { mutableStateOf("Savings") }
     var opening by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf("") }
+    var bankError by remember { mutableStateOf("") }
+    var numberError by remember { mutableStateOf("") }
+    var branchError by remember { mutableStateOf("") }
+    var openingError by remember { mutableStateOf("") }
+    var dateError by remember { mutableStateOf("") }
     var typeMenu by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
 
     val fieldShape = RoundedCornerShape(16.dp)
+    val focusManager = LocalFocusManager.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val bankShake = remember { Animatable(0f) }
+    val numberShake = remember { Animatable(0f) }
+    val branchShake = remember { Animatable(0f) }
+    val openingShake = remember { Animatable(0f) }
+    val dateShake = remember { Animatable(0f) }
+    val decimalPlaces = if (country == BcCountry.OMAN) 3 else 2
     val utc = TimeZone.getTimeZone("UTC")
     val todayUtcMillis = remember {
         Calendar.getInstance(utc).apply {
@@ -343,6 +353,54 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                 year <= Calendar.getInstance().get(Calendar.YEAR)
         }
     )
+
+    suspend fun shake(field: Animatable<Float, AnimationVector1D>) {
+        repeat(2) {
+            field.animateTo(8f, tween(35))
+            field.animateTo(-8f, tween(35))
+        }
+        field.animateTo(0f, tween(35))
+    }
+
+    fun validateAndSave() {
+        bankError = if (!cash && bank.isBlank()) "Bank name is required." else ""
+        numberError = if (!cash && number.isBlank()) "Account number is required." else ""
+        branchError = if (!cash && branch.isBlank()) "Branch is required." else ""
+        val amountRegex = Regex("^\\d{1,9}(\\.\\d{1,$decimalPlaces})?$")
+        openingError = when {
+            opening.isBlank() -> "Opening balance is required."
+            !amountRegex.matches(opening) -> "Enter up to 9 digits and $decimalPlaces decimal places."
+            opening.toDoubleOrNull() == null -> "Enter a valid opening balance."
+            else -> ""
+        }
+        dateError = if (date.isBlank()) "Opening balance date is required." else ""
+
+        if (bankError.isNotEmpty() || numberError.isNotEmpty() || branchError.isNotEmpty() ||
+            openingError.isNotEmpty() || dateError.isNotEmpty()
+        ) {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (bankError.isNotEmpty()) scope.launch { shake(bankShake) }
+            if (numberError.isNotEmpty()) scope.launch { shake(numberShake) }
+            if (branchError.isNotEmpty()) scope.launch { shake(branchShake) }
+            if (openingError.isNotEmpty()) scope.launch { shake(openingShake) }
+            if (dateError.isNotEmpty()) scope.launch { shake(dateShake) }
+            return
+        }
+
+        val amount = opening.toDouble()
+        onSave(
+            BcAccount(
+                country = country,
+                name = if (cash) "Cash in Hand" else bank.trim(),
+                number = number.trim(),
+                branch = branch.trim(),
+                type = type,
+                cash = cash,
+                opening = amount,
+                openingDate = date
+            )
+        )
+    }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         LazyColumn(
@@ -392,35 +450,62 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                 }
             } else {
                 item {
-                    OutlinedTextField(
-                        value = bank,
-                        onValueChange = { bank = it },
-                        label = { Text("Bank Name *") },
-                        singleLine = true,
-                        shape = fieldShape,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    )
+                    Column(Modifier.offset(x = bankShake.value.dp)) {
+                        OutlinedTextField(
+                            value = bank,
+                            onValueChange = {
+                                bank = it.take(25)
+                                if (bank.isNotBlank()) bankError = ""
+                            },
+                            label = { Text("Bank Name") },
+                            singleLine = true,
+                            isError = bankError.isNotEmpty(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                            shape = fieldShape,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        )
+                        if (bankError.isNotEmpty()) Text(bankError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
+                    }
                 }
                 item {
-                    OutlinedTextField(
-                        value = number,
-                        onValueChange = { number = it },
-                        label = { Text("Account Number *") },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        shape = fieldShape,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    )
+                    Column(Modifier.offset(x = numberShake.value.dp)) {
+                        OutlinedTextField(
+                            value = number,
+                            onValueChange = {
+                                number = it.take(25)
+                                if (number.isNotBlank()) numberError = ""
+                            },
+                            label = { Text("Account Number") },
+                            singleLine = true,
+                            isError = numberError.isNotEmpty(),
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                            shape = fieldShape,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        )
+                        if (numberError.isNotEmpty()) Text(numberError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
+                    }
                 }
                 item {
-                    OutlinedTextField(
-                        value = branch,
-                        onValueChange = { branch = it },
-                        label = { Text("Branch *") },
-                        singleLine = true,
-                        shape = fieldShape,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    )
+                    Column(Modifier.offset(x = branchShake.value.dp)) {
+                        OutlinedTextField(
+                            value = branch,
+                            onValueChange = {
+                                branch = it.take(25)
+                                if (branch.isNotBlank()) branchError = ""
+                            },
+                            label = { Text("Branch") },
+                            singleLine = true,
+                            isError = branchError.isNotEmpty(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                            shape = fieldShape,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        )
+                        if (branchError.isNotEmpty()) Text(branchError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
+                    }
                 }
                 item {
                     Box(Modifier.fillMaxWidth()) {
@@ -431,14 +516,22 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             label = { Text("Account Type") },
                             trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Select account type") },
                             shape = fieldShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .clip(fieldShape)
+                                .clickable { typeMenu = true }
                         )
-                        Box(Modifier.matchParentSize().clickable { typeMenu = true })
-                        DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
+                        DropdownMenu(
+                            expanded = typeMenu,
+                            onDismissRequest = { typeMenu = false },
+                            modifier = Modifier.fillMaxWidth(0.90f)
+                        ) {
                             listOf("Savings", "Current", "Salary").forEach { choice ->
                                 DropdownMenuItem(
-                                    text = { Text(choice) },
-                                    onClick = { type = choice; typeMenu = false }
+                                    text = { Text(choice, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
+                                    onClick = { type = choice; typeMenu = false },
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
                         }
@@ -446,32 +539,50 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                 }
             }
             item {
-                OutlinedTextField(
-                    value = opening,
-                    onValueChange = { opening = it },
-                    label = { Text("Opening Balance *") },
-                    singleLine = true,
-                    shape = fieldShape,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                )
-            }
-            item {
-                Box(Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
+                Column(Modifier.offset(x = openingShake.value.dp)) {
                     OutlinedTextField(
-                        value = date,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Opening Balance Date *") },
-                        trailingIcon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = "Choose opening balance date") },
+                        value = opening,
+                        onValueChange = { input ->
+                            val filtered = input.filter { it.isDigit() || it == '.' }
+                            val hasSingleDot = filtered.count { it == '.' } <= 1
+                            val parts = filtered.split('.')
+                            val valid = hasSingleDot && parts[0].length <= 9 &&
+                                (parts.size == 1 || parts[1].length <= decimalPlaces)
+                            if (valid) opening = filtered
+                            if (opening.isNotBlank()) openingError = ""
+                        },
+                        label = { Text("Opening Balance") },
                         singleLine = true,
+                        isError = openingError.isNotEmpty(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Send),
+                        keyboardActions = KeyboardActions(onSend = {
+                            focusManager.clearFocus()
+                            validateAndSave()
+                        }),
                         shape = fieldShape,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                     )
-                    Box(Modifier.matchParentSize().clickable { showDatePicker = true })
+                    if (openingError.isNotEmpty()) Text(openingError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
                 }
             }
-            if (error.isNotBlank()) item {
-                Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            item {
+                Column(Modifier.offset(x = dateShake.value.dp)) {
+                    Box(Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = date,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Opening Balance Date") },
+                            trailingIcon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = "Choose opening balance date") },
+                            singleLine = true,
+                            isError = dateError.isNotEmpty(),
+                            shape = fieldShape,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        )
+                        Box(Modifier.matchParentSize().clip(fieldShape).clickable { showDatePicker = true })
+                    }
+                    if (dateError.isNotEmpty()) Text(dateError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
+                }
             }
         }
 
@@ -490,34 +601,11 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     disabledContainerColor = Color(0xFF4B3A53),
                     disabledContentColor = Color(0xFFBDAFC4)
                 )
-            ) {
-                Text("Cancel", fontWeight = FontWeight.Medium)
-            }
+            ) { Text("Cancel", fontWeight = FontWeight.Medium) }
             Button(
                 onClick = {
-                    val amount = opening.toDoubleOrNull()
-                    error = when {
-                        !cash && bank.isBlank() -> "Enter the bank name."
-                        !cash && number.isBlank() -> "Enter the account number."
-                        !cash && branch.isBlank() -> "Enter the branch."
-                        amount == null || amount < 0 -> "Enter a valid non-negative opening balance."
-                        date.isBlank() -> "Select the opening balance date."
-                        else -> ""
-                    }
-                    if (error.isBlank()) {
-                        onSave(
-                            BcAccount(
-                                country = country,
-                                name = if (cash) "Cash in Hand" else bank.trim(),
-                                number = number.trim(),
-                                branch = branch.trim(),
-                                type = type,
-                                cash = cash,
-                                opening = amount!!,
-                                openingDate = date
-                            )
-                        )
-                    }
+                    focusManager.clearFocus()
+                    validateAndSave()
                 },
                 modifier = Modifier.weight(1f).height(54.dp),
                 shape = RoundedCornerShape(18.dp),
@@ -527,9 +615,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     disabledContainerColor = Color(0xFF4C285D),
                     disabledContentColor = Color(0xFFC7B3D1)
                 )
-            ) {
-                Text("Save", fontWeight = FontWeight.Bold)
-            }
+            ) { Text("Save", fontWeight = FontWeight.Bold) }
         }
     }
 
@@ -541,6 +627,29 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     onClick = {
                         datePickerState.selectedDateMillis?.let { selectedMillis ->
                             date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).apply {
+                                timeZone = utc
+                            }.format(Date(selectedMillis))
+                            dateError = ""
+                        }
+                        showDatePicker = false
+                    },
+                    enabled = datePickerState.selectedDateMillis != null
+                ) { Text("Select") }
+            },
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+            }
+        ) {
+            DatePicker(
+                state = datePickerState,
+                modifier = Modifier.heightIn(max = 500.dp),
+                showModeToggle = false,
+                title = null,
+                headline = null
+            )
+        }
+    }
+}
+{
                                 timeZone = utc
                             }.format(Date(selectedMillis))
                         }
