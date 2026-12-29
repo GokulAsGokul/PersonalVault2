@@ -430,6 +430,11 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
         )
     }
 
+    val openingAmountValid = Regex("^\\d{1,9}(\\.\\d{1,$decimalPlaces})?$").matches(opening) &&
+        opening.toDoubleOrNull() != null
+    val canSave = openingAmountValid && date.isNotBlank() &&
+        (cash || (bank.isNotBlank() && number.isNotBlank() && branch.isNotBlank()))
+
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         LazyColumn(
             Modifier.weight(1f),
@@ -547,11 +552,16 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             label = { Text("Account Type") },
                             trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Select account type") },
                             shape = fieldShape,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp)
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        )
+                        Box(
+                            Modifier
+                                .matchParentSize()
                                 .clip(fieldShape)
-                                .clickable { typeMenu = true }
+                                .clickable(
+                                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                    indication = null
+                                ) { typeMenu = true }
                         )
                         DropdownMenu(
                             expanded = typeMenu,
@@ -589,8 +599,8 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         singleLine = true,
                         isError = openingError.isNotEmpty(),
                         supportingText = { Text("${opening.length}/${9 + decimalPlaces + 1}") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = {
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = {
                             focusManager.clearFocus()
                             validateAndSave()
                         }),
@@ -642,6 +652,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     focusManager.clearFocus()
                     validateAndSave()
                 },
+                enabled = canSave,
                 modifier = Modifier.weight(1f).height(54.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
