@@ -907,20 +907,6 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         }
                     }
 
-                    Box(Modifier.fillMaxWidth().height(30.dp)) {
-                        Canvas(Modifier.fillMaxSize()) {
-                            val wave = Path().apply {
-                                moveTo(0f, size.height * 0.48f)
-                                cubicTo(size.width * 0.22f, size.height * 0.05f, size.width * 0.36f, size.height * 1.05f, size.width * 0.60f, size.height * 0.52f)
-                                cubicTo(size.width * 0.78f, size.height * 0.10f, size.width * 0.90f, size.height * 0.85f, size.width, size.height * 0.36f)
-                                lineTo(size.width, size.height)
-                                lineTo(0f, size.height)
-                                close()
-                            }
-                            drawPath(wave, Color(0xFF39224F).copy(alpha = 0.75f))
-                        }
-                    }
-
                     Row(
                         Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 12.dp),
                         horizontalArrangement = Arrangement.End,
