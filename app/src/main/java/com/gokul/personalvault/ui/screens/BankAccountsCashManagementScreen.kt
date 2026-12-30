@@ -699,7 +699,6 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         Box(
                             Modifier
                                 .matchParentSize()
-                                .clip(fieldShape)
                                 .clickable(
                                     interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                                     indication = ripple(bounded = true)
@@ -707,6 +706,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                     selectedDateMillis = todayUtcMillis
                                     showDatePicker = true
                                 }
+                                .clip(fieldShape)
                         )
                     }
                     if (dateError.isNotEmpty()) Text(dateError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
