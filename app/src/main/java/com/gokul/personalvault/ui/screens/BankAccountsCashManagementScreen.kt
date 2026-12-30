@@ -684,7 +684,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
             
             
                 Column(Modifier.offset(x = dateShake.value.dp)) {
-                    Box(Modifier.fillMaxWidth()) {
+                    Box(Modifier.fillMaxWidth().clip(fieldShape)) {
                         OutlinedTextField(
                             value = date,
                             onValueChange = {},
@@ -696,10 +696,15 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             shape = fieldShape,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                         )
-                        Box(Modifier.matchParentSize().clip(fieldShape).clickable {
-                            selectedDateMillis = todayUtcMillis
-                            showDatePicker = true
-                        })
+                        Box(
+                            Modifier.matchParentSize().clickable(
+                                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                indication = ripple(bounded = true)
+                            ) {
+                                selectedDateMillis = todayUtcMillis
+                                showDatePicker = true
+                            }
+                        )
                     }
                     if (dateError.isNotEmpty()) Text(dateError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
                 }
