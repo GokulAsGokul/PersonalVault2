@@ -684,28 +684,27 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
             
             
                 Column(Modifier.offset(x = dateShake.value.dp)) {
-                    Box(Modifier.fillMaxWidth().clip(fieldShape)) {
-                        OutlinedTextField(
-                            value = date,
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text("Opening Balance Date *") },
-                            trailingIcon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = "Choose opening balance date") },
-                            singleLine = true,
-                            isError = dateError.isNotEmpty(),
-                            shape = fieldShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        )
-                        Box(
-                            Modifier.matchParentSize().clickable(
+                    OutlinedTextField(
+                        value = date,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Opening Balance Date *") },
+                        trailingIcon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = "Choose opening balance date") },
+                        singleLine = true,
+                        isError = dateError.isNotEmpty(),
+                        shape = fieldShape,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clip(fieldShape)
+                            .clickable(
                                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                                 indication = ripple(bounded = true)
                             ) {
                                 selectedDateMillis = todayUtcMillis
                                 showDatePicker = true
                             }
-                        )
-                    }
+                    )
                     if (dateError.isNotEmpty()) Text(dateError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
                 }
             
