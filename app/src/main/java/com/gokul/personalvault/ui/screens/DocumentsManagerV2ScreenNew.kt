@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.content.Context
@@ -1549,7 +1550,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             val pillTextColor = if (isDarkUi) Color(0xFFF7F0FF) else Color(0xFF3B2452)
                 
                                             // Fan geometry (dp), measured from the Close button centre.
-                                            val fanRadius = 195f
+                                            val fanRadius = 160f
                                             val closeSize = 60f
                                             val actionSize = 52f
                 
@@ -2530,10 +2531,9 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                     // Consume all pointer changes while the menu is expanded so
                     // blurred documents cannot be tapped, selected, or scrolled.
                     .pointerInput(showAddOptions) {
-                        awaitPointerEventScope {
-                            while (showAddOptions) {
-                                val event = awaitPointerEvent()
-                                event.changes.forEach { it.consume() }
+                        if (showAddOptions) {
+                            detectTapGestures {
+                                showAddOptions = false
                             }
                         }
                     }
