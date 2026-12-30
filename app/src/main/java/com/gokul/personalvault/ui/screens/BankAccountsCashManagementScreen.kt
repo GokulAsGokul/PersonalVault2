@@ -457,7 +457,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             
-                val selectorShape = RoundedCornerShape(22.dp)
+                val selectorShape = fieldShape
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -480,13 +480,13 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                 .offset(x = selectorIndicatorOffset)
                                 .width(itemWidth)
                                 .fillMaxHeight()
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(RoundedCornerShape(12.dp))
                                 .background(
                                     Brush.horizontalGradient(
                                         listOf(Color(0xFFD8B5E9), Color(0xFFC69AE0))
                                     )
                                 )
-                                .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
+                                .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(12.dp))
                         )
                         Row(Modifier.fillMaxSize()) {
                             BcCountry.values().forEach { selectedCountry ->
@@ -495,8 +495,11 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                     Modifier
                                         .weight(1f)
                                         .fillMaxHeight()
-                                        .clip(RoundedCornerShape(18.dp))
-                                        .clickable { onCountryChange(selectedCountry) },
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable(
+                                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                            indication = null
+                                        ) { onCountryChange(selectedCountry) },
                                     horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
