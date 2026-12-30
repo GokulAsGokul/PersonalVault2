@@ -579,14 +579,13 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         DropdownMenu(
                             expanded = typeMenu,
                             onDismissRequest = { typeMenu = false },
-                            modifier = Modifier
-                                .width(maxWidth)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(Color(0xFF211829))
-                                .border(1.dp, Color(0xFF76509A), RoundedCornerShape(18.dp)),
+                            modifier = Modifier.width(maxWidth),
+                            offset = androidx.compose.ui.unit.DpOffset(0.dp, (-8).dp),
+                            shape = RoundedCornerShape(18.dp),
                             containerColor = Color(0xFF211829),
                             tonalElevation = 8.dp,
-                            shadowElevation = 10.dp
+                            shadowElevation = 10.dp,
+                            border = BorderStroke(1.dp, Color(0xFF76509A))
                         ) {
                             listOf("Savings", "Current", "Salary").forEach { choice ->
                                 val selected = type == choice
