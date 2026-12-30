@@ -449,12 +449,11 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
         (cash || (bank.isNotBlank() && number.isNotBlank() && branch.isNotBlank()))
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        LazyColumn(
+        Column(
             Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            contentPadding = PaddingValues(bottom = 6.dp)
-        ) {
-            item {
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {{
+            
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -482,9 +481,9 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         }
                     }
                 }
-            }
+            
             if (cash) {
-                item {
+                
                     OutlinedTextField(
                         value = "Cash in Hand",
                         onValueChange = {},
@@ -493,9 +492,9 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         shape = fieldShape,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                     )
-                }
+                
             } else {
-                item {
+                
                     Column(Modifier.offset(x = bankShake.value.dp)) {
                         OutlinedTextField(
                             value = bank,
@@ -514,8 +513,8 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         )
                         if (bankError.isNotEmpty()) Text(bankError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
                     }
-                }
-                item {
+                
+                
                     Column(Modifier.offset(x = numberShake.value.dp)) {
                         OutlinedTextField(
                             value = number,
@@ -526,7 +525,6 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             label = { Text("Account Number *") },
                             singleLine = true,
                             isError = numberError.isNotEmpty(),
-                            visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             supportingText = { Text("${number.length}/25") },
@@ -535,8 +533,8 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         )
                         if (numberError.isNotEmpty()) Text(numberError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
                     }
-                }
-                item {
+                
+                
                     Column(Modifier.offset(x = branchShake.value.dp)) {
                         OutlinedTextField(
                             value = branch,
@@ -555,8 +553,8 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         )
                         if (branchError.isNotEmpty()) Text(branchError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
                     }
-                }
-                item {
+                
+                
                     Column(Modifier.fillMaxWidth()) {
                         Box(Modifier.fillMaxWidth()) {
                             OutlinedTextField(
@@ -652,9 +650,9 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             }
                         }
                     }
-                }
+                
             }
-            item {
+            
                 Column(Modifier.offset(x = openingShake.value.dp)) {
                     OutlinedTextField(
                         value = opening,
@@ -680,8 +678,8 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     )
                     if (openingError.isNotEmpty()) Text(openingError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
                 }
-            }
-            item {
+            
+            
                 Column(Modifier.offset(x = dateShake.value.dp)) {
                     Box(Modifier.fillMaxWidth()) {
                         OutlinedTextField(
@@ -702,11 +700,11 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     }
                     if (dateError.isNotEmpty()) Text(dateError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
                 }
-            }
+            
         }
 
         Row(
-            Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp),
+            Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -730,7 +728,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                 modifier = Modifier.weight(1f).height(54.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF8D2BD0),
+                    containerColor = Color(0xFF70409A),
                     contentColor = Color.White,
                     disabledContainerColor = Color(0xFF4C285D),
                     disabledContentColor = Color(0xFFC7B3D1)
