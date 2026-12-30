@@ -372,7 +372,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
     }
-    var selectedDateMillis by remember { mutableStateOf<Long?>(null) }
+    var selectedDateMillis by remember { mutableStateOf<Long?>(todayUtcMillis) }
     var displayedMonth by remember {
         mutableStateOf(Calendar.getInstance(utc).apply {
             set(Calendar.DAY_OF_MONTH, 1)
@@ -632,7 +632,10 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             shape = fieldShape,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                         )
-                        Box(Modifier.matchParentSize().clip(fieldShape).clickable { showDatePicker = true })
+                        Box(Modifier.matchParentSize().clip(fieldShape).clickable {
+                            selectedDateMillis = todayUtcMillis
+                            showDatePicker = true
+                        })
                     }
                     if (dateError.isNotEmpty()) Text(dateError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
                 }
