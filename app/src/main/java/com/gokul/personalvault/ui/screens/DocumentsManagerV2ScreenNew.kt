@@ -1574,6 +1574,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                     ) {
                                                         Surface(
                                                             modifier = Modifier
+                                                                .width(126.dp)
                                                                 .height(30.dp)
                                                                 .border(
                                                                     width = 1.dp,
@@ -1584,7 +1585,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                             color = pillColor
                                                         ) {
                                                             Box(
-                                                                modifier = Modifier.padding(horizontal = 12.dp),
+                                                                modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
                                                                 contentAlignment = Alignment.Center
                                                             ) {
                                                                 Text(
@@ -1592,6 +1593,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                                     color = pillTextColor,
                                                                     fontSize = 13.sp,
                                                                     fontWeight = FontWeight.Bold,
+                                                                    textAlign = TextAlign.Center,
                                                                     maxLines = 1,
                                                                     softWrap = false
                                                                 )
@@ -1658,7 +1660,6 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                                 }
                                                         }
                                                     }
-                                                    Spacer(Modifier.height(8.dp))
                                                     FanAction(
                                                         "Take Photo", cameraTint, Icons.Outlined.PhotoCamera
                                                     ) {
