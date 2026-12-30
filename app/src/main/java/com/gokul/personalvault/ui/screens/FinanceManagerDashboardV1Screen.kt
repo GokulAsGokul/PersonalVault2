@@ -154,8 +154,9 @@ private fun CountrySelector(selected: FinanceDashboardCountry, onSelect: (Financ
     Row(
         Modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF17121F))
             .border(1.dp, Color(0xFF70409A), RoundedCornerShape(12.dp))
             .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp)
@@ -171,13 +172,16 @@ private fun CountrySelector(selected: FinanceDashboardCountry, onSelect: (Financ
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(9.dp))
-                    .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f) else Color.Transparent)
-                    .clickable { onSelect(value) }
+                    .background(if (isSelected) Color(0xFF625077) else Color.Transparent)
+                    .clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null
+                    ) { onSelect(value) }
                     .padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+                Text(label, style = MaterialTheme.typography.titleSmall, color = Color(0xFFF4EDF8), fontWeight = FontWeight.Medium)
             }
         }
     }
