@@ -556,32 +556,46 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                 }
                 item {
                     Column(Modifier.fillMaxWidth()) {
-                        OutlinedTextField(
-                            value = type,
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text("Account Type *") },
-                            supportingText = {
-                                Text(" ", modifier = Modifier.alpha(0f))
-                            },
-                            trailingIcon = {
-                                Icon(
-                                    Icons.Outlined.ArrowDropDown,
-                                    contentDescription = "Select account type",
-                                    modifier = Modifier.rotate(if (typeMenu) 180f else 0f)
-                                )
-                            },
-                            shape = if (typeMenu) RoundedCornerShape(
-                                topStart = 18.dp,
-                                topEnd = 18.dp,
-                                bottomStart = 0.dp,
-                                bottomEnd = 0.dp
-                            ) else fieldShape,
-                            modifier = Modifier.fillMaxWidth().clickable(
-                                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                                indication = null
-                            ) { typeMenu = !typeMenu }
-                        )
+                        Box(Modifier.fillMaxWidth()) {
+                            OutlinedTextField(
+                                value = type,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Account Type *") },
+                                supportingText = {
+                                    Text(" ", modifier = Modifier.alpha(0f))
+                                },
+                                trailingIcon = {
+                                    Icon(
+                                        Icons.Outlined.ArrowDropDown,
+                                        contentDescription = "Select account type",
+                                        modifier = Modifier.rotate(if (typeMenu) 180f else 0f)
+                                    )
+                                },
+                                shape = if (typeMenu) RoundedCornerShape(
+                                    topStart = 18.dp,
+                                    topEnd = 18.dp,
+                                    bottomStart = 0.dp,
+                                    bottomEnd = 0.dp
+                                ) else fieldShape,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Box(
+                                Modifier.matchParentSize()
+                                    .clip(
+                                        if (typeMenu) RoundedCornerShape(
+                                            topStart = 18.dp,
+                                            topEnd = 18.dp,
+                                            bottomStart = 0.dp,
+                                            bottomEnd = 0.dp
+                                        ) else fieldShape
+                                    )
+                                    .clickable(
+                                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                        indication = null
+                                    ) { typeMenu = !typeMenu }
+                            )
+                        }
                         if (typeMenu) {
                             val menuShape = RoundedCornerShape(
                                 topStart = 0.dp,
