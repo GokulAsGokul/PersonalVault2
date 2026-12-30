@@ -34,6 +34,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -554,7 +555,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     }
                 }
                 item {
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth()) {
                         OutlinedTextField(
                             value = type,
                             onValueChange = {},
@@ -563,81 +564,88 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             supportingText = {
                                 Text(" ", modifier = Modifier.alpha(0f))
                             },
-                            trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Select account type") },
-                            shape = fieldShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                            trailingIcon = {
+                                Icon(
+                                    Icons.Outlined.ArrowDropDown,
+                                    contentDescription = "Select account type",
+                                    modifier = Modifier.rotate(if (typeMenu) 180f else 0f)
+                                )
+                            },
+                            shape = if (typeMenu) RoundedCornerShape(
+                                topStart = 18.dp,
+                                topEnd = 18.dp,
+                                bottomStart = 0.dp,
+                                bottomEnd = 0.dp
+                            ) else fieldShape,
+                            modifier = Modifier.fillMaxWidth().clickable(
+                                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                indication = null
+                            ) { typeMenu = !typeMenu }
                         )
-                        Box(
-                            Modifier
-                                .matchParentSize()
-                                .clip(fieldShape)
-                                .clickable(
-                                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                                    indication = null
-                                ) { typeMenu = true }
-                        )
-                        DropdownMenu(
-                            expanded = typeMenu,
-                            onDismissRequest = { typeMenu = false },
-                            modifier = Modifier.width(maxWidth),
-                            offset = androidx.compose.ui.unit.DpOffset(0.dp, (-8).dp),
-                            shape = RoundedCornerShape(18.dp),
-                            containerColor = Color(0xFF211829),
-                            tonalElevation = 8.dp,
-                            shadowElevation = 10.dp,
-                            border = BorderStroke(1.dp, Color(0xFF76509A))
-                        ) {
-                            listOf("Savings", "Current", "Salary").forEach { choice ->
-                                val selected = type == choice
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            choice,
-                                            color = if (selected) Color.White else Color(0xFFE7DDEC),
-                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                            modifier = Modifier.fillMaxWidth(),
-                                            textAlign = TextAlign.Start
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Box(
-                                            Modifier.size(34.dp)
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .background(if (selected) Color(0xFF63358A) else Color(0xFF34243F)),
-                                            contentAlignment = Alignment.Center
+                        if (typeMenu) {
+                            val menuShape = RoundedCornerShape(
+                                topStart = 0.dp,
+                                topEnd = 0.dp,
+                                bottomStart = 18.dp,
+                                bottomEnd = 18.dp
+                            )
+                            Box(
+                                Modifier.fillMaxWidth()
+                                    .clip(menuShape)
+                                    .background(Color(0xFF211829))
+                                    .border(1.dp, Color(0xFF76509A), menuShape)
+                            ) {
+                                Column(
+                                    Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 5.dp)
+                                ) {
+                                    listOf("Savings", "Current", "Salary").forEach { choice ->
+                                        val selected = type == choice
+                                        Row(
+                                            Modifier.fillMaxWidth()
+                                                .padding(vertical = 2.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(if (selected) Color(0xFF7040A0) else Color.Transparent)
+                                                .clickable {
+                                                    type = choice
+                                                    typeMenu = false
+                                                }
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Icon(
-                                                Icons.Outlined.AccountBalance,
-                                                contentDescription = null,
-                                                tint = Color(0xFFE5C4FF),
-                                                modifier = Modifier.size(21.dp)
-                                            )
-                                        }
-                                    },
-                                    trailingIcon = {
-                                        if (selected) {
+                                            Box(
+                                                Modifier.size(34.dp)
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .background(if (selected) Color(0xFF63358A) else Color(0xFF34243F)),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    Icons.Outlined.AccountBalance,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFFE5C4FF),
+                                                    modifier = Modifier.size(21.dp)
+                                                )
+                                            }
+                                            Spacer(Modifier.width(12.dp))
                                             Text(
-                                                "✓",
-                                                color = Color.White,
-                                                fontWeight = FontWeight.Bold,
-                                                style = MaterialTheme.typography.titleMedium
+                                                choice,
+                                                modifier = Modifier.weight(1f),
+                                                color = if (selected) Color.White else Color(0xFFE7DDEC),
+                                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                                             )
+                                            if (selected) {
+                                                Text(
+                                                    "✓",
+                                                    color = Color.White,
+                                                    fontWeight = FontWeight.Bold,
+                                                    style = MaterialTheme.typography.titleMedium
+                                                )
+                                            }
                                         }
-                                    },
-                                    onClick = {
-                                        type = choice
-                                        typeMenu = false
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 7.dp, vertical = 2.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (selected) Color(0xFF7040A0) else Color.Transparent),
-                                    colors = MenuDefaults.itemColors(
-                                        textColor = if (selected) Color.White else Color(0xFFE7DDEC),
-                                        leadingIconColor = Color(0xFFE5C4FF),
-                                        trailingIconColor = Color.White
-                                    )
+                                    }
+                                }
+                                Box(
+                                    Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                                        .height(1.dp).background(Color(0xFF211829))
                                 )
                             }
                         }
