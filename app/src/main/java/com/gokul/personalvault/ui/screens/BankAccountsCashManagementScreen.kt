@@ -50,6 +50,7 @@ import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.History
@@ -304,8 +305,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                                 modifier = Modifier.padding(end = 4.dp, bottom = 4.dp).size(60.dp),
                                 containerColor = Color(0xFFB66BE0),
                                 contentColor = Color(0xFF24142F),
-                                shape = androidx.compose.foundation.shape.CircleShape,
-                                enabled = owner
+                                shape = androidx.compose.foundation.shape.CircleShape
                             ) {
                                 Icon(Icons.Outlined.Add, contentDescription = "Add account")
                             }
