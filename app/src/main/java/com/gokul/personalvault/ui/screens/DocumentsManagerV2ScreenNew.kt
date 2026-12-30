@@ -1549,34 +1549,24 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             val pillBorder = if (isDarkUi) Color(0xFFD3A0FF) else Color(0xFF7136B8)
                                             val pillTextColor = if (isDarkUi) Color(0xFFF7F0FF) else Color(0xFF3B2452)
                 
-                                            // Fan geometry (dp), measured from the Close button centre.
-                                            val fanRadius = 145f
+                                            // Compact vertical action stack above the close button.
                                             val closeSize = 60f
                                             val actionSize = 52f
-                
+
                                             Box(
                                                 modifier = Modifier
                                                     .width(380.dp)
-                                                    .height(260.dp)
+                                                    .height(320.dp)
                                             ) {
                                                 @Composable
                                                 fun FanAction(
                                                     title: String,
                                                     tint: Color,
                                                     icon: ImageVector,
-                                                    angleDeg: Float,
-                                                    modifier: Modifier = Modifier,
                                                     onClick: () -> Unit
                                                 ) {
-                                                    val rad = Math.toRadians(angleDeg.toDouble())
-                                                    val dx = (fanRadius * cos(rad)).toFloat()
-                                                    val dy = (-fanRadius * sin(rad)).toFloat()
-                                                    val offsetX = dx + (actionSize - closeSize) / 2f
-                                                    val offsetY = dy + (actionSize - closeSize) / 2f
-                
                                                     Row(
-                                                        modifier = modifier
-                                                            .offset(x = offsetX.dp, y = offsetY.dp)
+                                                        modifier = Modifier
                                                             .clip(RoundedCornerShape(26.dp))
                                                             .clickable(onClick = onClick),
                                                         verticalAlignment = Alignment.CenterVertically,
@@ -1624,54 +1614,60 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                         }
                                                     }
                                                 }
-                
-                                                FanAction(
-                                                    "Upload Files", uploadTint, Icons.Outlined.Description, 108f,
-                                                    modifier = Modifier.align(Alignment.BottomEnd)
+
+                                                Column(
+                                                    modifier = Modifier
+                                                        .align(Alignment.BottomEnd)
+                                                        .padding(end = 0.dp, bottom = 72.dp),
+                                                    horizontalAlignment = Alignment.End
                                                 ) {
-                                                    showAddOptions = false
-                                                    VaultExternalActivityState.documentPickerActive = true
-                                                    picker.launch(arrayOf("*/*"))
-                                                }
-                                                FanAction(
-                                                    "Create Folder", folderTint, Icons.Outlined.FolderOpen, 140f,
-                                                    modifier = Modifier.align(Alignment.BottomEnd)
-                                                ) {
-                                                    showAddOptions = false
-                                                    startCreateFolder()
-                                                }
-                                                FanAction(
-                                                    "Scan Document", scanTint, Icons.Outlined.DocumentScanner, 160f,
-                                                    modifier = Modifier.align(Alignment.BottomEnd)
-                                                ) {
-                                                    showAddOptions = false
-                                                    val activity = context as? Activity
-                                                    if (activity == null) {
-                                                        message = "Unable to open the document scanner from this screen."
-                                                    } else {
+                                                    FanAction(
+                                                        "Upload Files", uploadTint, Icons.Outlined.Description
+                                                    ) {
+                                                        showAddOptions = false
                                                         VaultExternalActivityState.documentPickerActive = true
-                                                        GmsDocumentScanning.getClient(scannerOptions)
-                                                            .getStartScanIntent(activity)
-                                                            .addOnSuccessListener { intentSender ->
-                                                                scannerLauncher.launch(
-                                                                    IntentSenderRequest.Builder(intentSender).build()
-                                                                )
-                                                            }
-                                                            .addOnFailureListener { error ->
-                                                                VaultExternalActivityState.documentPickerActive = false
-                                                                message = error.localizedMessage
-                                                                    ?: "Unable to start document scanning. Check Google Play services and try again."
-                                                            }
+                                                        picker.launch(arrayOf("*/*"))
+                                                    }
+                                                    Spacer(Modifier.height(18.dp))
+                                                    FanAction(
+                                                        "Create Folder", folderTint, Icons.Outlined.FolderOpen
+                                                    ) {
+                                                        showAddOptions = false
+                                                        startCreateFolder()
+                                                    }
+                                                    Spacer(Modifier.height(8.dp))
+                                                    FanAction(
+                                                        "Scan Document", scanTint, Icons.Outlined.DocumentScanner
+                                                    ) {
+                                                        showAddOptions = false
+                                                        val activity = context as? Activity
+                                                        if (activity == null) {
+                                                            message = "Unable to open the document scanner from this screen."
+                                                        } else {
+                                                            VaultExternalActivityState.documentPickerActive = true
+                                                            GmsDocumentScanning.getClient(scannerOptions)
+                                                                .getStartScanIntent(activity)
+                                                                .addOnSuccessListener { intentSender ->
+                                                                    scannerLauncher.launch(
+                                                                        IntentSenderRequest.Builder(intentSender).build()
+                                                                    )
+                                                                }
+                                                                .addOnFailureListener { error ->
+                                                                    VaultExternalActivityState.documentPickerActive = false
+                                                                    message = error.localizedMessage
+                                                                        ?: "Unable to start document scanning. Check Google Play services and try again."
+                                                                }
+                                                        }
+                                                    }
+                                                    Spacer(Modifier.height(8.dp))
+                                                    FanAction(
+                                                        "Take Photo", cameraTint, Icons.Outlined.PhotoCamera
+                                                    ) {
+                                                        showAddOptions = false
+                                                        launchPhotoCapture()
                                                     }
                                                 }
-                                                FanAction(
-                                                    "Take Photo", cameraTint, Icons.Outlined.PhotoCamera, 180f,
-                                                    modifier = Modifier.align(Alignment.BottomEnd)
-                                                ) {
-                                                    showAddOptions = false
-                                                    launchPhotoCapture()
-                                                }
-                
+
                                                 FloatingActionButton(
                                                     onClick = { showAddOptions = false },
                                                     modifier = Modifier.align(Alignment.BottomEnd).size(closeSize.dp),
