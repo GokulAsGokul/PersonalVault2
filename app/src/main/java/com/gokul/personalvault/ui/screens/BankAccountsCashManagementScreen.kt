@@ -575,17 +575,74 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         DropdownMenu(
                             expanded = typeMenu,
                             onDismissRequest = { typeMenu = false },
-                            modifier = Modifier.width(maxWidth)
+                            modifier = Modifier
+                                .width(maxWidth)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Color(0xFF211829))
+                                .border(1.dp, Color(0xFF76509A), RoundedCornerShape(18.dp)),
+                            containerColor = Color(0xFF211829),
+                            tonalElevation = 8.dp,
+                            shadowElevation = 10.dp
                         ) {
-                            listOf("Savings", "Current", "Salary").forEach { choice ->
+                            listOf("Savings", "Current", "Salary").forEachIndexed { index, choice ->
+                                val selected = type == choice
                                 DropdownMenuItem(
-                                    text = { Text(choice, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
+                                    text = {
+                                        Text(
+                                            choice,
+                                            color = if (selected) Color.White else Color(0xFFE7DDEC),
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            textAlign = TextAlign.Start
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Box(
+                                            Modifier.size(34.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(if (selected) Color(0xFF63358A) else Color(0xFF34243F)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.AccountBalance,
+                                                contentDescription = null,
+                                                tint = Color(0xFFE5C4FF),
+                                                modifier = Modifier.size(21.dp)
+                                            )
+                                        }
+                                    },
+                                    trailingIcon = {
+                                        if (selected) {
+                                            Text(
+                                                "✓",
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold,
+                                                style = MaterialTheme.typography.titleMedium
+                                            )
+                                        }
+                                    },
                                     onClick = {
                                         type = choice
                                         typeMenu = false
                                     },
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 7.dp, vertical = 2.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (selected) Color(0xFF7040A0) else Color.Transparent),
+                                    colors = MenuDefaults.itemColors(
+                                        textColor = if (selected) Color.White else Color(0xFFE7DDEC),
+                                        leadingIconColor = Color(0xFFE5C4FF),
+                                        trailingIconColor = Color.White
+                                    )
                                 )
+                                if (index < 2) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 18.dp),
+                                        color = Color(0xFF5B416D),
+                                        thickness = 0.7.dp
+                                    )
+                                }
                             }
                         }
                     }
