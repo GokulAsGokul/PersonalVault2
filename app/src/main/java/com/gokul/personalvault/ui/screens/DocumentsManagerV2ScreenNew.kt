@@ -1619,7 +1619,8 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                     modifier = Modifier
                                                         .align(Alignment.BottomEnd)
                                                         .padding(end = 0.dp, bottom = 72.dp),
-                                                    horizontalAlignment = Alignment.End
+                                                    horizontalAlignment = Alignment.End,
+                                                    verticalArrangement = Arrangement.spacedBy(12.dp)
                                                 ) {
                                                     FanAction(
                                                         "Upload Files", uploadTint, Icons.Outlined.Description
@@ -1628,14 +1629,12 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                         VaultExternalActivityState.documentPickerActive = true
                                                         picker.launch(arrayOf("*/*"))
                                                     }
-                                                    Spacer(Modifier.height(18.dp))
                                                     FanAction(
                                                         "Create Folder", folderTint, Icons.Outlined.FolderOpen
                                                     ) {
                                                         showAddOptions = false
                                                         startCreateFolder()
                                                     }
-                                                    Spacer(Modifier.height(8.dp))
                                                     FanAction(
                                                         "Scan Document", scanTint, Icons.Outlined.DocumentScanner
                                                     ) {
