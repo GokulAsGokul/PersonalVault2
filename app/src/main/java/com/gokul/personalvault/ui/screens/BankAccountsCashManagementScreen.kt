@@ -881,7 +881,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                     Box(
                                         Modifier.weight(1f).height(38.dp).padding(1.dp)
                                             .clip(RoundedCornerShape(14.dp))
-                                            .background(if (isSelected) Color(0xFF9A3FE0) else Color.Transparent)
+                                            .background(if (isSelected) Color(0xFF70409A) else Color.Transparent)
                                             .then(
                                                 if (validDay && !isFuture) Modifier.clickable {
                                                     selectedDateMillis = dayMillis
@@ -934,7 +934,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.height(42.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF9838D8),
+                                containerColor = Color(0xFF70409A),
                                 contentColor = Color.White,
                                 disabledContainerColor = Color(0xFF4B3A53),
                                 disabledContentColor = Color(0xFF887A91)
