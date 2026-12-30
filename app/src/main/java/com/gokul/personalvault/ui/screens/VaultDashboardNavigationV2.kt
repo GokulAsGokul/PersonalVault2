@@ -185,6 +185,12 @@ fun VaultDashboardNavigationV2(
                             vaultId = vaultId,
                             memberUid = memberUid
                         )
+                    } else if (financeModule == FinanceManagerModule.CREDIT_CARDS) {
+                        CreditCardManagementScreen(
+                            onBack = { selectedFinanceModule = null },
+                            vaultId = vaultId,
+                            memberUid = memberUid
+                        )
                     } else {
                         Column(Modifier.fillMaxSize()) {
                             VaultCompactHeader(
