@@ -299,7 +299,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                             ) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Close add actions")
                             }
-                        } else {
+                        } else if (owner) {
                             FloatingActionButton(
                                 onClick = { showAddOptions = true },
                                 modifier = Modifier.padding(end = 4.dp, bottom = 4.dp).size(60.dp),
