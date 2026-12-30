@@ -828,7 +828,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             },
                             enabled = canMoveForward,
                             contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(36.dp),
                             colors = ButtonDefaults.textButtonColors(
                                 contentColor = Color(0xFFE2C5F8),
                                 disabledContentColor = Color(0xFF62566A)
