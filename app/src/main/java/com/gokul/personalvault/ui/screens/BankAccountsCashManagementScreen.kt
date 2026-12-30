@@ -481,12 +481,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                 .width(itemWidth)
                                 .fillMaxHeight()
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(
-                                    Brush.horizontalGradient(
-                                        listOf(Color(0xFFD8B5E9), Color(0xFFC69AE0))
-                                    )
-                                )
-                                .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(12.dp))
+                                .background(Color(0xFF625077))
                         )
                         Row(Modifier.fillMaxSize()) {
                             BcCountry.values().forEach { selectedCountry ->
@@ -511,8 +506,8 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                     Text(
                                         selectedCountry.label,
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = if (selected) Color(0xFF2A1935) else Color(0xFFF4EDF8),
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                        color = Color(0xFFF4EDF8),
+                                        fontWeight = FontWeight.Medium
                                     )
                                 }
                             }
