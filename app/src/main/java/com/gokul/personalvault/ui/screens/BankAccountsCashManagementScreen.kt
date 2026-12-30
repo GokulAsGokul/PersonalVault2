@@ -452,7 +452,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
         Column(
             Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {{
+        ) {
             
                 Row(
                     Modifier
