@@ -447,8 +447,8 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         LazyColumn(
             Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(bottom = 12.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            contentPadding = PaddingValues(bottom = 6.dp)
         ) {
             item {
                 Row(
