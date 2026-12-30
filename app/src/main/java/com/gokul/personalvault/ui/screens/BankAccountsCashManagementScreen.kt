@@ -109,7 +109,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
     var accountId by remember { mutableStateOf<String?>(null) }
     var transactionId by remember { mutableStateOf<String?>(null) }
     var reveal by remember { mutableStateOf(false) }
-    var menu by remember { mutableStateOf(false) }
+    var showAddOptions by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     val owner = vaultId == memberUid
     val account = accounts.firstOrNull { it.id == accountId }
@@ -183,19 +183,8 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                             Text(visible.count { !it.cash }.toString() + " Bank · " + visible.count { it.cash } + " Cash Accounts")
                         }
                     }
-                    Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("Accounts", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Box {
-                            FilledTonalButton(
-                                onClick = { menu = true },
-                                enabled = owner,
-                                shape = RoundedCornerShape(12.dp)
-                            ) { Icon(Icons.Outlined.Add, null); Text("Add") }
-                            DropdownMenu(menu, { menu = false }) {
-                                DropdownMenuItem(text = { Text("Bank Account") }, onClick = { menu = false; page = BcPage.ADD_BANK })
-                                DropdownMenuItem(text = { Text(if (accounts.any { it.country == country && it.cash }) "Cash in Hand (already added)" else "Cash Account") }, enabled = accounts.none { it.country == country && it.cash }, onClick = { menu = false; page = BcPage.ADD_CASH })
-                            }
-                        }
                     }
                     if (visible.isEmpty()) {
                         Card(Modifier.fillMaxWidth().padding(top = 8.dp)) {
@@ -229,6 +218,98 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Outlined.History, null); Spacer(Modifier.width(8.dp)); Text("All Account Transactions")
+                    }
+
+                    // Documents Manager-style expandable add actions, anchored at the lower-right.
+                    Box(
+                        Modifier.fillMaxWidth().weight(1f),
+                        contentAlignment = Alignment.BottomEnd
+                    ) {
+                        if (showAddOptions) {
+                            Column(
+                                modifier = Modifier.padding(end = 4.dp, bottom = 76.dp),
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                @Composable
+                                fun AccountAddAction(
+                                    label: String,
+                                    tint: Color,
+                                    icon: androidx.compose.ui.graphics.vector.ImageVector,
+                                    enabled: Boolean = true,
+                                    onClick: () -> Unit
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(26.dp))
+                                            .clickable(enabled = enabled, onClick = onClick),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(16.dp),
+                                            color = Color(0xFF30243D),
+                                            border = BorderStroke(1.dp, Color(0xFFD3A0FF))
+                                        ) {
+                                            Text(
+                                                label,
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                                color = Color(0xFFF7F0FF),
+                                                style = MaterialTheme.typography.labelLarge
+                                            )
+                                        }
+                                        Surface(
+                                            modifier = Modifier.size(52.dp),
+                                            shape = androidx.compose.foundation.shape.CircleShape,
+                                            color = tint,
+                                            shadowElevation = 5.dp
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(26.dp))
+                                            }
+                                        }
+                                    }
+                                }
+
+                                AccountAddAction(
+                                    "Bank Account",
+                                    Color(0xFF9B45D5),
+                                    Icons.Outlined.AccountBalance
+                                ) {
+                                    showAddOptions = false
+                                    page = BcPage.ADD_BANK
+                                }
+                                AccountAddAction(
+                                    if (accounts.any { it.country == country && it.cash }) "Cash Account Added" else "Cash Account",
+                                    Color(0xFF3478D4),
+                                    Icons.Outlined.AccountBalanceWallet,
+                                    enabled = accounts.none { it.country == country && it.cash }
+                                ) {
+                                    showAddOptions = false
+                                    page = BcPage.ADD_CASH
+                                }
+                            }
+                            FloatingActionButton(
+                                onClick = { showAddOptions = false },
+                                modifier = Modifier.padding(end = 4.dp, bottom = 4.dp).size(60.dp),
+                                containerColor = Color(0xFFB66BE0),
+                                contentColor = Color(0xFF24142F),
+                                shape = androidx.compose.foundation.shape.CircleShape
+                            ) {
+                                Icon(Icons.Outlined.Close, contentDescription = "Close add actions")
+                            }
+                        } else {
+                            FloatingActionButton(
+                                onClick = { showAddOptions = true },
+                                modifier = Modifier.padding(end = 4.dp, bottom = 4.dp).size(60.dp),
+                                containerColor = Color(0xFFB66BE0),
+                                contentColor = Color(0xFF24142F),
+                                shape = androidx.compose.foundation.shape.CircleShape,
+                                enabled = owner
+                            ) {
+                                Icon(Icons.Outlined.Add, contentDescription = "Add account")
+                            }
+                        }
                     }
                 }
             }
