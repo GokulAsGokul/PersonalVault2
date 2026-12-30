@@ -127,7 +127,7 @@ fun CreditCardManagementScreen(
                 card = if (editing) selectedCard else null,
                 onBack = { page = if (editing) CcPage.CARD_DETAILS else CcPage.OVERVIEW },
                 onSave = { issuer, variant, number, expiry, limit, statementDay, dueDay, country ->
-                    val lastFour = number.filter(Char::isDigit).takeLast(4)
+                    val lastFour = if (editing && number.isBlank()) selectedCard?.lastFour.orEmpty() else number.filter(Char::isDigit).takeLast(4)
                     if (editing && selectedCard != null) {
                         cards = cards.map {
                             if (it.id == selectedCard.id) it.copy(
@@ -429,7 +429,7 @@ private fun CcStatements(card: CcCard, statements: List<CcStatement>, onBack: ()
             Spacer(Modifier.height(10.dp))
             if (statements.isEmpty()) CcEmptyCard("No statements recorded", "Add your statement details manually.", Icons.Outlined.ReceiptLong)
             statements.forEach { statement ->
-                CcStatementRow(statement, Modifier.fillMaxWidth()) { onOpen(statement) }
+                CcStatementRow(statement, card.country, Modifier.fillMaxWidth()) { onOpen(statement) }
                 Spacer(Modifier.height(10.dp))
             }
         }
@@ -649,7 +649,7 @@ private fun CcCardRow(card: CcCard, modifier: Modifier = Modifier, onClick: () -
 }
 
 @Composable
-private fun CcStatementRow(statement: CcStatement, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun CcStatementRow(statement: CcStatement, country: CcCountry, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(modifier.background(CcSurface, RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Outlined.Description, null, tint = CcAccent)
         Spacer(Modifier.width(10.dp))
@@ -658,7 +658,7 @@ private fun CcStatementRow(statement: CcStatement, modifier: Modifier = Modifier
             Text("Due ${statement.dueDate}", color = CcMuted, fontSize = 11.sp)
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text(CcMoney(statement.remaining, CcCountry.INDIA), color = CcText, fontWeight = FontWeight.Bold)
+            Text(CcMoney(statement.remaining, country), color = CcText, fontWeight = FontWeight.Bold)
             Text(statement.status.name.replace('_', ' '), color = when (statement.status) { CcStatementStatus.PAID -> CcGreen; CcStatementStatus.PARTIALLY_PAID -> CcAmber; else -> CcRed }, fontSize = 10.sp)
         }
     }
