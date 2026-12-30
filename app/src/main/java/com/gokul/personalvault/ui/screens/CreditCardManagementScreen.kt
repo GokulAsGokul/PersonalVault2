@@ -507,7 +507,7 @@ private fun CcPaymentForm(card: CcCard?, statement: CcStatement, onBack: () -> U
                 }
             }
             CcField("Payment Amount *", amount, { amount = it }, "0.00", keyboard = KeyboardType.Decimal)
-            CcField("Payment Date *", "Today", {}, enabled = false)
+            CcField("Payment Date *", "Today", {}, placeholder = "DD/MM/YYYY", enabled = false)
             CcField("Paid From Bank Account *", source, { source = it }, "Select active bank account")
             CcField("Reference / Notes (Optional)", "", {}, "Optional")
             Spacer(Modifier.height(14.dp))
