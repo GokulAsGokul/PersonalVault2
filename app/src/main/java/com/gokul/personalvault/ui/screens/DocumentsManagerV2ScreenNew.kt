@@ -1550,7 +1550,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                             val pillTextColor = if (isDarkUi) Color(0xFFF7F0FF) else Color(0xFF3B2452)
                 
                                             // Fan geometry (dp), measured from the Close button centre.
-                                            val fanRadius = 160f
+                                            val fanRadius = 145f
                                             val closeSize = 60f
                                             val actionSize = 52f
                 
@@ -1626,7 +1626,7 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                 }
                 
                                                 FanAction(
-                                                    "Upload Files", uploadTint, Icons.Outlined.Description, 112.5f,
+                                                    "Upload Files", uploadTint, Icons.Outlined.Description, 108f,
                                                     modifier = Modifier.align(Alignment.BottomEnd)
                                                 ) {
                                                     showAddOptions = false
@@ -1634,14 +1634,14 @@ fun DocumentsManagerV2ScreenNew(vaultId: String, memberUid: String) {
                                                     picker.launch(arrayOf("*/*"))
                                                 }
                                                 FanAction(
-                                                    "Create Folder", folderTint, Icons.Outlined.FolderOpen, 135f,
+                                                    "Create Folder", folderTint, Icons.Outlined.FolderOpen, 140f,
                                                     modifier = Modifier.align(Alignment.BottomEnd)
                                                 ) {
                                                     showAddOptions = false
                                                     startCreateFolder()
                                                 }
                                                 FanAction(
-                                                    "Scan Document", scanTint, Icons.Outlined.DocumentScanner, 157.5f,
+                                                    "Scan Document", scanTint, Icons.Outlined.DocumentScanner, 160f,
                                                     modifier = Modifier.align(Alignment.BottomEnd)
                                                 ) {
                                                     showAddOptions = false
