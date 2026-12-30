@@ -584,7 +584,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             tonalElevation = 8.dp,
                             shadowElevation = 10.dp
                         ) {
-                            listOf("Savings", "Current", "Salary").forEachIndexed { index, choice ->
+                            listOf("Savings", "Current", "Salary").forEach { choice ->
                                 val selected = type == choice
                                 DropdownMenuItem(
                                     text = {
@@ -636,13 +636,6 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                         trailingIconColor = Color.White
                                     )
                                 )
-                                if (index < 2) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 18.dp),
-                                        color = Color(0xFF5B416D),
-                                        thickness = 0.7.dp
-                                    )
-                                }
                             }
                         }
                     }
