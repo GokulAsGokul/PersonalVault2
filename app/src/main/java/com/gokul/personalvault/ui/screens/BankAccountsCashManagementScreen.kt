@@ -40,6 +40,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -119,7 +120,11 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
     fun format(value: Double, c: BcCountry): String =
         (if (c == BcCountry.INDIA) "₹" else "ر.ع.") + "%,.2f".format(value)
 
-    Column(Modifier.fillMaxSize()) {
+    Column(
+        Modifier.fillMaxSize().pointerInput(showAddOptions) {
+            if (showAddOptions) detectTapGestures { showAddOptions = false }
+        }
+    ) {
         Row(Modifier.fillMaxWidth().padding(start = 0.dp, end = 14.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = {
                 when (page) {
@@ -228,9 +233,9 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                     ) {
                         if (showAddOptions) {
                             Column(
-                                modifier = Modifier.padding(end = 4.dp, bottom = 76.dp),
+                                modifier = Modifier.padding(end = 4.dp, bottom = 64.dp),
                                 horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 @Composable
                                 fun AccountAddAction(
