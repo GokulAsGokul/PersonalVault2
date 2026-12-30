@@ -36,6 +36,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -859,7 +861,30 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     val firstDay = (displayedMonth.get(Calendar.DAY_OF_WEEK) + 5) % 7
                     val daysInMonth = displayedMonth.getActualMaximum(Calendar.DAY_OF_MONTH)
                     val weekCount = (firstDay + daysInMonth + 6) / 7
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp)) {
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 5.dp)
+                            .pointerInput(displayedMonth, canMoveForward) {
+                                var totalDrag = 0f
+                                detectHorizontalDragGestures(
+                                    onHorizontalDrag = { _, dragAmount ->
+                                        totalDrag += dragAmount
+                                    },
+                                    onDragEnd = {
+                                        if (totalDrag <= -60f && canMoveForward) {
+                                            displayedMonth = (displayedMonth.clone() as Calendar).apply {
+                                                add(Calendar.MONTH, 1)
+                                            }
+                                        } else if (totalDrag >= 60f) {
+                                            displayedMonth = (displayedMonth.clone() as Calendar).apply {
+                                                add(Calendar.MONTH, -1)
+                                            }
+                                        }
+                                        totalDrag = 0f
+                                    }
+                                )
+                            }
+                    ) {
                         repeat(weekCount) { week ->
                             Row(Modifier.fillMaxWidth()) {
                                 repeat(7) { dayColumn ->
@@ -916,9 +941,12 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             onClick = { showDatePicker = false },
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.height(42.dp),
-                            border = BorderStroke(1.dp, Color(0xFFB56CEB)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFE7C8FA))
-                        ) { Text("Cancel") }
+                            border = BorderStroke(1.dp, Color(0xFFD8B5E9)),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFD8B5E9),
+                                contentColor = Color(0xFF2A1935)
+                            )
+                        ) { Text("Cancel", fontWeight = FontWeight.Medium) }
                         Spacer(Modifier.width(12.dp))
                         Button(
                             onClick = {
