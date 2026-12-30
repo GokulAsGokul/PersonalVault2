@@ -458,12 +458,6 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
         ) {
             
                 val selectorShape = RoundedCornerShape(22.dp)
-                val selectorItemWidth = (maxWidth - 8.dp) / 2
-                val selectorIndicatorOffset by animateDpAsState(
-                    targetValue = if (country == BcCountry.OMAN) selectorItemWidth else 0.dp,
-                    animationSpec = tween(durationMillis = 320),
-                    label = "countrySelectorSlide"
-                )
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -476,6 +470,11 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                 ) {
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                         val itemWidth = maxWidth / 2
+                        val selectorIndicatorOffset by animateDpAsState(
+                            targetValue = if (country == BcCountry.OMAN) itemWidth else 0.dp,
+                            animationSpec = tween(durationMillis = 320),
+                            label = "countrySelectorSlide"
+                        )
                         Box(
                             Modifier
                                 .offset(x = selectorIndicatorOffset)
