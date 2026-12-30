@@ -562,8 +562,8 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                 onValueChange = {},
                                 readOnly = true,
                                 label = { Text("Account Type *") },
-                                supportingText = {
-                                    Text(" ", modifier = Modifier.alpha(0f))
+                                supportingText = if (typeMenu) null else {
+                                    { Text(" ", modifier = Modifier.alpha(0f)) }
                                 },
                                 trailingIcon = {
                                     Icon(
