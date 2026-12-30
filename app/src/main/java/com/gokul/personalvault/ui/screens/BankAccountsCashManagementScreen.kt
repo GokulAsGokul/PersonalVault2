@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -204,7 +205,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                             }
                         }
                     } else {
-                        LazyColumn(Modifier.weight(1f).verticalScroll(rememberScrollState()), contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(visible, key = { it.id }) { item ->
                                 Card(Modifier.fillMaxWidth().clickable { accountId = item.id; country = item.country; page = BcPage.DETAILS }, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -451,7 +452,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Column(
-            Modifier.weight(1f),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             
