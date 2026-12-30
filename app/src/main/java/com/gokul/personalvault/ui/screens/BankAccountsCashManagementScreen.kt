@@ -23,6 +23,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
@@ -456,31 +457,63 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             
-                Row(
+                val selectorShape = RoundedCornerShape(22.dp)
+                val selectorItemWidth = (maxWidth - 8.dp) / 2
+                val selectorIndicatorOffset by animateDpAsState(
+                    targetValue = if (country == BcCountry.OMAN) selectorItemWidth else 0.dp,
+                    animationSpec = tween(durationMillis = 320),
+                    label = "countrySelectorSlide"
+                )
+                Box(
                     Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp)
-                        .height(44.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-                        .padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        .height(52.dp)
+                        .clip(selectorShape)
+                        .background(Color(0xFF17121F))
+                        .border(1.dp, Color(0xFF70409A), selectorShape)
+                        .padding(4.dp)
                 ) {
-                    BcCountry.values().forEach { selectedCountry ->
-                        val selected = country == selectedCountry
-                        Row(
+                    BoxWithConstraints(Modifier.fillMaxSize()) {
+                        val itemWidth = maxWidth / 2
+                        Box(
                             Modifier
-                                .weight(1f)
+                                .offset(x = selectorIndicatorOffset)
+                                .width(itemWidth)
                                 .fillMaxHeight()
-                                .clip(RoundedCornerShape(13.dp))
-                                .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f) else Color.Transparent)
-                                .clickable { onCountryChange(selectedCountry) },
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(if (selectedCountry == BcCountry.INDIA) "🇮🇳" else "🇴🇲")
-                            Spacer(Modifier.width(6.dp))
-                            Text(selectedCountry.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(Color(0xFFD8B5E9), Color(0xFFC69AE0))
+                                    )
+                                )
+                                .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
+                        )
+                        Row(Modifier.fillMaxSize()) {
+                            BcCountry.values().forEach { selectedCountry ->
+                                val selected = country == selectedCountry
+                                Row(
+                                    Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .clickable { onCountryChange(selectedCountry) },
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        if (selectedCountry == BcCountry.INDIA) "🇮🇳" else "🇴🇲",
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Spacer(Modifier.width(7.dp))
+                                    Text(
+                                        selectedCountry.label,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = if (selected) Color(0xFF2A1935) else Color(0xFFF4EDF8),
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                }
+                            }
                         }
                     }
                 }
