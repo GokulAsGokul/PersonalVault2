@@ -743,7 +743,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 440.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 440.dp).heightIn(max = 560.dp),
                 shape = RoundedCornerShape(26.dp),
                 color = Color(0xFF1B1423),
                 border = BorderStroke(1.dp, Color(0xFF76509A)),
@@ -751,7 +751,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
             ) {
                 Column {
                     Box(
-                        Modifier.fillMaxWidth().height(76.dp)
+                        Modifier.fillMaxWidth().height(64.dp)
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(Color(0xFF332044), Color(0xFF70409A), Color(0xFF38204F))
@@ -794,11 +794,11 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         (displayedMonth.get(Calendar.YEAR) == currentMonth.get(Calendar.YEAR) &&
                             displayedMonth.get(Calendar.MONTH) < currentMonth.get(Calendar.MONTH))
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)
                             .clip(RoundedCornerShape(18.dp))
                             .background(Color(0xFF2C2037))
                             .border(1.dp, Color(0xFF684982), RoundedCornerShape(18.dp))
-                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                            .padding(horizontal = 8.dp, vertical = 1.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -809,7 +809,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                 }
                             },
                             contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(36.dp),
                             colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFE2C5F8))
                         ) { Text("‹", style = MaterialTheme.typography.headlineMedium) }
 
@@ -840,7 +840,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         Modifier.fillMaxWidth().padding(horizontal = 14.dp)
                             .clip(RoundedCornerShape(18.dp))
                             .background(Color(0xFF342342))
-                            .padding(vertical = 9.dp),
+                            .padding(vertical = 7.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
                         listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").forEach { day ->
@@ -859,7 +859,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     val firstDay = (displayedMonth.get(Calendar.DAY_OF_WEEK) + 5) % 7
                     val daysInMonth = displayedMonth.getActualMaximum(Calendar.DAY_OF_MONTH)
                     val weekCount = (firstDay + daysInMonth + 6) / 7
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp)) {
                         repeat(weekCount) { week ->
                             Row(Modifier.fillMaxWidth()) {
                                 repeat(7) { dayColumn ->
@@ -879,7 +879,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                     val isFuture = dayMillis == null || dayMillis > todayUtcMillis
                                     val isSelected = dayMillis != null && dayMillis == selectedDateMillis
                                     Box(
-                                        Modifier.weight(1f).aspectRatio(1f).padding(2.dp)
+                                        Modifier.weight(1f).height(38.dp).padding(1.dp)
                                             .clip(RoundedCornerShape(14.dp))
                                             .background(if (isSelected) Color(0xFF9A3FE0) else Color.Transparent)
                                             .then(
@@ -907,7 +907,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         }
                     }
 
-                    Box(Modifier.fillMaxWidth().height(48.dp)) {
+                    Box(Modifier.fillMaxWidth().height(30.dp)) {
                         Canvas(Modifier.fillMaxSize()) {
                             val wave = Path().apply {
                                 moveTo(0f, size.height * 0.48f)
@@ -922,13 +922,14 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     }
 
                     Row(
-                        Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 16.dp),
+                        Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 12.dp),
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         OutlinedButton(
                             onClick = { showDatePicker = false },
                             shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.height(42.dp),
                             border = BorderStroke(1.dp, Color(0xFFB56CEB)),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFE7C8FA))
                         ) { Text("Cancel") }
@@ -945,6 +946,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             },
                             enabled = selectedDateMillis != null,
                             shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.height(42.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF9838D8),
                                 contentColor = Color.White,
