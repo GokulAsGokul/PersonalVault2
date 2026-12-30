@@ -553,7 +553,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                     }
                 }
                 item {
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    BoxWithConstraints(Modifier.fillMaxWidth().height(56.dp)) {
                         OutlinedTextField(
                             value = type,
                             onValueChange = {},
@@ -561,7 +561,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                             label = { Text("Account Type *") },
                             trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Select account type") },
                             shape = fieldShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                            modifier = Modifier.fillMaxSize()
                         )
                         Box(
                             Modifier
