@@ -623,23 +623,9 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                                     type = choice
                                                     typeMenu = false
                                                 }
-                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                                .padding(horizontal = 18.dp, vertical = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Box(
-                                                Modifier.size(34.dp)
-                                                    .clip(RoundedCornerShape(10.dp))
-                                                    .background(if (selected) Color(0xFF63358A) else Color(0xFF34243F)),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    Icons.Outlined.AccountBalance,
-                                                    contentDescription = null,
-                                                    tint = Color(0xFFE5C4FF),
-                                                    modifier = Modifier.size(21.dp)
-                                                )
-                                            }
-                                            Spacer(Modifier.width(12.dp))
                                             Text(
                                                 choice,
                                                 modifier = Modifier.weight(1f),
