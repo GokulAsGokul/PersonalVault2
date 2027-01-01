@@ -354,7 +354,7 @@ private fun CcCardForm(
                     "Axis Bank", "Bank of Baroda", "Bank of India", "Canara Bank",
                     "City Union Bank", "DBS Bank", "Federal Bank", "HDFC Bank",
                     "ICICI Bank", "IDFC FIRST Bank", "Indian Bank", "Indian Overseas Bank",
-                    "IndusInd Bank Ltd", "Karur Vysya Bank", "Kotak Mahindra Bank",
+                    "IndusInd Bank Ltd", "Karur Vysya Bank",
                     "Punjab National Bank", "South Indian Bank", "State Bank of India",
                     "Union Bank of India", "YES Bank"
                 ),
@@ -992,7 +992,6 @@ private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
         "ICICI Bank" -> "bank_logos/icici_bank.svg"
         "IDFC FIRST Bank" -> "bank_logos/idfc_first_bank.svg"
         "IndusInd Bank", "IndusInd Bank Ltd" -> "bank_logos/indusind_bank.svg"
-        "Kotak Mahindra Bank" -> "bank_logos/kotak_mahindra_bank.svg"
         "State Bank of India" -> "bank_logos/state_bank_of_india.svg"
         "Yes Bank", "YES Bank" -> "bank_logos/yes_bank.svg"
         else -> null
