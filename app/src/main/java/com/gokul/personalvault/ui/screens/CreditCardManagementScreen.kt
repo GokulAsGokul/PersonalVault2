@@ -351,9 +351,9 @@ private fun CcCardForm(
                 label = "Card Issuer *",
                 value = issuer,
                 options = listOf(
-                    "Axis Bank", "Bank of Baroda", "DBS Bank", "Federal Bank",
-                    "HDFC Bank", "ICICI Bank", "IDFC FIRST Bank", "IndusInd Bank",
-                    "Kotak Mahindra Bank", "State Bank of India", "Yes Bank"
+                    "Axis Bank", "Bank of Baroda", "Canara Bank", "DBS Bank",
+                    "Federal Bank", "HDFC Bank", "ICICI Bank", "IDFC FIRST Bank",
+                    "IndusInd Bank", "Kotak Mahindra Bank", "State Bank of India", "Yes Bank"
                 ),
                 onSelect = { issuer = it },
                 bankLogo = true
@@ -980,17 +980,18 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
 @Composable
 private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
     val assetName = when (bank) {
-        "Axis Bank" -> "bank_logos/axis_bank.svg"
-        "Bank of Baroda" -> "bank_logos/bank_of_baroda.svg"
-        "DBS Bank" -> "bank_logos/dbs_bank.svg"
-        "Federal Bank" -> "bank_logos/federal_bank.svg"
-        "HDFC Bank" -> "bank_logos/hdfc_bank.svg"
-        "ICICI Bank" -> "bank_logos/icici_bank.svg"
-        "IDFC FIRST Bank" -> "bank_logos/idfc_first_bank.svg"
-        "IndusInd Bank" -> "bank_logos/indusind_bank.svg"
-        "Kotak Mahindra Bank" -> "bank_logos/kotak_mahindra_bank.svg"
-        "State Bank of India" -> "bank_logos/state_bank_of_india.svg"
-        "Yes Bank" -> "bank_logos/yes_bank.svg"
+        "Axis Bank" -> "bank_logos/axis_bank_full.svg"
+        "Bank of Baroda" -> "bank_logos/bank_of_baroda_full.svg"
+        "Canara Bank" -> "bank_logos/canara_bank_full.svg"
+        "DBS Bank" -> "bank_logos/dbs_bank_full.svg"
+        "Federal Bank" -> "bank_logos/federal_bank_full.svg"
+        "HDFC Bank" -> "bank_logos/hdfc_bank_full.svg"
+        "ICICI Bank" -> "bank_logos/icici_bank_full.svg"
+        "IDFC FIRST Bank" -> "bank_logos/idfc_first_bank_full.svg"
+        "IndusInd Bank" -> "bank_logos/indusind_bank_full.svg"
+        "Kotak Mahindra Bank" -> "bank_logos/kotak_mahindra_bank_full.svg"
+        "State Bank of India" -> "bank_logos/state_bank_of_india_full.svg"
+        "Yes Bank" -> "bank_logos/yes_bank_full.svg"
         else -> null
     }
     val context = LocalContext.current
@@ -1002,7 +1003,7 @@ private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         if (svg != null) {
-            androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(4.dp)) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 6.dp)) {
                 drawIntoCanvas { canvas ->
                     svg.renderToCanvas(
                         canvas.nativeCanvas,
@@ -1099,7 +1100,7 @@ private fun CcDropdown(
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 bankLogo -> {
-                                    CcBankLogo(option, Modifier.size(width = 48.dp, height = 32.dp))
+                                    CcBankLogo(option, Modifier.size(width = 60.dp, height = 34.dp))
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 else -> logos[option]?.let { logo ->
