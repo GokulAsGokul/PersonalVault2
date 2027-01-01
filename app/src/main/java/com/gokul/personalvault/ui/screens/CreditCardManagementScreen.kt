@@ -404,7 +404,8 @@ private fun CcCardForm(
                 label = "Card Network *",
                 value = network,
                 options = listOf("Visa", "Mastercard", "RuPay", "American Express", "Discover"),
-                onSelect = { network = it }
+                onSelect = { network = it },
+                networkLogo = true
             )
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -931,6 +932,52 @@ private fun CcField(
 }
 
 @Composable
+private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
+    val tileShape = RoundedCornerShape(6.dp)
+    Box(
+        modifier.clip(tileShape).background(Color.White),
+        contentAlignment = Alignment.Center
+    ) {
+        when (network) {
+            "Visa" -> Text(
+                "VISA",
+                color = Color(0xFF1A1F71),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Black,
+                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+            )
+            "Mastercard" -> androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 3.dp)) {
+                val radius = size.height * 0.43f
+                drawCircle(Color(0xFFEB001B), radius, androidx.compose.ui.geometry.Offset(size.width * 0.40f, size.height * 0.5f))
+                drawCircle(Color(0xFFF79E1B), radius, androidx.compose.ui.geometry.Offset(size.width * 0.62f, size.height * 0.5f))
+            }
+            "RuPay" -> Text(
+                buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFF1456A0), fontWeight = FontWeight.ExtraBold))
+                    append("Ru")
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFE87524), fontWeight = FontWeight.ExtraBold))
+                    append("Pay")
+                    pop()
+                    pop()
+                },
+                fontSize = 13.sp
+            )
+            "American Express" -> Box(
+                Modifier.fillMaxSize().padding(2.dp).background(Color(0xFF2671B9)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("AMERICAN\nEXPRESS", color = Color.White, fontSize = 7.sp, lineHeight = 8.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+            }
+            "Discover" -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text("DISCOVER", color = Color(0xFF202020), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                Box(Modifier.padding(top = 1.dp).width(28.dp).height(3.dp).background(Color(0xFFF58220), RoundedCornerShape(50)))
+            }
+            else -> Text(network.take(5), color = Color.DarkGray, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
 private fun CcDropdown(
     label: String,
     value: String,
@@ -938,7 +985,8 @@ private fun CcDropdown(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    logos: Map<String, String> = emptyMap()
+    logos: Map<String, String> = emptyMap(),
+    networkLogo: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
     val fieldShape = RoundedCornerShape(16.dp)
@@ -1001,16 +1049,21 @@ private fun CcDropdown(
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        logos[option]?.let { logo ->
-                            Box(
-                                Modifier.size(width = 48.dp, height = 30.dp)
-                                    .clip(RoundedCornerShape(7.dp))
-                                    .background(Color(0xFFF3EDF7)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(logo, color = Color(0xFF32223D), fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                            }
+                        if (networkLogo) {
+                            CcNetworkLogo(option, Modifier.size(width = 52.dp, height = 32.dp))
                             Spacer(Modifier.width(12.dp))
+                        } else {
+                            logos[option]?.let { logo ->
+                                Box(
+                                    Modifier.size(width = 48.dp, height = 30.dp)
+                                        .clip(RoundedCornerShape(7.dp))
+                                        .background(Color(0xFFF3EDF7)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(logo, color = Color(0xFF32223D), fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                                }
+                                Spacer(Modifier.width(12.dp))
+                            }
                         }
                         Text(option, color = if (selected) Color.White else Color(0xFFE7DDEC), modifier = Modifier.weight(1f), fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
                         if (selected) Text("✓", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
