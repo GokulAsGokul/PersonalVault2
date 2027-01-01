@@ -26,6 +26,12 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import java.util.Calendar
+import java.util.Locale
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.UUID
 
 private val CcBg = Color(0xFF120E18)
@@ -59,6 +65,7 @@ private data class CcCard(
     val statementDay: Int,
     val dueDay: Int,
     val country: CcCountry,
+    val network: String,
     val status: CcCardStatus = CcCardStatus.ACTIVE,
     val outstanding: Double = 0.0
 ) {
@@ -127,14 +134,14 @@ fun CreditCardManagementScreen(
             CcPage.ADD_CARD, CcPage.EDIT_CARD -> CcCardForm(
                 card = if (editing) selectedCard else null,
                 onBack = { page = if (editing) CcPage.CARD_DETAILS else CcPage.OVERVIEW },
-                onSave = { issuer, variant, number, expiry, limit, statementDay, dueDay, country ->
+                onSave = { issuer, variant, number, expiry, limit, statementDay, dueDay, country, network ->
                     val lastFour = if (editing && number.isBlank()) selectedCard?.lastFour.orEmpty() else number.filter(Char::isDigit).takeLast(4)
                     if (editing && selectedCard != null) {
                         cards = cards.map {
                             if (it.id == selectedCard.id) it.copy(
                                 issuer = issuer, variant = variant, lastFour = lastFour,
                                 expiry = expiry, limit = limit, statementDay = statementDay,
-                                dueDay = dueDay, country = country
+                                dueDay = dueDay, country = country, network = network
                             ) else it
                         }
                         page = CcPage.CARD_DETAILS
@@ -146,7 +153,7 @@ fun CreditCardManagementScreen(
                             val newCard = CcCard(
                                 issuer = issuer, variant = variant, lastFour = lastFour,
                                 expiry = expiry, limit = limit, statementDay = statementDay,
-                                dueDay = dueDay, country = country
+                                dueDay = dueDay, country = country, network = network
                             )
                             cards = cards + newCard
                             selectedCardId = newCard.id
@@ -309,7 +316,7 @@ private fun CcOverview(
 @Composable
 private fun CcCardForm(
     card: CcCard?, onBack: () -> Unit,
-    onSave: (String, String, String, String, Double, Int, Int, CcCountry) -> Unit
+    onSave: (String, String, String, String, Double, Int, Int, CcCountry, String) -> Unit
 ) {
     var issuer by remember(card?.id) { mutableStateOf(card?.issuer.orEmpty()) }
     var variant by remember(card?.id) { mutableStateOf(card?.variant.orEmpty()) }
@@ -319,39 +326,244 @@ private fun CcCardForm(
     var statementDay by remember(card?.id) { mutableStateOf(card?.statementDay?.toString().orEmpty()) }
     var dueDay by remember(card?.id) { mutableStateOf(card?.dueDay?.toString().orEmpty()) }
     var country by remember(card?.id) { mutableStateOf(card?.country ?: CcCountry.INDIA) }
-    var network by remember(card?.id) { mutableStateOf("Visa") }
+    var network by remember(card?.id) { mutableStateOf(card?.network ?: "") }
+    var showExpiryPicker by remember { mutableStateOf(false) }
+
     val valid = issuer.isNotBlank() && variant.isNotBlank() &&
         (card != null || number.filter(Char::isDigit).length in 13..19) &&
-        expiry.matches(Regex("(0[1-9]|1[0-2])/[0-9]{2}")) &&
+        CcIsFutureExpiry(expiry) &&
         (limit.toDoubleOrNull() ?: 0.0) > 0 &&
         (statementDay.toIntOrNull() ?: 0) in 1..31 &&
-        (dueDay.toIntOrNull() ?: 0) in 1..31
+        (dueDay.toIntOrNull() ?: 0) in 1..31 &&
+        network.isNotBlank()
 
     Column(Modifier.fillMaxSize()) {
         CcHeader(if (card == null) "Add Credit Card" else "Edit Credit Card", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
-            CcHero(if (card == null) "Add Credit Card" else "Edit Card Details", "Enter your card profile and billing details", Icons.Outlined.CreditCard)
-            Spacer(Modifier.height(16.dp))
-            CcField("Card Issuer *", issuer, { issuer = it }, "e.g. HDFC Bank")
+            CcDropdown(
+                label = "Card Issuer *",
+                value = issuer,
+                options = listOf(
+                    "HDFC Bank", "State Bank of India", "ICICI Bank", "Axis Bank",
+                    "Kotak Mahindra Bank", "IDFC FIRST Bank", "IndusInd Bank",
+                    "Bank of Baroda", "Yes Bank", "Federal Bank"
+                ),
+                onSelect = { issuer = it },
+                logos = mapOf(
+                    "HDFC Bank" to "HDFC", "State Bank of India" to "SBI",
+                    "ICICI Bank" to "ICICI", "Axis Bank" to "AXIS",
+                    "Kotak Mahindra Bank" to "KOTAK", "IDFC FIRST Bank" to "IDFC",
+                    "IndusInd Bank" to "INDUS", "Bank of Baroda" to "BOB",
+                    "Yes Bank" to "YES", "Federal Bank" to "FED"
+                )
+            )
             CcField("Card Variant / Name *", variant, { variant = it }, "e.g. Millennia")
-            CcField("Card Number *", number, { number = it.filter(Char::isDigit).take(19) }, "Card number", keyboard = KeyboardType.Number, visual = if (card == null) VisualTransformation.None else PasswordVisualTransformation())
-            CcField("Expiry (MM/YY) *", expiry, { expiry = it.take(5) }, "MM/YY")
-            CcField("Credit Limit *", limit, { limit = it.filter(Char::isDigit).take(12) }, "Credit limit", keyboard = KeyboardType.Number)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                CcField("Statement Day *", statementDay, { statementDay = it.filter(Char::isDigit).take(2) }, "1–31", Modifier.weight(1f), KeyboardType.Number)
-                CcField("Payment Due Day *", dueDay, { dueDay = it.filter(Char::isDigit).take(2) }, "1–31", Modifier.weight(1f), KeyboardType.Number)
+            CcField(
+                "Card Number *", number,
+                { number = it.filter(Char::isDigit).take(19) },
+                "Card number", keyboard = KeyboardType.Number,
+                visual = if (card == null) VisualTransformation.None else PasswordVisualTransformation()
+            )
+            CcDateField(
+                label = "Expiry (MM/YYYY) *",
+                value = expiry,
+                onClick = { showExpiryPicker = true }
+            )
+            CcField("Credit Limit *", limit, { limit = it.filter { ch -> ch.isDigit() || ch == '.' }.take(15) }, "Credit limit", keyboard = KeyboardType.Decimal)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                CcDropdown(
+                    label = "Statement Day *",
+                    value = statementDay,
+                    options = (1..31).map(Int::toString),
+                    onSelect = { statementDay = it },
+                    modifier = Modifier.weight(1f)
+                )
+                CcDropdown(
+                    label = "Payment Due Day *",
+                    value = dueDay,
+                    options = (1..31).map(Int::toString),
+                    onSelect = { dueDay = it },
+                    modifier = Modifier.weight(1f)
+                )
             }
-            CcChoice("Account Country", country.label + "  " + country.flag, { country = if (country == CcCountry.INDIA) CcCountry.OMAN else CcCountry.INDIA })
-            CcChoice("Currency", country.currency, {}, enabled = false)
-            CcChoice("Card Network (Optional)", network, { network = if (network == "Visa") "Mastercard" else "Visa" })
-            Spacer(Modifier.height(16.dp))
-            Text("Card number and expiry are sensitive. Secure encryption and owner verification are required before production storage.", color = CcAmber, fontSize = 12.sp)
+            CcDropdown(
+                label = "Account Country *",
+                value = "${country.flag}  ${country.label}",
+                options = CcCountry.entries.map { "${it.flag}  ${it.label}" },
+                onSelect = { selected -> country = CcCountry.entries.first { "${it.flag}  ${it.label}" == selected } }
+            )
+            CcDropdown(
+                label = "Currency",
+                value = country.currency,
+                options = listOf(country.currency),
+                onSelect = {},
+                enabled = false
+            )
+            CcDropdown(
+                label = "Card Network *",
+                value = network,
+                options = listOf("Visa", "Mastercard", "RuPay", "American Express", "Discover"),
+                onSelect = { network = it }
+            )
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CcButton("Cancel", onBack, Modifier.weight(1f), secondary = true)
-                CcButton("Save", { if (valid) onSave(issuer.trim(), variant.trim(), number, expiry, limit.toDoubleOrNull() ?: 0.0, statementDay.toInt(), dueDay.toInt(), country) }, Modifier.weight(1f), enabled = valid)
+                CcButton(
+                    "Save",
+                    {
+                        if (valid) onSave(
+                            issuer.trim(), variant.trim(), number, expiry,
+                            limit.toDoubleOrNull() ?: 0.0,
+                            statementDay.toInt(), dueDay.toInt(), country, network
+                        )
+                    },
+                    Modifier.weight(1f),
+                    enabled = valid
+                )
             }
             Spacer(Modifier.height(24.dp))
+        }
+    }
+
+    if (showExpiryPicker) {
+        CcMonthYearPicker(
+            initialValue = expiry,
+            onDismiss = { showExpiryPicker = false },
+            onSelect = {
+                expiry = it
+                showExpiryPicker = false
+            }
+        )
+    }
+}
+
+private fun CcIsFutureExpiry(value: String): Boolean {
+    val match = Regex("^(0[1-9]|1[0-2])/(\\d{4})$").matchEntire(value) ?: return false
+    val month = match.groupValues[1].toInt()
+    val year = match.groupValues[2].toInt()
+    val now = Calendar.getInstance()
+    val currentYear = now.get(Calendar.YEAR)
+    val currentMonth = now.get(Calendar.MONTH) + 1
+    return year > currentYear || (year == currentYear && month >= currentMonth)
+}
+
+@Composable
+private fun CcDateField(label: String, value: String, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+        Box {
+            OutlinedTextField(
+                value = value,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(label, color = CcMuted) },
+                placeholder = { Text("MM/YYYY", color = CcMuted.copy(alpha = 0.65f)) },
+                trailingIcon = { Icon(Icons.Outlined.CalendarMonth, null, tint = CcMuted) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = CcAccent, unfocusedBorderColor = CcMutedPurple,
+                    focusedTextColor = CcText, unfocusedTextColor = CcText,
+                    focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent
+                )
+            )
+            Box(
+                Modifier.matchParentSize().clip(RoundedCornerShape(16.dp))
+                    .clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null,
+                        onClick = onClick
+                    )
+            )
+        }
+    }
+}
+
+@Composable
+private fun CcMonthYearPicker(
+    initialValue: String,
+    onDismiss: () -> Unit,
+    onSelect: (String) -> Unit
+) {
+    val now = Calendar.getInstance()
+    val minYear = now.get(Calendar.YEAR)
+    val parsed = Regex("^(\\d{2})/(\\d{4})$").matchEntire(initialValue)
+    var selectedMonth by remember { mutableIntStateOf(parsed?.groupValues?.get(1)?.toIntOrNull() ?: (now.get(Calendar.MONTH) + 1)) }
+    var selectedYear by remember { mutableIntStateOf(parsed?.groupValues?.get(2)?.toIntOrNull()?.coerceAtLeast(minYear) ?: minYear) }
+    val months = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp)
+                .clip(RoundedCornerShape(26.dp))
+                .background(Color(0xFF1B1423))
+                .border(1.dp, Color(0xFF76509A), RoundedCornerShape(26.dp))
+        ) {
+            Box(
+                Modifier.fillMaxWidth().height(64.dp)
+                    .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF332044), Color(0xFF70409A), Color(0xFF38204F)))),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.CalendarMonth, null, tint = Color(0xFFE8C8FF))
+                    Spacer(Modifier.width(12.dp))
+                    Text("Select Expiry", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CcPickerColumn(
+                    title = "Month",
+                    modifier = Modifier.weight(1f),
+                    options = months.mapIndexed { index, month -> (index + 1) to month },
+                    selected = selectedMonth,
+                    onSelect = { selectedMonth = it }
+                )
+                CcPickerColumn(
+                    title = "Year",
+                    modifier = Modifier.weight(1f),
+                    options = (minYear..(minYear + 25)).map { it to it.toString() },
+                    selected = selectedYear,
+                    onSelect = { selectedYear = it }
+                )
+            }
+            Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 16.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = CcAccent)) { Text("Cancel") }
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = { onSelect("%02d/%04d".format(Locale.US, selectedMonth, selectedYear)) },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = CcMutedPurple, contentColor = Color.White)
+                ) { Text("Select") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CcPickerColumn(
+    title: String,
+    modifier: Modifier,
+    options: List<Pair<Int, String>>,
+    selected: Int,
+    onSelect: (Int) -> Unit
+) {
+    Column(modifier) {
+        Text(title, color = CcMuted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
+        Column(
+            Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState())
+                .clip(RoundedCornerShape(14.dp)).background(CcSurface).border(1.dp, CcMutedPurple, RoundedCornerShape(14.dp))
+                .padding(5.dp)
+        ) {
+            options.forEach { (value, label) ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        .background(if (selected == value) CcMutedPurple else Color.Transparent)
+                        .clickable { onSelect(value) }.padding(horizontal = 10.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(label, color = CcText, modifier = Modifier.weight(1f), fontSize = 13.sp)
+                    if (selected == value) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
@@ -717,17 +929,92 @@ private fun CcField(
 }
 
 @Composable
-private fun CcChoice(label: String, value: String, onClick: () -> Unit, enabled: Boolean = true) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-        Text(label, color = CcMuted, fontSize = 12.sp)
-        Row(
-            Modifier.fillMaxWidth().border(1.dp, CcMutedPurple, RoundedCornerShape(16.dp))
-                .background(CcSurface, RoundedCornerShape(16.dp))
-                .clickable(enabled = enabled, onClick = onClick).padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(value, color = CcText, modifier = Modifier.weight(1f))
-            Icon(Icons.Outlined.ArrowDropDown, null, tint = CcMuted)
+private fun CcDropdown(
+    label: String,
+    value: String,
+    options: List<String>,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    logos: Map<String, String> = emptyMap()
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val fieldShape = RoundedCornerShape(16.dp)
+    Column(modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+        Box(Modifier.fillMaxWidth()) {
+            OutlinedTextField(
+                value = value,
+                onValueChange = {},
+                readOnly = true,
+                enabled = enabled,
+                label = { Text(label, color = CcMuted) },
+                trailingIcon = {
+                    Icon(
+                        Icons.Outlined.ArrowDropDown,
+                        contentDescription = "Select $label",
+                        tint = CcMuted,
+                        modifier = Modifier.rotate(if (expanded) 180f else 0f)
+                    )
+                },
+                shape = if (expanded) RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 0.dp, bottomEnd = 0.dp) else fieldShape,
+                modifier = Modifier.fillMaxWidth(),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = CcAccent,
+                    unfocusedBorderColor = CcMutedPurple,
+                    focusedTextColor = CcText,
+                    unfocusedTextColor = CcText,
+                    disabledTextColor = CcText,
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    disabledContainerColor = Color.Transparent
+                )
+            )
+            if (enabled) {
+                Box(
+                    Modifier.matchParentSize().clip(
+                        if (expanded) RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 0.dp, bottomEnd = 0.dp) else fieldShape
+                    ).clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null
+                    ) { expanded = !expanded }
+                )
+            }
+        }
+        if (expanded && enabled) {
+            val menuShape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
+            Column(
+                Modifier.fillMaxWidth().clip(menuShape)
+                    .background(Color(0xFF211829))
+                    .border(1.dp, Color(0xFF76509A), menuShape)
+                    .padding(horizontal = 7.dp, vertical = 5.dp)
+                    .heightIn(max = 250.dp).verticalScroll(rememberScrollState())
+            ) {
+                options.forEach { option ->
+                    val selected = option == value
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (selected) Color(0xFF7040A0) else Color.Transparent)
+                            .clickable { onSelect(option); expanded = false }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        logos[option]?.let { logo ->
+                            Box(
+                                Modifier.size(width = 48.dp, height = 30.dp)
+                                    .clip(RoundedCornerShape(7.dp))
+                                    .background(Color(0xFFF3EDF7)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(logo, color = Color(0xFF32223D), fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                            }
+                            Spacer(Modifier.width(12.dp))
+                        }
+                        Text(option, color = if (selected) Color.White else Color(0xFFE7DDEC), modifier = Modifier.weight(1f), fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+                        if (selected) Text("✓", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
         }
     }
 }
