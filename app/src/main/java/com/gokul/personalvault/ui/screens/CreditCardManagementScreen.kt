@@ -1007,7 +1007,8 @@ private fun CcDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val fieldShape = RoundedCornerShape(16.dp)
-    Column(modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+
+    BoxWithConstraints(modifier.fillMaxWidth().padding(bottom = 10.dp)) {
         Box(Modifier.fillMaxWidth()) {
             OutlinedTextField(
                 value = value,
@@ -1029,10 +1030,10 @@ private fun CcDropdown(
                         modifier = Modifier.rotate(if (expanded) 180f else 0f)
                     )
                 },
-                shape = if (expanded) RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 0.dp, bottomEnd = 0.dp) else fieldShape,
+                shape = fieldShape,
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = CcAccent,
+                    focusedBorderColor = if (expanded) CcAccent else CcMutedPurple,
                     unfocusedBorderColor = CcMutedPurple,
                     focusedTextColor = CcText,
                     unfocusedTextColor = CcText,
@@ -1044,59 +1045,68 @@ private fun CcDropdown(
             )
             if (enabled) {
                 Box(
-                    Modifier.matchParentSize().clip(
-                        if (expanded) RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 0.dp, bottomEnd = 0.dp) else fieldShape
-                    ).clickable(
+                    Modifier.matchParentSize().clip(fieldShape).clickable(
                         interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                         indication = null
                     ) { expanded = !expanded }
                 )
             }
         }
-        if (expanded && enabled) {
-            val menuShape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
-            Column(
-                Modifier.fillMaxWidth().clip(menuShape)
-                    .background(Color(0xFF211829))
-                    .border(1.dp, Color(0xFF76509A), menuShape)
-                    .padding(horizontal = 7.dp, vertical = 5.dp)
-                    .heightIn(max = 250.dp).verticalScroll(rememberScrollState())
-            ) {
-                options.forEach { option ->
-                    val selected = option == value
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 2.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (selected) Color(0xFF7040A0) else Color.Transparent)
-                            .clickable { onSelect(option); expanded = false }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        when {
-                            networkLogo -> {
-                                CcNetworkLogo(option, Modifier.size(width = 52.dp, height = 32.dp))
-                                Spacer(Modifier.width(12.dp))
-                            }
-                            bankLogo -> {
-                                CcBankLogo(option, Modifier.size(width = 44.dp, height = 30.dp))
-                                Spacer(Modifier.width(12.dp))
-                            }
-                            else -> logos[option]?.let { logo ->
-                                Box(
-                                    Modifier.size(width = 48.dp, height = 30.dp)
-                                        .clip(RoundedCornerShape(7.dp))
-                                        .background(Color(0xFFF3EDF7)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(logo, color = Color(0xFF32223D), fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+
+        DropdownMenu(
+            expanded = expanded && enabled,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier
+                .width(maxWidth)
+                .heightIn(max = 260.dp)
+                .border(1.dp, Color(0xFF76509A), RoundedCornerShape(10.dp)),
+            shape = RoundedCornerShape(10.dp),
+            containerColor = Color(0xFF211829),
+            tonalElevation = 0.dp,
+            shadowElevation = 8.dp
+        ) {
+            options.forEach { option ->
+                val selected = option == value
+                DropdownMenuItem(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            when {
+                                networkLogo -> {
+                                    CcNetworkLogo(option, Modifier.size(width = 52.dp, height = 32.dp))
+                                    Spacer(Modifier.width(12.dp))
                                 }
-                                Spacer(Modifier.width(12.dp))
+                                bankLogo -> {
+                                    CcBankLogo(option, Modifier.size(width = 44.dp, height = 30.dp))
+                                    Spacer(Modifier.width(12.dp))
+                                }
+                                else -> logos[option]?.let { logo ->
+                                    Box(
+                                        Modifier.size(width = 48.dp, height = 30.dp)
+                                            .clip(RoundedCornerShape(7.dp))
+                                            .background(Color(0xFFF3EDF7)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(logo, color = Color(0xFF32223D), fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                                    }
+                                    Spacer(Modifier.width(12.dp))
+                                }
                             }
+                            Text(
+                                option,
+                                color = if (selected) Color.White else Color(0xFFE7DDEC),
+                                modifier = Modifier.weight(1f),
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                            if (selected) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
                         }
-                        Text(option, color = if (selected) Color.White else Color(0xFFE7DDEC), modifier = Modifier.weight(1f), fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
-                        if (selected) Text("✓", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                    }
-                }
+                    },
+                    onClick = {
+                        onSelect(option)
+                        expanded = false
+                    },
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 2.dp),
+                    colors = MenuDefaults.itemColors(textColor = CcText)
+                )
             }
         }
     }
