@@ -345,18 +345,12 @@ private fun CcCardForm(
                 label = "Card Issuer *",
                 value = issuer,
                 options = listOf(
-                    "HDFC Bank", "State Bank of India", "ICICI Bank", "Axis Bank",
-                    "Kotak Mahindra Bank", "IDFC FIRST Bank", "IndusInd Bank",
-                    "Bank of Baroda", "Yes Bank", "Federal Bank"
+                    "Axis Bank", "Bank of Baroda", "DBS Bank", "Federal Bank",
+                    "HDFC Bank", "ICICI Bank", "IDFC FIRST Bank", "IndusInd Bank",
+                    "Kotak Mahindra Bank", "State Bank of India", "Yes Bank"
                 ),
                 onSelect = { issuer = it },
-                logos = mapOf(
-                    "HDFC Bank" to "HDFC", "State Bank of India" to "SBI",
-                    "ICICI Bank" to "ICICI", "Axis Bank" to "AXIS",
-                    "Kotak Mahindra Bank" to "KOTAK", "IDFC FIRST Bank" to "IDFC",
-                    "IndusInd Bank" to "INDUS", "Bank of Baroda" to "BOB",
-                    "Yes Bank" to "YES", "Federal Bank" to "FED"
-                )
+                bankLogo = true
             )
             CcField("Card Variant / Name *", variant, { variant = it }, "e.g. Millennia")
             CcField(
@@ -403,7 +397,7 @@ private fun CcCardForm(
             CcDropdown(
                 label = "Card Network *",
                 value = network,
-                options = listOf("Visa", "Mastercard", "RuPay", "American Express", "Discover"),
+                options = listOf("American Express", "Discover", "Mastercard", "RuPay", "Visa"),
                 onSelect = { network = it },
                 networkLogo = true
             )
@@ -978,6 +972,27 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
+    val (abbr, background, foreground) = when (bank) {
+        "Axis Bank" -> Triple("AXIS", Color(0xFF8B1E3F), Color.White)
+        "Bank of Baroda" -> Triple("BOB", Color(0xFFE66A22), Color.White)
+        "DBS Bank" -> Triple("DBS", Color(0xFFE31B34), Color.White)
+        "Federal Bank" -> Triple("FED", Color(0xFF6A2C91), Color.White)
+        "HDFC Bank" -> Triple("HDFC", Color(0xFF07569B), Color.White)
+        "ICICI Bank" -> Triple("ICICI", Color(0xFFB66A20), Color.White)
+        "IDFC FIRST Bank" -> Triple("IDFC", Color(0xFFB51F35), Color.White)
+        "IndusInd Bank" -> Triple("INDUS", Color(0xFF8B1737), Color.White)
+        "Kotak Mahindra Bank" -> Triple("KOTAK", Color(0xFFED1C24), Color.White)
+        "State Bank of India" -> Triple("SBI", Color(0xFF1B4F91), Color.White)
+        "Yes Bank" -> Triple("YES", Color(0xFF1C3D72), Color.White)
+        else -> Triple(bank.take(4).uppercase(), Color(0xFFEDE7F3), Color(0xFF32223D))
+    }
+    Box(modifier.clip(RoundedCornerShape(6.dp)).background(background), contentAlignment = Alignment.Center) {
+        Text(abbr, color = foreground, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
 private fun CcDropdown(
     label: String,
     value: String,
@@ -986,7 +1001,8 @@ private fun CcDropdown(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     logos: Map<String, String> = emptyMap(),
-    networkLogo: Boolean = false
+    networkLogo: Boolean = false,
+    bankLogo: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
     val fieldShape = RoundedCornerShape(16.dp)
@@ -998,6 +1014,12 @@ private fun CcDropdown(
                 readOnly = true,
                 enabled = enabled,
                 label = { Text(label, color = CcMuted) },
+                leadingIcon = {
+                    when {
+                        networkLogo && value.isNotBlank() -> CcNetworkLogo(value, Modifier.size(width = 44.dp, height = 28.dp))
+                        bankLogo && value.isNotBlank() -> CcBankLogo(value, Modifier.size(width = 44.dp, height = 28.dp))
+                    }
+                },
                 trailingIcon = {
                     Icon(
                         Icons.Outlined.ArrowDropDown,
@@ -1049,11 +1071,16 @@ private fun CcDropdown(
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (networkLogo) {
-                            CcNetworkLogo(option, Modifier.size(width = 52.dp, height = 32.dp))
-                            Spacer(Modifier.width(12.dp))
-                        } else {
-                            logos[option]?.let { logo ->
+                        when {
+                            networkLogo -> {
+                                CcNetworkLogo(option, Modifier.size(width = 52.dp, height = 32.dp))
+                                Spacer(Modifier.width(12.dp))
+                            }
+                            bankLogo -> {
+                                CcBankLogo(option, Modifier.size(width = 44.dp, height = 30.dp))
+                                Spacer(Modifier.width(12.dp))
+                            }
+                            else -> logos[option]?.let { logo ->
                                 Box(
                                     Modifier.size(width = 48.dp, height = 30.dp)
                                         .clip(RoundedCornerShape(7.dp))
