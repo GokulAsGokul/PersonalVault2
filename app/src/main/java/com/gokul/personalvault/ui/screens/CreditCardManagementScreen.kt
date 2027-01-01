@@ -351,9 +351,12 @@ private fun CcCardForm(
                 label = "Card Issuer *",
                 value = issuer,
                 options = listOf(
-                    "Axis Bank", "Bank of Baroda", "Canara Bank", "DBS Bank",
-                    "Federal Bank", "HDFC Bank", "ICICI Bank", "IDFC FIRST Bank",
-                    "IndusInd Bank", "Kotak Mahindra Bank", "State Bank of India", "Yes Bank"
+                    "Axis Bank", "Bank of Baroda", "Bank of India", "Canara Bank",
+                    "City Union Bank", "DBS Bank", "Federal Bank", "HDFC Bank",
+                    "ICICI Bank", "IDFC FIRST Bank", "Indian Bank", "Indian Overseas Bank",
+                    "IndusInd Bank Ltd", "Karur Vysya Bank", "Kotak Mahindra Bank",
+                    "Punjab National Bank", "South Indian Bank", "State Bank of India",
+                    "Union Bank of India", "YES Bank"
                 ),
                 onSelect = { issuer = it },
                 bankLogo = true
@@ -984,7 +987,9 @@ private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
         "Bank of Baroda" -> "bank_logos/bank_of_baroda_full.svg"
         "Canara Bank" -> "bank_logos/canara_bank_full.svg"
         "DBS Bank" -> "bank_logos/dbs_bank_full.svg"
-        "Federal Bank" -> "bank_logos/federal_bank_full.svg"
+        "Federal Bank" -> "bank_logos/FEDERALBNK.NS_BIG.svg"
+        "Karur Vysya Bank" -> "bank_logos/KARURVYSYA.NS_BIG.svg"
+        "Bank of India" -> "bank_logos/BANKOFINDIA.NS_BIG.webp"
         "HDFC Bank" -> "bank_logos/hdfc_bank_full.svg"
         "ICICI Bank" -> "bank_logos/icici_bank_full.svg"
         "IDFC FIRST Bank" -> "bank_logos/idfc_first_bank_full.svg"
