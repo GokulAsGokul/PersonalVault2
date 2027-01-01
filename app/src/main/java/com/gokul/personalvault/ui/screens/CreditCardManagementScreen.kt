@@ -755,7 +755,7 @@ private fun CcFilters(onBack: () -> Unit, onApply: () -> Unit) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(22.dp)) {
             CcHero("Search & Filters", "Narrow down card transactions", Icons.Outlined.FilterList)
             Spacer(Modifier.height(16.dp))
-            CcChoice("Card", "All Cards", {})
+            CcDropdown("Card", "All Cards", listOf("All Cards"), {}, enabled = true)
             CcField("From Date", "", {}, "DD/MM/YYYY")
             CcField("To Date", "", {}, "DD/MM/YYYY")
             Text("Transaction Type", color = CcMuted, fontSize = 12.sp)
@@ -764,7 +764,7 @@ private fun CcFilters(onBack: () -> Unit, onApply: () -> Unit) {
                     FilterChip(selected = type == item, onClick = { type = item }, label = { Text(item, fontSize = 10.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = CcMutedPurple, selectedLabelColor = CcText))
                 }
             }
-            CcChoice("Category", category, { category = if (category == "All Categories") "Fuel" else "All Categories" })
+            CcDropdown("Category", category, listOf("All Categories", "Fuel", "Groceries", "Shopping", "Travel", "Dining", "Other"), { category = it })
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 CcField("Minimum Amount", "", {}, "0.00", Modifier.weight(1f), KeyboardType.Decimal)
                 CcField("Maximum Amount", "", {}, "0.00", Modifier.weight(1f), KeyboardType.Decimal)
