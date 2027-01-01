@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import com.caverock.androidsvg.SVG
+import android.graphics.RectF
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -993,7 +994,7 @@ private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
         else -> null
     }
     val context = LocalContext.current
-    val svg = remember(context, assetName) {
+    val svg: SVG? = remember(context, assetName) {
         assetName?.let { path -> runCatching { SVG.getFromAsset(context.assets, path) }.getOrNull() }
     }
     Box(
@@ -1001,9 +1002,12 @@ private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         if (svg != null) {
-            androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(3.dp)) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(4.dp)) {
                 drawIntoCanvas { canvas ->
-                    svg.renderToCanvas(canvas.nativeCanvas)
+                    svg.renderToCanvas(
+                        canvas.nativeCanvas,
+                        RectF(0f, 0f, size.width, size.height)
+                    )
                 }
             }
         } else {
@@ -1095,7 +1099,7 @@ private fun CcDropdown(
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 bankLogo -> {
-                                    CcBankLogo(option, Modifier.size(width = 44.dp, height = 30.dp))
+                                    CcBankLogo(option, Modifier.size(width = 48.dp, height = 32.dp))
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 else -> logos[option]?.let { logo ->
