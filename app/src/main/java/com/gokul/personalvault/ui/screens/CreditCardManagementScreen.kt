@@ -416,7 +416,7 @@ private fun CcCardForm(
             CcDropdown(
                 label = "Card Network *",
                 value = network,
-                options = listOf("American Express", "Discover", "Mastercard", "RuPay", "Visa"),
+                options = listOf("American Express", "Mastercard", "RuPay", "Visa"),
                 onSelect = { network = it },
                 networkLogo = true
             )
@@ -984,10 +984,6 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
                 contentAlignment = Alignment.Center
             ) {
                 Text("AMERICAN\nEXPRESS", color = Color.White, fontSize = 7.sp, lineHeight = 8.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-            }
-            "Discover" -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text("DISCOVER", color = Color(0xFF202020), fontSize = 8.sp, fontWeight = FontWeight.Black)
-                Box(Modifier.padding(top = 1.dp).width(28.dp).height(3.dp).background(Color(0xFFF58220), RoundedCornerShape(50)))
             }
             else -> Text(network.take(5), color = Color.DarkGray, fontSize = 8.sp, fontWeight = FontWeight.Bold)
         }
