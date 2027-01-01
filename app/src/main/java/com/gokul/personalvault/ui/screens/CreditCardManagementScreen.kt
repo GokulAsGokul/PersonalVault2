@@ -349,18 +349,33 @@ private fun CcCardForm(
         CcHeader(if (card == null) "Add Credit Card" else "Edit Credit Card", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
             CcDropdown(
+                label = "Country *",
+                value = "${country.flag}  ${country.label}",
+                options = CcCountry.values().map { "${it.flag}  ${it.label}" },
+                onSelect = { selected ->
+                    val newCountry = CcCountry.values().first { "${it.flag}  ${it.label}" == selected }
+                    if (newCountry != country) {
+                        country = newCountry
+                        issuer = ""
+                    }
+                }
+            )
+            CcDropdown(
                 label = "Card Issuer *",
                 value = issuer,
-                options = listOf(
+                options = if (country == CcCountry.INDIA) listOf(
                     "Axis Bank", "Bank of Baroda", "Bank of India", "Canara Bank",
                     "City Union Bank", "DBS Bank", "Federal Bank", "HDFC Bank",
                     "ICICI Bank", "IDFC FIRST Bank", "Indian Bank", "Indian Overseas Bank",
                     "IndusInd Bank Ltd", "Karur Vysya Bank",
                     "Punjab National Bank", "South Indian Bank", "State Bank of India",
                     "Union Bank of India", "YES Bank"
+                ) else listOf(
+                    "Ahli Bank", "Bank Dhofar", "Bank Muscat",
+                    "National Bank of Oman", "Oman Arab Bank", "Sohar International"
                 ),
                 onSelect = { issuer = it },
-                bankLogo = true
+                bankLogo = country == CcCountry.INDIA
             )
             CcField("Card Variant / Name *", variant, { variant = it }, "e.g. Millennia")
             CcField(
@@ -391,12 +406,6 @@ private fun CcCardForm(
                     modifier = Modifier.weight(1f)
                 )
             }
-            CcDropdown(
-                label = "Account Country *",
-                value = "${country.flag}  ${country.label}",
-                options = CcCountry.values().map { "${it.flag}  ${it.label}" },
-                onSelect = { selected -> country = CcCountry.values().first { "${it.flag}  ${it.label}" == selected } }
-            )
             CcDropdown(
                 label = "Currency",
                 value = country.currency,
