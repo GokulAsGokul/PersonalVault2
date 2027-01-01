@@ -982,39 +982,45 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
-    val assetName = when (bank) {
-        "Axis Bank" -> "bank_logos/axis_bank.svg"
-        "Bank of Baroda" -> "bank_logos/bank_of_baroda.svg"
-        "Canara Bank" -> "bank_logos/canara_bank_full.svg"
-        "DBS Bank" -> "bank_logos/dbs_bank.svg"
-        "Federal Bank" -> "bank_logos/federal_bank.svg"
-        "HDFC Bank" -> "bank_logos/hdfc_bank.svg"
-        "ICICI Bank" -> "bank_logos/icici_bank.svg"
-        "IDFC FIRST Bank" -> "bank_logos/idfc_first_bank.svg"
-        "IndusInd Bank", "IndusInd Bank Ltd" -> "bank_logos/indusind_bank.svg"
-        "State Bank of India" -> "bank_logos/state_bank_of_india.svg"
-        "Yes Bank", "YES Bank" -> "bank_logos/yes_bank.svg"
+    val fileName = when (bank) {
+        "Axis Bank" -> "axis_bank.svg"
+        "Bank of Baroda" -> "bank_of_baroda.svg"
+        "Bank of India" -> "bank_of_india.png"
+        "Canara Bank" -> "canara_bank.png"
+        "City Union Bank" -> "city_union_bank.png"
+        "DBS Bank" -> "dbs_bank.svg"
+        "Federal Bank" -> "federal_bank.svg"
+        "HDFC Bank" -> "hdfc_bank.svg"
+        "ICICI Bank" -> "icici_bank.svg"
+        "IDFC FIRST Bank" -> "idfc_first_bank.png"
+        "Indian Bank" -> "indian_bank.svg"
+        "Indian Overseas Bank" -> "indian_overseas_bank.svg"
+        "IndusInd Bank Ltd", "IndusInd Bank" -> "indusind_bank.png"
+        "Karur Vysya Bank" -> "karur_vysya_bank.svg"
+        "Punjab National Bank" -> "punjab_national_bank.png"
+        "South Indian Bank" -> "south_indian_bank.svg"
+        "State Bank of India" -> "state_bank_of_india.svg"
+        "Union Bank of India" -> "union_bank_of_india.png"
+        "YES Bank", "Yes Bank" -> "yes_bank.svg"
         else -> null
     }
     val context = LocalContext.current
-    val svg: SVG? = remember(context, assetName) {
-        assetName?.let { path -> runCatching { SVG.getFromAsset(context.assets, path) }.getOrNull() }
+    val isPng = fileName?.endsWith(".png", ignoreCase = true) == true
+    val bitmap = remember(context, fileName) {
+        if (isPng && fileName != null) runCatching {
+            context.assets.open("bank_logos/small/$fileName").use { android.graphics.BitmapFactory.decodeStream(it).asImageBitmap() }
+        }.getOrNull() else null
     }
-    Box(
-        modifier.clip(RoundedCornerShape(6.dp)).background(Color.White),
-        contentAlignment = Alignment.Center
-    ) {
-        if (svg != null) {
-            androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 6.dp)) {
-                drawIntoCanvas { canvas ->
-                    svg.renderToCanvas(
-                        canvas.nativeCanvas,
-                        RectF(0f, 0f, size.width, size.height)
-                    )
-                }
+    val svg = remember(context, fileName) {
+        if (!isPng && fileName != null) runCatching { SVG.getFromAsset(context.assets, "bank_logos/small/$fileName") }.getOrNull() else null
+    }
+    Box(modifier.clip(RoundedCornerShape(10.dp)).background(Color.White), contentAlignment = Alignment.Center) {
+        when {
+            bitmap != null -> androidx.compose.foundation.Image(bitmap = bitmap, contentDescription = "$bank logo", contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp))
+            svg != null -> androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(4.dp)) {
+                drawIntoCanvas { canvas -> svg.renderToCanvas(canvas.nativeCanvas, RectF(0f, 0f, size.width, size.height)) }
             }
-        } else {
-            Text(bank.take(4).uppercase(), color = Color(0xFF32223D), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            else -> Text(bank.take(4).uppercase(), color = Color(0xFF32223D), fontSize = 9.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -1102,7 +1108,7 @@ private fun CcDropdown(
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 bankLogo -> {
-                                    CcBankLogo(option, Modifier.size(width = 60.dp, height = 34.dp))
+                                    CcBankLogo(option, Modifier.size(60.dp))
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 else -> logos[option]?.let { logo ->
@@ -1130,7 +1136,8 @@ private fun CcDropdown(
                         onSelect(option)
                         expanded = false
                     },
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 2.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    modifier = Modifier.heightIn(min = 76.dp),
                     colors = MenuDefaults.itemColors(textColor = CcText)
                 )
             }
