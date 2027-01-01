@@ -19,7 +19,6 @@ import androidx.compose.ui.Alignment
 import com.caverock.androidsvg.SVG
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import android.graphics.RectF
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.Modifier
@@ -1003,10 +1002,7 @@ private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
         if (svg != null) {
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(3.dp)) {
                 drawIntoCanvas { canvas ->
-                    svg.renderToCanvas(
-                        canvas.nativeCanvas,
-                        RectF(0f, 0f, size.width, size.height)
-                    )
+                    svg.renderToCanvas(canvas.nativeCanvas)
                 }
             }
         } else {
