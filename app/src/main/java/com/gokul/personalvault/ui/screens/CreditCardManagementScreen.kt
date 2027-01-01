@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
@@ -1140,6 +1141,13 @@ private fun CcDropdown(
                     modifier = Modifier.heightIn(min = 76.dp),
                     colors = MenuDefaults.itemColors(textColor = CcText)
                 )
+                if (option != options.last()) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(start = 90.dp, end = 14.dp),
+                        thickness = 0.6.dp,
+                        color = Color(0xFF3B3044)
+                    )
+                }
             }
         }
     }
