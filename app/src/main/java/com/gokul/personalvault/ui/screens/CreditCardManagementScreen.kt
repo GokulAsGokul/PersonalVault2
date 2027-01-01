@@ -16,6 +16,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import com.caverock.androidsvg.SVG
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import android.graphics.RectF
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.Modifier
@@ -974,22 +978,40 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
-    val (abbr, background, foreground) = when (bank) {
-        "Axis Bank" -> Triple("AXIS", Color(0xFF8B1E3F), Color.White)
-        "Bank of Baroda" -> Triple("BOB", Color(0xFFE66A22), Color.White)
-        "DBS Bank" -> Triple("DBS", Color(0xFFE31B34), Color.White)
-        "Federal Bank" -> Triple("FED", Color(0xFF6A2C91), Color.White)
-        "HDFC Bank" -> Triple("HDFC", Color(0xFF07569B), Color.White)
-        "ICICI Bank" -> Triple("ICICI", Color(0xFFB66A20), Color.White)
-        "IDFC FIRST Bank" -> Triple("IDFC", Color(0xFFB51F35), Color.White)
-        "IndusInd Bank" -> Triple("INDUS", Color(0xFF8B1737), Color.White)
-        "Kotak Mahindra Bank" -> Triple("KOTAK", Color(0xFFED1C24), Color.White)
-        "State Bank of India" -> Triple("SBI", Color(0xFF1B4F91), Color.White)
-        "Yes Bank" -> Triple("YES", Color(0xFF1C3D72), Color.White)
-        else -> Triple(bank.take(4).uppercase(), Color(0xFFEDE7F3), Color(0xFF32223D))
+    val assetName = when (bank) {
+        "Axis Bank" -> "bank_logos/axis_bank.svg"
+        "Bank of Baroda" -> "bank_logos/bank_of_baroda.svg"
+        "DBS Bank" -> "bank_logos/dbs_bank.svg"
+        "Federal Bank" -> "bank_logos/federal_bank.svg"
+        "HDFC Bank" -> "bank_logos/hdfc_bank.svg"
+        "ICICI Bank" -> "bank_logos/icici_bank.svg"
+        "IDFC FIRST Bank" -> "bank_logos/idfc_first_bank.svg"
+        "IndusInd Bank" -> "bank_logos/indusind_bank.svg"
+        "Kotak Mahindra Bank" -> "bank_logos/kotak_mahindra_bank.svg"
+        "State Bank of India" -> "bank_logos/state_bank_of_india.svg"
+        "Yes Bank" -> "bank_logos/yes_bank.svg"
+        else -> null
     }
-    Box(modifier.clip(RoundedCornerShape(6.dp)).background(background), contentAlignment = Alignment.Center) {
-        Text(abbr, color = foreground, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+    val context = LocalContext.current
+    val svg = remember(context, assetName) {
+        assetName?.let { path -> runCatching { SVG.getFromAsset(context.assets, path) }.getOrNull() }
+    }
+    Box(
+        modifier.clip(RoundedCornerShape(6.dp)).background(Color.White),
+        contentAlignment = Alignment.Center
+    ) {
+        if (svg != null) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(3.dp)) {
+                drawIntoCanvas { canvas ->
+                    svg.renderToCanvas(
+                        canvas.nativeCanvas,
+                        RectF(0f, 0f, size.width, size.height)
+                    )
+                }
+            }
+        } else {
+            Text(bank.take(4).uppercase(), color = Color(0xFF32223D), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }
 
