@@ -122,6 +122,36 @@ private fun BcBankLogo(bank: String, modifier: Modifier = Modifier) {
     }
 }
 
+private enum class BcPage { OVERVIEW, DETAILS, ADD_BANK, ADD_CASH, ENTRY, HISTORY, TX_DETAILS }
+private enum class BcCountry(val label: String, val currency: String) { INDIA("India", "INR"), OMAN("Oman", "OMR") }
+private enum class BcStatus { ACTIVE, CLOSED }
+private enum class BcType { INCOME, EXPENSE }
+private data class BcAccount(
+    val id: String = UUID.randomUUID().toString(),
+    val country: BcCountry,
+    val name: String,
+    val number: String = "",
+    val branch: String = "",
+    val type: String = "Savings",
+    val cash: Boolean = false,
+    val opening: Double,
+    val openingDate: String,
+    val balance: Double = opening,
+    val status: BcStatus = BcStatus.ACTIVE
+)
+private data class BcTransaction(
+    val id: String = UUID.randomUUID().toString(),
+    val accountId: String,
+    val type: BcType,
+    val amount: Double,
+    val category: String,
+    val date: String,
+    val mode: String,
+    val notes: String,
+    val before: Double,
+    val after: Double
+)
+
 @Composable
 fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, memberUid: String) {
     val accounts = remember { mutableStateListOf<BcAccount>() }
