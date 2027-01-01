@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -374,7 +375,7 @@ private fun CcCardForm(
                 CcDropdown(
                     label = "Statement Day *",
                     value = statementDay,
-                    options = (1..31).map(Int::toString),
+                    options = (1..31).map { it.toString() },
                     onSelect = { statementDay = it },
                     modifier = Modifier.weight(1f)
                 )
@@ -389,8 +390,8 @@ private fun CcCardForm(
             CcDropdown(
                 label = "Account Country *",
                 value = "${country.flag}  ${country.label}",
-                options = CcCountry.entries.map { "${it.flag}  ${it.label}" },
-                onSelect = { selected -> country = CcCountry.entries.first { "${it.flag}  ${it.label}" == selected } }
+                options = CcCountry.values().map { "${it.flag}  ${it.label}" },
+                onSelect = { selected -> country = CcCountry.values().first { "${it.flag}  ${it.label}" == selected } }
             )
             CcDropdown(
                 label = "Currency",
@@ -455,7 +456,7 @@ private fun CcDateField(label: String, value: String, onClick: () -> Unit) {
                 value = value,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text(label, color = CcMuted) },
+                label = { Text(label, color = CcMuted, fontSize = 11.sp, maxLines = 1) },
                 placeholder = { Text("MM/YYYY", color = CcMuted.copy(alpha = 0.65f)) },
                 trailingIcon = { Icon(Icons.Outlined.CalendarMonth, null, tint = CcMuted) },
                 modifier = Modifier.fillMaxWidth(),
@@ -609,6 +610,7 @@ private fun CcCardDetails(
                     CcInfoRow("Statement Generation Day", "Day ${card.statementDay}")
                     CcInfoRow("Payment Due Day", "Day ${card.dueDay}")
                     CcInfoRow("Statements", statementCount.toString())
+                    CcInfoRow("Card Network", card.network)
                     CcInfoRow("Country / Currency", "${card.country.label} / ${card.country.currency}")
                     CcInfoRow("Status", card.status.name.lowercase().replaceFirstChar(Char::uppercase))
                 }
