@@ -555,15 +555,19 @@ private fun CcPickerColumn(
     Column(modifier) {
         Text(title, color = CcMuted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
         Column(
-            Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState())
-                .clip(RoundedCornerShape(14.dp)).background(CcSurface).border(1.dp, CcMutedPurple, RoundedCornerShape(14.dp))
+            Modifier.fillMaxWidth().height(270.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(CcSurface)
+                .border(1.dp, CcMutedPurple, RoundedCornerShape(14.dp))
+                .verticalScroll(rememberScrollState())
                 .padding(5.dp)
         ) {
             options.forEach { (value, label) ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(10.dp))
                         .background(if (selected == value) CcMutedPurple else Color.Transparent)
-                        .clickable { onSelect(value) }.padding(horizontal = 10.dp, vertical = 10.dp),
+                        .clickable { onSelect(value) }
+                        .padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(label, color = CcText, modifier = Modifier.weight(1f), fontSize = 13.sp)
