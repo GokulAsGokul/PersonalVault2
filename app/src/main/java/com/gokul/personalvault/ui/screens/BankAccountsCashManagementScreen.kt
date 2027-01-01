@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import java.util.UUID
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -78,65 +79,48 @@ import java.util.TimeZone
 
 @Composable
 private fun BcBankLogo(bank: String, modifier: Modifier = Modifier) {
-    val assetName = when (bank) {
-        "Axis Bank" -> "bank_logos/axis_bank_full.svg"
-        "Bank of Baroda" -> "bank_logos/bank_of_baroda_full.svg"
-        "Canara Bank" -> "bank_logos/canara_bank_full.svg"
-        "DBS Bank" -> "bank_logos/dbs_bank_full.svg"
-        "Federal Bank" -> "bank_logos/federal_bank_full.svg"
-        "HDFC Bank" -> "bank_logos/hdfc_bank_full.svg"
-        "ICICI Bank" -> "bank_logos/icici_bank_full.svg"
-        "IDFC FIRST Bank" -> "bank_logos/idfc_first_bank_full.svg"
-        "IndusInd Bank", "IndusInd Bank Ltd" -> "bank_logos/indusind_bank_full.svg"
-        "Kotak Mahindra Bank" -> "bank_logos/kotak_mahindra_bank_full.svg"
-        "State Bank of India" -> "bank_logos/state_bank_of_india_full.svg"
-        "Yes Bank", "YES Bank" -> "bank_logos/yes_bank_full.svg"
+    val fileName = when (bank) {
+        "Axis Bank" -> "axis_bank.svg"
+        "Bank of Baroda" -> "bank_of_baroda.svg"
+        "Bank of India" -> "bank_of_india.png"
+        "Canara Bank" -> "canara_bank.png"
+        "City Union Bank" -> "city_union_bank.png"
+        "DBS Bank" -> "dbs_bank.svg"
+        "Federal Bank" -> "federal_bank.svg"
+        "HDFC Bank" -> "hdfc_bank.svg"
+        "ICICI Bank" -> "icici_bank.svg"
+        "IDFC FIRST Bank" -> "idfc_first_bank.png"
+        "Indian Bank" -> "indian_bank.svg"
+        "Indian Overseas Bank" -> "indian_overseas_bank.svg"
+        "IndusInd Bank Ltd", "IndusInd Bank" -> "indusind_bank.png"
+        "Karur Vysya Bank" -> "karur_vysya_bank.svg"
+        "Punjab National Bank" -> "punjab_national_bank.png"
+        "South Indian Bank" -> "south_indian_bank.svg"
+        "State Bank of India" -> "state_bank_of_india.svg"
+        "Union Bank of India" -> "union_bank_of_india.png"
+        "YES Bank", "Yes Bank" -> "yes_bank.svg"
         else -> null
     }
     val context = LocalContext.current
-    val svg = remember(context, assetName) {
-        assetName?.let { runCatching { SVG.getFromAsset(context.assets, it) }.getOrNull() }
+    val isPng = fileName?.endsWith(".png", ignoreCase = true) == true
+    val bitmap = remember(context, fileName) {
+        if (isPng && fileName != null) runCatching {
+            context.assets.open("bank_logos/large/$fileName").use { android.graphics.BitmapFactory.decodeStream(it).asImageBitmap() }
+        }.getOrNull() else null
     }
-    if (svg != null) {
-        Box(modifier.background(Color.White, RoundedCornerShape(10.dp)).padding(5.dp)) {
-            Canvas(Modifier.fillMaxSize()) {
-                drawIntoCanvas { canvas ->
-                    svg.renderToCanvas(canvas.nativeCanvas, RectF(0f, 0f, size.width, size.height))
-                }
+    val svg = remember(context, fileName) {
+        if (!isPng && fileName != null) runCatching { SVG.getFromAsset(context.assets, "bank_logos/large/$fileName") }.getOrNull() else null
+    }
+    Box(modifier.clip(RoundedCornerShape(10.dp)).background(Color.White).padding(5.dp), contentAlignment = Alignment.Center) {
+        when {
+            bitmap != null -> androidx.compose.foundation.Image(bitmap = bitmap, contentDescription = "$bank logo", contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            svg != null -> Canvas(Modifier.fillMaxSize()) {
+                drawIntoCanvas { canvas -> svg.renderToCanvas(canvas.nativeCanvas, RectF(0f, 0f, size.width, size.height)) }
             }
+            else -> Text(bank, color = Color(0xFF32223D), fontWeight = FontWeight.SemiBold)
         }
     }
 }
-
-private enum class BcPage { OVERVIEW, DETAILS, ADD_BANK, ADD_CASH, ENTRY, HISTORY, TX_DETAILS }
-private enum class BcCountry(val label: String, val currency: String) { INDIA("India", "INR"), OMAN("Oman", "OMR") }
-private enum class BcStatus { ACTIVE, CLOSED }
-private enum class BcType { INCOME, EXPENSE }
-private data class BcAccount(
-    val id: String = UUID.randomUUID().toString(),
-    val country: BcCountry,
-    val name: String,
-    val number: String = "",
-    val branch: String = "",
-    val type: String = "Savings",
-    val cash: Boolean = false,
-    val opening: Double,
-    val openingDate: String,
-    val balance: Double = opening,
-    val status: BcStatus = BcStatus.ACTIVE
-)
-private data class BcTransaction(
-    val id: String = UUID.randomUUID().toString(),
-    val accountId: String,
-    val type: BcType,
-    val amount: Double,
-    val category: String,
-    val date: String,
-    val mode: String,
-    val notes: String,
-    val before: Double,
-    val after: Double
-)
 
 @Composable
 fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, memberUid: String) {
