@@ -1,6 +1,10 @@
 package com.gokul.personalvault.ui.screens
 
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import com.caverock.androidsvg.SVG
+import android.graphics.RectF
 
 import android.os.Vibrator
 
@@ -71,6 +75,38 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+
+@Composable
+private fun BcBankLogo(bank: String, modifier: Modifier = Modifier) {
+    val assetName = when (bank) {
+        "Axis Bank" -> "bank_logos/axis_bank_full.svg"
+        "Bank of Baroda" -> "bank_logos/bank_of_baroda_full.svg"
+        "Canara Bank" -> "bank_logos/canara_bank_full.svg"
+        "DBS Bank" -> "bank_logos/dbs_bank_full.svg"
+        "Federal Bank" -> "bank_logos/federal_bank_full.svg"
+        "HDFC Bank" -> "bank_logos/hdfc_bank_full.svg"
+        "ICICI Bank" -> "bank_logos/icici_bank_full.svg"
+        "IDFC FIRST Bank" -> "bank_logos/idfc_first_bank_full.svg"
+        "IndusInd Bank", "IndusInd Bank Ltd" -> "bank_logos/indusind_bank_full.svg"
+        "Kotak Mahindra Bank" -> "bank_logos/kotak_mahindra_bank_full.svg"
+        "State Bank of India" -> "bank_logos/state_bank_of_india_full.svg"
+        "Yes Bank", "YES Bank" -> "bank_logos/yes_bank_full.svg"
+        else -> null
+    }
+    val context = LocalContext.current
+    val svg = remember(context, assetName) {
+        assetName?.let { runCatching { SVG.getFromAsset(context.assets, it) }.getOrNull() }
+    }
+    if (svg != null) {
+        Box(modifier.background(Color.White, RoundedCornerShape(10.dp)).padding(5.dp)) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawIntoCanvas { canvas ->
+                    svg.renderToCanvas(canvas.nativeCanvas, RectF(0f, 0f, size.width, size.height))
+                }
+            }
+        }
+    }
+}
 
 private enum class BcPage { OVERVIEW, DETAILS, ADD_BANK, ADD_CASH, ENTRY, HISTORY, TX_DETAILS }
 private enum class BcCountry(val label: String, val currency: String) { INDIA("India", "INR"), OMAN("Oman", "OMR") }
@@ -333,6 +369,9 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                 else Column(Modifier.fillMaxSize().padding(16.dp)) {
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (!account.cash) {
+                                BcBankLogo(account.name, Modifier.size(width = 148.dp, height = 58.dp))
+                            }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(account.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                 AssistChip(onClick = {}, label = { Text(account.status.name) })
