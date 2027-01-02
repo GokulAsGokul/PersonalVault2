@@ -42,6 +42,7 @@ import java.util.Locale
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.UUID
+import com.caverock.androidsvg.PreserveAspectRatio
 
 private val CcBg = Color(0xFF120E18)
 private val CcSurface = Color(0xFF211A2B)
@@ -961,17 +962,37 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val logoSvg = remember(context, assetName) {
         assetName?.let { name ->
-            runCatching { SVG.getFromAsset(context.assets, "card_logos/$name") }.getOrNull()
+            runCatching {
+                SVG.getFromAsset(context.assets, "card_logos/$name").apply {
+                    setDocumentWidth("100%")
+                    setDocumentHeight("100%")
+                    if (network == "American Express") {
+                        // Fill the tile and crop the extra blue (top and bottom)
+                        setDocumentPreserveAspectRatio(PreserveAspectRatio.FULLSCREEN)
+                    }
+                }
+            }.getOrNull()
         }
     }
+
     Box(
         modifier.clip(RoundedCornerShape(6.dp)).background(Color.White),
         contentAlignment = Alignment.Center
     ) {
         if (logoSvg != null) {
-            Canvas(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 4.dp)) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (network == "American Express") Modifier
+                        else Modifier.padding(horizontal = 4.dp, vertical = 3.dp)
+                    )
+            ) {
                 drawIntoCanvas { canvas ->
-                    logoSvg.renderToCanvas(canvas.nativeCanvas, RectF(0f, 0f, size.width, size.height))
+                    logoSvg.renderToCanvas(
+                        canvas.nativeCanvas,
+                        RectF(0f, 0f, size.width, size.height)
+                    )
                 }
             }
         } else {
@@ -1012,7 +1033,12 @@ private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
         }.getOrNull() else null
     }
     val svg = remember(context, fileName) {
-        if (!isPng && fileName != null) runCatching { SVG.getFromAsset(context.assets, "bank_logos/small/$fileName") }.getOrNull() else null
+        if (!isPng && fileName != null) runCatching {
+            SVG.getFromAsset(context.assets, "bank_logos/small/$fileName").apply {
+                setDocumentWidth("100%")
+                setDocumentHeight("100%")
+            }
+        }.getOrNull() else null
     }
     Box(modifier.clip(RoundedCornerShape(10.dp)).background(Color.White), contentAlignment = Alignment.Center) {
         when {
