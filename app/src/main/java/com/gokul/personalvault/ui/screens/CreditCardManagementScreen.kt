@@ -967,7 +967,6 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
                     setDocumentWidth("100%")
                     setDocumentHeight("100%")
                     if (network == "American Express") {
-                        // Fill the tile and crop the extra blue (top and bottom)
                         setDocumentPreserveAspectRatio(PreserveAspectRatio.FULLSCREEN)
                     }
                 }
@@ -980,18 +979,22 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         if (logoSvg != null) {
-            Canvas(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(
-                        if (network == "American Express") Modifier
-                        else Modifier.padding(horizontal = 4.dp, vertical = 3.dp)
-                    )
-            ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val targetWidth = when (network) {
+                    "American Express", "Visa" -> 46.dp.toPx()
+                    "Mastercard", "RuPay" -> 44.dp.toPx()
+                    else -> size.width
+                }
+                val targetHeight = 27.dp.toPx()
+                val logoWidth = minOf(targetWidth, (size.width - 6.dp.toPx()).coerceAtLeast(0f))
+                val logoHeight = minOf(targetHeight, (size.height - 4.dp.toPx()).coerceAtLeast(0f))
+                val left = (size.width - logoWidth) / 2f
+                val top = (size.height - logoHeight) / 2f
+
                 drawIntoCanvas { canvas ->
                     logoSvg.renderToCanvas(
                         canvas.nativeCanvas,
-                        RectF(0f, 0f, size.width, size.height)
+                        RectF(left, top, left + logoWidth, top + logoHeight)
                     )
                 }
             }
@@ -1166,7 +1169,7 @@ private fun CcDropdown(
                     modifier = Modifier.heightIn(min = 76.dp),
                     colors = MenuDefaults.itemColors(textColor = CcText)
                 )
-                if (option != options.last()) {
+                if (!networkLogo && option != options.last()) {
                     HorizontalDivider(
                         modifier = Modifier.padding(start = 90.dp, end = 14.dp),
                         thickness = 0.6.dp,
