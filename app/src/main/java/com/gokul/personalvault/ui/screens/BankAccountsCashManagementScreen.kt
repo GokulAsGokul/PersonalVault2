@@ -383,13 +383,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                 BcAccountForm(
                     country = country,
                     cash = page == BcPage.ADD_CASH,
-                    onCountryChange = {
-                        if (country != it) {
-                            country = it
-                            bank = ""
-                            bankError = ""
-                        }
-                    },
+                    onCountryChange = { country = it },
                     onCancel = { page = BcPage.OVERVIEW }
                 ) { newAccount ->
                     accounts.add(newAccount); accountId = newAccount.id; page = BcPage.DETAILS
@@ -509,6 +503,10 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
     var opening by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
     var bankError by remember { mutableStateOf("") }
+    LaunchedEffect(country) {
+        bank = ""
+        bankError = ""
+    }
     var numberError by remember { mutableStateOf("") }
     var branchError by remember { mutableStateOf("") }
     var openingError by remember { mutableStateOf("") }
