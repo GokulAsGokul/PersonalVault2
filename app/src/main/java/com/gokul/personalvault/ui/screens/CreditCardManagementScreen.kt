@@ -1033,6 +1033,7 @@ private fun CcCountryFlag(country: String, modifier: Modifier = Modifier) {
                 SVG.getFromAsset(context.assets, "country_flags/$name").apply {
                     setDocumentWidth("100%")
                     setDocumentHeight("100%")
+                    setDocumentPreserveAspectRatio(PreserveAspectRatio.LETTERBOX)
                 }
             }.getOrNull()
         }
