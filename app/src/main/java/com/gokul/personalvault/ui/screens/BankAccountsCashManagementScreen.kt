@@ -854,7 +854,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                                         Row(
                                             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                                 .background(if (selected) Color(0xFF7040A0) else Color.Transparent)
-                                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                                                .padding(horizontal = 8.dp, vertical = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
