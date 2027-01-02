@@ -78,7 +78,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 @Composable
-private fun BcBankLogo(bank: String, modifier: Modifier = Modifier) {
+private fun BcBankLogo(bank: String, country: BcCountry, modifier: Modifier = Modifier) {
     val fileName = when (bank) {
         "Axis Bank" -> "axis_bank.svg"
         "Bank of Baroda" -> "bank_of_baroda.svg"
@@ -99,19 +99,30 @@ private fun BcBankLogo(bank: String, modifier: Modifier = Modifier) {
         "State Bank of India" -> "state_bank_of_india.svg"
         "Union Bank of India" -> "union_bank_of_india.png"
         "YES Bank", "Yes Bank" -> "yes_bank.svg"
+        "Ahli Bank" -> "ahli_bank.svg"
+        "Bank Dhofar" -> "bank_dhofar.svg"
+        "Bank Muscat" -> "bank_muscat.svg"
+        "National Bank of Oman" -> "national_bank_of_oman.svg"
+        "Sohar International" -> "sohar_international.svg"
         else -> null
     }
+    val assetFolder = if (country == BcCountry.OMAN) "oman_bank_logos" else "india_bank_logos"
     val context = LocalContext.current
     val isPng = fileName?.endsWith(".png", ignoreCase = true) == true
-    val bitmap = remember(context, fileName) {
+    val bitmap = remember(context, assetFolder, fileName) {
         if (isPng && fileName != null) runCatching {
-            context.assets.open("bank_logos/large/$fileName").use { android.graphics.BitmapFactory.decodeStream(it).asImageBitmap() }
+            context.assets.open("$assetFolder/small/$fileName").use { android.graphics.BitmapFactory.decodeStream(it).asImageBitmap() }
         }.getOrNull() else null
     }
-    val svg = remember(context, fileName) {
-        if (!isPng && fileName != null) runCatching { SVG.getFromAsset(context.assets, "bank_logos/large/$fileName") }.getOrNull() else null
+    val svg = remember(context, assetFolder, fileName) {
+        if (!isPng && fileName != null) runCatching {
+            SVG.getFromAsset(context.assets, "$assetFolder/small/$fileName").apply {
+                setDocumentWidth("100%")
+                setDocumentHeight("100%")
+            }
+        }.getOrNull() else null
     }
-    Box(modifier.clip(RoundedCornerShape(10.dp)).background(Color.White).padding(5.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.clip(RoundedCornerShape(6.dp)).background(Color.White).padding(4.dp), contentAlignment = Alignment.Center) {
         when {
             bitmap != null -> androidx.compose.foundation.Image(bitmap = bitmap, contentDescription = "$bank logo", contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxSize())
             svg != null -> Canvas(Modifier.fillMaxSize()) {
@@ -372,7 +383,13 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                 BcAccountForm(
                     country = country,
                     cash = page == BcPage.ADD_CASH,
-                    onCountryChange = { country = it },
+                    onCountryChange = {
+                        if (country != it) {
+                            country = it
+                            bank = ""
+                            bankError = ""
+                        }
+                    },
                     onCancel = { page = BcPage.OVERVIEW }
                 ) { newAccount ->
                     accounts.add(newAccount); accountId = newAccount.id; page = BcPage.DETAILS
@@ -668,21 +685,90 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
             } else {
                 
                     Column(Modifier.offset(x = bankShake.value.dp)) {
-                        OutlinedTextField(
-                            value = bank,
-                            onValueChange = {
-                                bank = it.take(25)
-                                if (bank.isNotBlank()) bankError = ""
-                            },
-                            label = { Text("Bank Name *") },
-                            singleLine = true,
-                            isError = bankError.isNotEmpty(),
-                            supportingText = { Text("${bank.length}/25") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                            shape = fieldShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        val bankOptions = if (country == BcCountry.INDIA) listOf(
+                            "Axis Bank", "Bank of Baroda", "Bank of India", "Canara Bank",
+                            "City Union Bank", "DBS Bank", "Federal Bank", "HDFC Bank",
+                            "ICICI Bank", "IDFC FIRST Bank", "Indian Bank", "Indian Overseas Bank",
+                            "IndusInd Bank Ltd", "Karur Vysya Bank", "Punjab National Bank",
+                            "South Indian Bank", "State Bank of India", "Union Bank of India", "YES Bank"
+                        ) else listOf(
+                            "Ahli Bank", "Bank Dhofar", "Bank Muscat",
+                            "National Bank of Oman", "Sohar International"
                         )
+                        var bankMenu by remember(country) { mutableStateOf(false) }
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val bankShape = if (bankMenu) RoundedCornerShape(
+                                topStart = 16.dp, topEnd = 16.dp, bottomStart = 0.dp, bottomEnd = 0.dp
+                            ) else fieldShape
+                            OutlinedTextField(
+                                value = bank,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Bank Name *") },
+                                singleLine = true,
+                                isError = bankError.isNotEmpty(),
+                                leadingIcon = if (bank.isNotBlank()) {
+                                    { BcBankLogo(bank, country, Modifier.padding(start = 8.dp).size(width = 44.dp, height = 28.dp)) }
+                                } else null,
+                                trailingIcon = {
+                                    Icon(
+                                        Icons.Outlined.ArrowDropDown,
+                                        contentDescription = "Select bank",
+                                        modifier = Modifier.rotate(if (bankMenu) 180f else 0f)
+                                    )
+                                },
+                                shape = bankShape,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                            )
+                            Box(
+                                Modifier.matchParentSize().clip(bankShape).clickable(
+                                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                    indication = null
+                                ) { bankMenu = !bankMenu }
+                            )
+                            DropdownMenu(
+                                expanded = bankMenu,
+                                onDismissRequest = { bankMenu = false },
+                                modifier = Modifier.width(maxWidth).heightIn(max = 260.dp)
+                                    .border(1.dp, Color(0xFF76509A), RoundedCornerShape(10.dp)),
+                                shape = RoundedCornerShape(10.dp),
+                                containerColor = Color(0xFF211829),
+                                tonalElevation = 0.dp,
+                                shadowElevation = 8.dp
+                            ) {
+                                bankOptions.forEach { option ->
+                                    val selected = option == bank
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(
+                                                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                                    .background(if (selected) Color(0xFF7040A0) else Color.Transparent)
+                                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                BcBankLogo(option, country, Modifier.size(36.dp))
+                                                Spacer(Modifier.width(12.dp))
+                                                Text(
+                                                    option,
+                                                    modifier = Modifier.weight(1f),
+                                                    color = if (selected) Color.White else Color(0xFFE7DDEC),
+                                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                                                )
+                                                if (selected) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
+                                            }
+                                        },
+                                        onClick = {
+                                            bank = option
+                                            bankError = ""
+                                            bankMenu = false
+                                            focusManager.moveFocus(FocusDirection.Down)
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 7.dp, vertical = 2.dp),
+                                        modifier = Modifier.heightIn(min = 52.dp)
+                                    )
+                                }
+                            }
+                        }
                         if (bankError.isNotEmpty()) Text(bankError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, top = 4.dp))
                     }
                 
