@@ -1139,7 +1139,7 @@ private fun CcDropdown(
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 bankLogo -> {
-                                    CcBankLogo(option, Modifier.size(60.dp))
+                                    CcBankLogo(option, Modifier.size(44.dp))
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 else -> logos[option]?.let { logo ->
@@ -1169,12 +1169,12 @@ private fun CcDropdown(
                     },
                     contentPadding = PaddingValues(
                         horizontal = 14.dp,
-                        vertical = if (networkLogo) 4.dp else 8.dp
+                        vertical = if (networkLogo || bankLogo) 4.dp else 8.dp
                     ),
-                    modifier = Modifier.heightIn(min = if (networkLogo) 56.dp else 76.dp),
+                    modifier = Modifier.heightIn(min = if (networkLogo || bankLogo) 56.dp else 76.dp),
                     colors = MenuDefaults.itemColors(textColor = CcText)
                 )
-                if (!networkLogo && option != options.last()) {
+                if (!networkLogo && !bankLogo && option != options.last()) {
                     HorizontalDivider(
                         modifier = Modifier.padding(start = 90.dp, end = 14.dp),
                         thickness = 0.6.dp,
