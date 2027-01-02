@@ -694,9 +694,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                         )
                         var bankMenu by remember(country) { mutableStateOf(false) }
                         BoxWithConstraints(Modifier.fillMaxWidth()) {
-                            val bankShape = if (bankMenu) RoundedCornerShape(
-                                topStart = 16.dp, topEnd = 16.dp, bottomStart = 0.dp, bottomEnd = 0.dp
-                            ) else fieldShape
+                            val bankShape = fieldShape
                             OutlinedTextField(
                                 value = bank,
                                 onValueChange = {},
@@ -812,9 +810,7 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
                 
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         var typeMenu by remember { mutableStateOf(false) }
-                        val typeShape = if (typeMenu) RoundedCornerShape(
-                            topStart = 16.dp, topEnd = 16.dp, bottomStart = 0.dp, bottomEnd = 0.dp
-                        ) else fieldShape
+                        val typeShape = fieldShape
                         OutlinedTextField(
                             value = type,
                             onValueChange = {},
