@@ -202,7 +202,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
 
         when (page) {
             BcPage.OVERVIEW -> {
-                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).padding(top = 8.dp)) {
+                Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp)) {
                     Row(
                         Modifier
                             .fillMaxWidth()
