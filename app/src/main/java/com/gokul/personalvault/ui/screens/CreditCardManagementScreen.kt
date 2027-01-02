@@ -352,15 +352,16 @@ private fun CcCardForm(
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
             CcDropdown(
                 label = "Country *",
-                value = "${country.flag}  ${country.label}",
-                options = CcCountry.values().map { "${it.flag}  ${it.label}" },
+                value = country.label,
+                options = CcCountry.values().map { it.label },
                 onSelect = { selected ->
-                    val newCountry = CcCountry.values().first { "${it.flag}  ${it.label}" == selected }
+                    val newCountry = CcCountry.values().first { it.label == selected }
                     if (newCountry != country) {
                         country = newCountry
                         issuer = ""
                     }
-                }
+                },
+                countryFlag = true
             )
             CcDropdown(
                 label = "Card Issuer *",
@@ -1059,7 +1060,8 @@ private fun CcDropdown(
     enabled: Boolean = true,
     logos: Map<String, String> = emptyMap(),
     networkLogo: Boolean = false,
-    bankLogo: Boolean = false
+    bankLogo: Boolean = false,
+    countryFlag: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
     val fieldShape = RoundedCornerShape(16.dp)
@@ -1072,14 +1074,22 @@ private fun CcDropdown(
                 readOnly = true,
                 enabled = enabled,
                 label = { Text(label, color = CcMuted) },
-                leadingIcon = {
-                    when {
-                        networkLogo && value.isNotBlank() ->
-                            CcNetworkLogo(value, Modifier.padding(start = 8.dp).size(width = 44.dp, height = 28.dp))
-                        bankLogo && value.isNotBlank() ->
-                            CcBankLogo(value, Modifier.padding(start = 8.dp).size(width = 44.dp, height = 28.dp))
+                leadingIcon = if (
+                    value.isNotBlank() && (networkLogo || bankLogo || countryFlag)
+                ) {
+                    {
+                        when {
+                            networkLogo ->
+                                CcNetworkLogo(value, Modifier.padding(start = 8.dp).size(width = 44.dp, height = 28.dp))
+                            bankLogo ->
+                                CcBankLogo(value, Modifier.padding(start = 8.dp).size(width = 44.dp, height = 28.dp))
+                            countryFlag -> {
+                                val flag = CcCountry.values().firstOrNull { it.label == value }?.flag.orEmpty()
+                                Text(flag, modifier = Modifier.padding(start = 8.dp), fontSize = 16.sp)
+                            }
+                        }
                     }
-                },
+                } else null,
                 trailingIcon = {
                     Icon(
                         Icons.Outlined.ArrowDropDown,
@@ -1135,6 +1145,11 @@ private fun CcDropdown(
                                 }
                                 bankLogo -> {
                                     CcBankLogo(option, Modifier.size(36.dp))
+                                    Spacer(Modifier.width(12.dp))
+                                }
+                                countryFlag -> {
+                                    val flag = CcCountry.values().firstOrNull { it.label == option }?.flag.orEmpty()
+                                    Text(flag, fontSize = 16.sp)
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 else -> logos[option]?.let { logo ->
