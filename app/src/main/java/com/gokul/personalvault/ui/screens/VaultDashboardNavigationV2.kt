@@ -191,6 +191,10 @@ fun VaultDashboardNavigationV2(
                             vaultId = vaultId,
                             memberUid = memberUid
                         )
+                    } else if (financeModule == FinanceManagerModule.INCOME_EXPENSE) {
+                        IncomeExpenseV1Screen(
+                            onBack = { selectedFinanceModule = null }
+                        )
                     } else {
                         Column(Modifier.fillMaxSize()) {
                             VaultCompactHeader(
