@@ -1216,7 +1216,10 @@ private fun CcDropdown(
                             Modifier.fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(if (selected) Color(0xFF7040A0) else Color.Transparent)
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                                .padding(
+                                    horizontal = 8.dp,
+                                    vertical = if (denseOptions) 10.dp else 4.dp
+                                ),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             when {
