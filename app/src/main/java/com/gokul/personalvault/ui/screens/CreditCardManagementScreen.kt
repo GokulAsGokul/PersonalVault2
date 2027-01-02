@@ -379,7 +379,7 @@ private fun CcCardForm(
                     "National Bank of Oman", "Oman Arab Bank", "Sohar International"
                 ),
                 onSelect = { issuer = it },
-                bankLogo = country == CcCountry.INDIA,
+                bankLogo = true,
                 compactOptions = true
             )
             CcField("Card Variant / Name *", variant, { variant = it }, "e.g. Millennia")
@@ -402,7 +402,8 @@ private fun CcCardForm(
                     options = (1..31).map { it.toString() },
                     onSelect = { statementDay = it },
                     modifier = Modifier.weight(1f),
-                    compactOptions = true
+                    compactOptions = true,
+                    denseOptions = true
                 )
                 CcDropdown(
                     label = "Pay Due Day *",
@@ -410,7 +411,8 @@ private fun CcCardForm(
                     options = (1..31).map(Int::toString),
                     onSelect = { dueDay = it },
                     modifier = Modifier.weight(1f),
-                    compactOptions = true
+                    compactOptions = true,
+                    denseOptions = true
                 )
             }
             CcDropdown(
@@ -1019,7 +1021,7 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
-    val fileName = when (bank) {
+    val indiaFileName = when (bank) {
         "Axis Bank" -> "axis_bank.svg"
         "Bank of Baroda" -> "bank_of_baroda.svg"
         "Bank of India" -> "bank_of_india.png"
@@ -1041,16 +1043,27 @@ private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
         "YES Bank", "Yes Bank" -> "yes_bank.svg"
         else -> null
     }
+    val omanFileName = when (bank) {
+        "Ahli Bank" -> "ahli_bank.svg"
+        "Bank Dhofar" -> "bank_dhofar.svg"
+        "Bank Muscat" -> "bank_muscat.svg"
+        "National Bank of Oman" -> "national_bank_of_oman.svg"
+        "Oman Arab Bank" -> "oman_arab_bank.svg"
+        "Sohar International" -> "sohar_international.svg"
+        else -> null
+    }
+    val assetFolder = if (omanFileName != null) "oman_bank_logos" else "india_bank_logos"
+    val fileName = omanFileName ?: indiaFileName
     val context = LocalContext.current
     val isPng = fileName?.endsWith(".png", ignoreCase = true) == true
-    val bitmap = remember(context, fileName) {
+    val bitmap = remember(context, assetFolder, fileName) {
         if (isPng && fileName != null) runCatching {
-            context.assets.open("bank_logos/small/$fileName").use { android.graphics.BitmapFactory.decodeStream(it).asImageBitmap() }
+            context.assets.open("$assetFolder/small/$fileName").use { android.graphics.BitmapFactory.decodeStream(it).asImageBitmap() }
         }.getOrNull() else null
     }
-    val svg = remember(context, fileName) {
+    val svg = remember(context, assetFolder, fileName) {
         if (!isPng && fileName != null) runCatching {
-            SVG.getFromAsset(context.assets, "bank_logos/small/$fileName").apply {
+            SVG.getFromAsset(context.assets, "$assetFolder/small/$fileName").apply {
                 setDocumentWidth("100%")
                 setDocumentHeight("100%")
             }
@@ -1079,7 +1092,8 @@ private fun CcDropdown(
     networkLogo: Boolean = false,
     bankLogo: Boolean = false,
     countryFlag: Boolean = false,
-    compactOptions: Boolean = false
+    compactOptions: Boolean = false,
+    denseOptions: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
     val fieldShape = RoundedCornerShape(16.dp)
@@ -1197,9 +1211,17 @@ private fun CcDropdown(
                     },
                     contentPadding = PaddingValues(
                         horizontal = 14.dp,
-                        vertical = if (compactOptions || networkLogo || bankLogo) 4.dp else 8.dp
+                        vertical = when {
+                            denseOptions -> 0.dp
+                            compactOptions || networkLogo || bankLogo -> 4.dp
+                            else -> 8.dp
+                        }
                     ),
-                    modifier = Modifier.heightIn(min = if (compactOptions || networkLogo || bankLogo) 56.dp else 76.dp),
+                    modifier = Modifier.heightIn(min = when {
+                        denseOptions -> 40.dp
+                        compactOptions || networkLogo || bankLogo -> 56.dp
+                        else -> 76.dp
+                    }),
                     colors = MenuDefaults.itemColors(textColor = CcText)
                 )
                 if (!compactOptions && !networkLogo && !bankLogo && option != options.last()) {
