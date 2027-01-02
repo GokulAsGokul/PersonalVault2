@@ -1139,7 +1139,7 @@ private fun CcDropdown(
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 bankLogo -> {
-                                    CcBankLogo(option, Modifier.size(44.dp))
+                                    CcBankLogo(option, Modifier.size(36.dp))
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 else -> logos[option]?.let { logo ->
