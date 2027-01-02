@@ -511,7 +511,6 @@ private fun BcAccountForm(country: BcCountry, cash: Boolean, onCountryChange: (B
     var branchError by remember { mutableStateOf("") }
     var openingError by remember { mutableStateOf("") }
     var dateError by remember { mutableStateOf("") }
-    var typeMenu by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
 
     val fieldShape = RoundedCornerShape(16.dp)
