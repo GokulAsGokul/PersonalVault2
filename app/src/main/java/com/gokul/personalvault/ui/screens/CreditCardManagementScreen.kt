@@ -361,7 +361,8 @@ private fun CcCardForm(
                         issuer = ""
                     }
                 },
-                countryFlag = true
+                countryFlag = true,
+                compactOptions = true
             )
             CcDropdown(
                 label = "Card Issuer *",
@@ -378,13 +379,14 @@ private fun CcCardForm(
                     "National Bank of Oman", "Oman Arab Bank", "Sohar International"
                 ),
                 onSelect = { issuer = it },
-                bankLogo = country == CcCountry.INDIA
+                bankLogo = country == CcCountry.INDIA,
+                compactOptions = true
             )
             CcField("Card Variant / Name *", variant, { variant = it }, "e.g. Millennia")
             CcField(
                 "Card Number *", number,
                 { number = it.filter(Char::isDigit).take(19) },
-                "Card number", keyboard = KeyboardType.Number,
+                "Enter 16-digit card number", keyboard = KeyboardType.Number,
                 visual = if (card == null) VisualTransformation.None else PasswordVisualTransformation()
             )
             CcDateField(
@@ -392,21 +394,23 @@ private fun CcCardForm(
                 value = expiry,
                 onClick = { showExpiryPicker = true }
             )
-            CcField("Credit Limit *", limit, { limit = it.filter { ch -> ch.isDigit() || ch == '.' }.take(15) }, "Credit limit", keyboard = KeyboardType.Decimal)
+            CcField("Credit Limit *", limit, { limit = it.filter { ch -> ch.isDigit() || ch == '.' }.take(15) }, "e.g. 130000", keyboard = KeyboardType.Decimal)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 CcDropdown(
                     label = "Statement Day *",
                     value = statementDay,
                     options = (1..31).map { it.toString() },
                     onSelect = { statementDay = it },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    compactOptions = true
                 )
                 CcDropdown(
-                    label = "Payment Due Day *",
+                    label = "Pay Due Day *",
                     value = dueDay,
                     options = (1..31).map(Int::toString),
                     onSelect = { dueDay = it },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    compactOptions = true
                 )
             }
             CcDropdown(
@@ -466,14 +470,14 @@ private fun CcDateField(label: String, value: String, onClick: () -> Unit) {
                 value = value,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text(label, color = CcMuted, fontSize = 11.sp, maxLines = 1) },
+                label = { Text(label, color = CcMuted, maxLines = 1) },
                 placeholder = { Text("MM/YYYY", color = CcMuted.copy(alpha = 0.65f)) },
                 trailingIcon = { Icon(Icons.Outlined.CalendarMonth, null, tint = CcMuted) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = CcAccent, unfocusedBorderColor = CcMutedPurple,
+                    focusedBorderColor = CcAccent, unfocusedBorderColor = Color(0xFF5C5663),
                     focusedTextColor = CcText, unfocusedTextColor = CcText,
                     focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent
                 )
@@ -568,15 +572,28 @@ private fun CcPickerColumn(
                 .padding(5.dp)
         ) {
             options.forEach { (value, label) ->
-                Row(
+                Box(
                     Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(10.dp))
                         .background(if (selected == value) CcMutedPurple else Color.Transparent)
                         .clickable { onSelect(value) }
                         .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(label, color = CcText, modifier = Modifier.weight(1f), fontSize = 13.sp)
-                    if (selected == value) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(
+                        label,
+                        color = CcText,
+                        modifier = Modifier.fillMaxWidth(),
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center
+                    )
+                    if (selected == value) {
+                        Text(
+                            "✓",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.align(Alignment.CenterEnd)
+                        )
+                    }
                 }
             }
         }
@@ -936,7 +953,7 @@ private fun CcField(
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
         shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = CcAccent, unfocusedBorderColor = CcMutedPurple,
+            focusedBorderColor = CcAccent, unfocusedBorderColor = Color(0xFF5C5663),
             focusedTextColor = CcText, unfocusedTextColor = CcText,
             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
             cursorColor = CcAccent
@@ -1061,7 +1078,8 @@ private fun CcDropdown(
     logos: Map<String, String> = emptyMap(),
     networkLogo: Boolean = false,
     bankLogo: Boolean = false,
-    countryFlag: Boolean = false
+    countryFlag: Boolean = false,
+    compactOptions: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
     val fieldShape = RoundedCornerShape(16.dp)
@@ -1101,8 +1119,8 @@ private fun CcDropdown(
                 shape = fieldShape,
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = if (expanded) CcAccent else CcMutedPurple,
-                    unfocusedBorderColor = CcMutedPurple,
+                    focusedBorderColor = CcAccent,
+                    unfocusedBorderColor = Color(0xFF5C5663),
                     focusedTextColor = CcText,
                     unfocusedTextColor = CcText,
                     disabledTextColor = CcText,
@@ -1179,12 +1197,12 @@ private fun CcDropdown(
                     },
                     contentPadding = PaddingValues(
                         horizontal = 14.dp,
-                        vertical = if (networkLogo || bankLogo) 4.dp else 8.dp
+                        vertical = if (compactOptions || networkLogo || bankLogo) 4.dp else 8.dp
                     ),
-                    modifier = Modifier.heightIn(min = if (networkLogo || bankLogo) 56.dp else 76.dp),
+                    modifier = Modifier.heightIn(min = if (compactOptions || networkLogo || bankLogo) 56.dp else 76.dp),
                     colors = MenuDefaults.itemColors(textColor = CcText)
                 )
-                if (!networkLogo && !bankLogo && option != options.last()) {
+                if (!compactOptions && !networkLogo && !bankLogo && option != options.last()) {
                     HorizontalDivider(
                         modifier = Modifier.padding(start = 90.dp, end = 14.dp),
                         thickness = 0.6.dp,
