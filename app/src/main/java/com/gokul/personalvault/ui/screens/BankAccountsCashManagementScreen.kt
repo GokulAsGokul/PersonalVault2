@@ -395,7 +395,7 @@ fun BankAccountsCashManagementScreen(onBack: () -> Unit, vaultId: String, member
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (!account.cash) {
-                                BcBankLogo(account.name, Modifier.size(width = 148.dp, height = 58.dp))
+                                BcBankLogo(account.name, account.country, Modifier.size(width = 148.dp, height = 58.dp))
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(account.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
