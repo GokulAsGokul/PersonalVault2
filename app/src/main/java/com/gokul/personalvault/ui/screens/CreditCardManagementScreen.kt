@@ -409,13 +409,6 @@ private fun CcCardForm(
                 )
             }
             CcDropdown(
-                label = "Currency",
-                value = country.currency,
-                options = listOf(country.currency),
-                onSelect = {},
-                enabled = false
-            )
-            CcDropdown(
                 label = "Card Network *",
                 value = network,
                 options = listOf("American Express", "Mastercard", "RuPay", "Visa"),
@@ -1081,8 +1074,10 @@ private fun CcDropdown(
                 label = { Text(label, color = CcMuted) },
                 leadingIcon = {
                     when {
-                        networkLogo && value.isNotBlank() -> CcNetworkLogo(value, Modifier.size(width = 44.dp, height = 28.dp))
-                        bankLogo && value.isNotBlank() -> CcBankLogo(value, Modifier.size(width = 44.dp, height = 28.dp))
+                        networkLogo && value.isNotBlank() ->
+                            CcNetworkLogo(value, Modifier.padding(start = 8.dp).size(width = 44.dp, height = 28.dp))
+                        bankLogo && value.isNotBlank() ->
+                            CcBankLogo(value, Modifier.padding(start = 8.dp).size(width = 44.dp, height = 28.dp))
                     }
                 },
                 trailingIcon = {
