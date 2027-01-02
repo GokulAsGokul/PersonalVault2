@@ -1039,7 +1039,10 @@ private fun CcCountryFlag(country: String, modifier: Modifier = Modifier) {
         }
     }
 
-    Box(modifier, contentAlignment = Alignment.Center) {
+    Box(
+        modifier = modifier.clip(RoundedCornerShape(6.dp)),
+        contentAlignment = Alignment.Center
+    ) {
         if (flagSvg != null) {
             Canvas(Modifier.fillMaxSize()) {
                 drawIntoCanvas { canvas ->
