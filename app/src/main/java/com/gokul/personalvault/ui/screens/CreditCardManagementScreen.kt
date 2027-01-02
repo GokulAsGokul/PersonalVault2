@@ -1046,9 +1046,16 @@ private fun CcCountryFlag(country: String, modifier: Modifier = Modifier) {
         if (flagSvg != null) {
             Canvas(Modifier.fillMaxSize()) {
                 drawIntoCanvas { canvas ->
+                    val horizontalInset = 3.dp.toPx()
+                    val verticalInset = 2.dp.toPx()
                     flagSvg.renderToCanvas(
                         canvas.nativeCanvas,
-                        RectF(0f, 0f, size.width, size.height)
+                        RectF(
+                            horizontalInset,
+                            verticalInset,
+                            size.width - horizontalInset,
+                            size.height - verticalInset
+                        )
                     )
                 }
             }
