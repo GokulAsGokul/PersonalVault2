@@ -950,42 +950,31 @@ private fun CcField(
 
 @Composable
 private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
-    val tileShape = RoundedCornerShape(6.dp)
+    val assetName = when (network) {
+        "American Express" -> "American Express.svg"
+        "Mastercard" -> "Master Card.svg"
+        "RuPay" -> "Rupay Logo.svg"
+        "Visa" -> "Visa.svg"
+        else -> null
+    }
+    val context = LocalContext.current
+    val logoSvg = remember(context, assetName) {
+        assetName?.let { name ->
+            runCatching { SVG.getFromAsset(context.assets, "card_logos/$name") }.getOrNull()
+        }
+    }
     Box(
-        modifier.clip(tileShape).background(Color.White),
+        modifier.clip(RoundedCornerShape(6.dp)).background(Color.White),
         contentAlignment = Alignment.Center
     ) {
-        when (network) {
-            "Visa" -> Text(
-                "VISA",
-                color = Color(0xFF1A1F71),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Black,
-                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
-            )
-            "Mastercard" -> androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 3.dp)) {
-                val radius = size.height * 0.43f
-                drawCircle(Color(0xFFEB001B), radius, androidx.compose.ui.geometry.Offset(size.width * 0.40f, size.height * 0.5f))
-                drawCircle(Color(0xFFF79E1B), radius, androidx.compose.ui.geometry.Offset(size.width * 0.62f, size.height * 0.5f))
+        if (logoSvg != null) {
+            Canvas(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 4.dp)) {
+                drawIntoCanvas { canvas ->
+                    logoSvg.renderToCanvas(canvas.nativeCanvas, RectF(0f, 0f, size.width, size.height))
+                }
             }
-            "RuPay" -> Text(
-                buildAnnotatedString {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFF1456A0), fontWeight = FontWeight.ExtraBold))
-                    append("Ru")
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFE87524), fontWeight = FontWeight.ExtraBold))
-                    append("Pay")
-                    pop()
-                    pop()
-                },
-                fontSize = 13.sp
-            )
-            "American Express" -> Box(
-                Modifier.fillMaxSize().padding(2.dp).background(Color(0xFF2671B9)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("AMERICAN\nEXPRESS", color = Color.White, fontSize = 7.sp, lineHeight = 8.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-            }
-            else -> Text(network.take(5), color = Color.DarkGray, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+        } else {
+            Text(network.take(5), color = Color.DarkGray, fontSize = 8.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
