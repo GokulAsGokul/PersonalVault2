@@ -975,7 +975,9 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
     }
 
     Box(
-        modifier.clip(RoundedCornerShape(6.dp)).background(Color.White),
+        modifier.clip(RoundedCornerShape(6.dp)).background(
+            if (network == "American Express") Color(0xFF006FCF) else Color.White
+        ),
         contentAlignment = Alignment.Center
     ) {
         if (logoSvg != null) {
@@ -1165,8 +1167,11 @@ private fun CcDropdown(
                         onSelect(option)
                         expanded = false
                     },
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                    modifier = Modifier.heightIn(min = 76.dp),
+                    contentPadding = PaddingValues(
+                        horizontal = 14.dp,
+                        vertical = if (networkLogo) 4.dp else 8.dp
+                    ),
+                    modifier = Modifier.heightIn(min = if (networkLogo) 56.dp else 76.dp),
                     colors = MenuDefaults.itemColors(textColor = CcText)
                 )
                 if (!networkLogo && option != options.last()) {
