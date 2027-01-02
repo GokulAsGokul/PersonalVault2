@@ -1212,7 +1212,13 @@ private fun CcDropdown(
                 val selected = option == value
                 DropdownMenuItem(
                     text = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) Color(0xFF7040A0) else Color.Transparent)
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             when {
                                 networkLogo -> {
                                     CcNetworkLogo(option, Modifier.size(width = 52.dp, height = 32.dp))
