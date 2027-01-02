@@ -376,7 +376,7 @@ private fun CcCardForm(
                     "Union Bank of India", "YES Bank"
                 ) else listOf(
                     "Ahli Bank", "Bank Dhofar", "Bank Muscat",
-                    "National Bank of Oman", "Oman Arab Bank", "Sohar International"
+                    "National Bank of Oman", "Sohar International"
                 ),
                 onSelect = { issuer = it },
                 bankLogo = true,
@@ -1020,6 +1020,41 @@ private fun CcNetworkLogo(network: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun CcCountryFlag(country: String, modifier: Modifier = Modifier) {
+    val assetName = when (country) {
+        "India" -> "Flag_of_India.svg"
+        "Oman" -> "Flag_of_Oman.svg"
+        else -> null
+    }
+    val context = LocalContext.current
+    val flagSvg = remember(context, assetName) {
+        assetName?.let { name ->
+            runCatching {
+                SVG.getFromAsset(context.assets, "country_flags/$name").apply {
+                    setDocumentWidth("100%")
+                    setDocumentHeight("100%")
+                }
+            }.getOrNull()
+        }
+    }
+
+    Box(modifier, contentAlignment = Alignment.Center) {
+        if (flagSvg != null) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawIntoCanvas { canvas ->
+                    flagSvg.renderToCanvas(
+                        canvas.nativeCanvas,
+                        RectF(0f, 0f, size.width, size.height)
+                    )
+                }
+            }
+        } else {
+            Text(country.take(2).uppercase(), color = CcText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
 private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
     val indiaFileName = when (bank) {
         "Axis Bank" -> "axis_bank.svg"
@@ -1048,7 +1083,6 @@ private fun CcBankLogo(bank: String, modifier: Modifier = Modifier) {
         "Bank Dhofar" -> "bank_dhofar.svg"
         "Bank Muscat" -> "bank_muscat.svg"
         "National Bank of Oman" -> "national_bank_of_oman.svg"
-        "Oman Arab Bank" -> "oman_arab_bank.svg"
         "Sohar International" -> "sohar_international.svg"
         else -> null
     }
@@ -1115,10 +1149,8 @@ private fun CcDropdown(
                                 CcNetworkLogo(value, Modifier.padding(start = 8.dp).size(width = 44.dp, height = 28.dp))
                             bankLogo ->
                                 CcBankLogo(value, Modifier.padding(start = 8.dp).size(width = 44.dp, height = 28.dp))
-                            countryFlag -> {
-                                val flag = CcCountry.values().firstOrNull { it.label == value }?.flag.orEmpty()
-                                Text(flag, modifier = Modifier.padding(start = 8.dp), fontSize = 16.sp)
-                            }
+                            countryFlag ->
+                                CcCountryFlag(value, Modifier.padding(start = 8.dp).size(width = 44.dp, height = 28.dp))
                         }
                     }
                 } else null,
@@ -1180,8 +1212,7 @@ private fun CcDropdown(
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 countryFlag -> {
-                                    val flag = CcCountry.values().firstOrNull { it.label == option }?.flag.orEmpty()
-                                    Text(flag, fontSize = 16.sp)
+                                    CcCountryFlag(option, Modifier.size(width = 52.dp, height = 32.dp))
                                     Spacer(Modifier.width(12.dp))
                                 }
                                 else -> logos[option]?.let { logo ->
